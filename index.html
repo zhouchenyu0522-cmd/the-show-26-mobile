@@ -2494,6 +2494,11 @@ input[type=range]{height:30px}
 #titleDots{bottom:24px}
 #gameWrap{padding:10px 14px;box-sizing:border-box}
 </style>
+<style id="fit37">
+/* Real device: game view sat too far left/top, scorebug edge clipped. Shift whole game right+down with asymmetric inset, all HUD keeps >=~28px from game left/top edges */
+#gameWrap{padding:24px 20px 16px 32px;box-sizing:border-box}
+@media (orientation:landscape) and (max-height:500px){#gameWrap{padding:20px 20px 14px 28px}}
+</style>
 </head>
 <body>
 <div id="landscapeRoot">
