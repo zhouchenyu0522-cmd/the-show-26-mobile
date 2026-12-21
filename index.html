@@ -2712,6 +2712,37 @@ input[type=range]{height:30px}
  .homeBar{flex-wrap:wrap!important}
  .homeBar .btn{font-size:12px!important;padding:8px 6px!important}
 }
+/* fit43: GitHub Pages 無 Netlify 徽章,拿掉所有徽章預留空條,內容填滿置中 */
+@media (orientation:portrait) and (max-width:1024px){
+ #shell{padding:12px!important}
+ .overlay{padding-right:12px!important}
+ #gameWrap{padding:12px!important}
+ #pauseBtn{right:auto!important}
+ #swingBtns,#stage.modeBat.batR #swingBtns,#stage.modeBat.batL #swingBtns{right:14px!important}
+ #batMenuBtn{right:14px!important}#batMenu{right:14px!important}#challengeBtn{right:14px!important}
+ #fieldBtns{right:14px!important}#throwBtns{right:14px!important}#runnerDiamond{right:14px!important}
+ #pitchPanel,#stage.modePitch.batR #pitchPanel,#stage.modePitch.batL #pitchPanel{right:14px!important}
+}
+@media (orientation:landscape){
+ #shell{padding:12px!important}
+ #gameWrap{padding:12px!important}
+ .stepNav{padding-right:0!important}
+ .homeBar{padding-right:0!important}
+ #luFoot{padding-right:0!important}
+ .pager{padding-right:0!important}
+ #bpCloseBtn{width:100%!important}
+ #bpList{padding-bottom:0!important}
+ #momentsList{padding-bottom:0!important}
+ #panel-more .card{padding-bottom:12px!important}
+ #panel-franchise .card{padding-bottom:12px!important}
+ #dd-squad,#dd-packs,#dd-collection,#dd-play,#dd-programs{padding-bottom:12px!important}
+ #pauseOverlay .sheet{transform:none!important}
+}
+#swingBtns,#stage.modeBat.batR #swingBtns,#stage.modeBat.batL #swingBtns{bottom:16px!important}
+#fieldBtns{bottom:16px!important}#throwBtns{bottom:16px!important}#runnerDiamond{bottom:16px!important}
+#pitchPanel,#stage.modePitch.batR #pitchPanel,#stage.modePitch.batL #pitchPanel{bottom:16px!important}
+#batMenuBtn{bottom:170px!important}#batMenu{bottom:210px!important}#challengeBtn{bottom:214px!important}
+@media (max-height:500px){#challengeBtn{bottom:206px!important}#batMenuBtn{bottom:162px!important}#batMenu{bottom:202px!important}}
 </style>
 </head>
 <body>
@@ -12792,8 +12823,12 @@ function drawScene(now){
 <script id="fit39js">
 (function(){function fit(){var r=document.getElementById('landscapeRoot');if(!r)return;
  var vv=window.visualViewport;
- var pw=Math.max(innerWidth,document.documentElement.clientWidth||0,vv?vv.width:0);
- var ph=Math.max(innerHeight,document.documentElement.clientHeight||0,vv?vv.height:0);
+ /* fit43: 以 visualViewport(實際可視)為準,不取最大值(inner>vv 會溢出裁切);
+    standalone 全螢幕時 vv 可能少算 home indicator 條,用螢幕尺寸補滿 */
+ var pw=vv?vv.width:innerWidth;
+ var ph=vv?vv.height:innerHeight;
+ var standalone=(window.navigator&&navigator.standalone)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||document.fullscreenElement;
+ if(standalone&&window.screen){pw=Math.max(pw,Math.min(screen.width,screen.height));ph=Math.max(ph,Math.max(screen.width,screen.height));}
  if(ph>pw&&pw<=1024){r.style.width=ph+'px';r.style.height=pw+'px';r.style.left='0px';r.style.top='0px';}
  else{r.style.width='';r.style.height='';r.style.left='';r.style.top='';}
  if(!fit._d){fit._d=1;setTimeout(function(){fit._d=0;window.dispatchEvent(new Event('resize'));},80);}}
