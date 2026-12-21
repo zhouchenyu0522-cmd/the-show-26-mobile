@@ -2769,6 +2769,20 @@ html,body{height:100%;overflow:hidden;background:#040a17}
 #hudEditBar button{background:#12325e;color:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-weight:900;font-size:13px}
 #hudEditBar #hudEditDone{background:#ffd968;color:#2c1a02}
 </style>
+<style id="fit50">
+/* fit50: 暫停設定改獨立介面;暫停頁一頁看完不捲動 */
+#pauseOverlay .sheet{overflow:hidden;max-height:calc(100% - 8px);padding:11px 14px}
+#pauseOverlay h2{font-size:19px}
+#pauseInfo{margin:5px 0 8px!important;line-height:1.45!important}
+.pauseGrid{gap:6px}
+.pauseGrid .btn{min-height:35px;padding:6px;font-size:13.5px}
+#pauseSettingsOverlay .sheet{width:min(430px,96%);max-width:430px;padding:14px 16px;overflow:hidden}
+#pauseSettingsOverlay h2{font-size:20px;margin:0 0 4px}
+#pauseSettingsOverlay .seg{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0 12px}
+#pauseSettingsOverlay .seg button{flex:1;min-height:38px;font-size:12.5px;font-weight:800;border:1px solid var(--line);background:#0d2140;color:#cfe2f5;border-radius:6px}
+#pauseSettingsOverlay .seg button.on{background:var(--gold);color:#141414}
+#pauseSettingsBackBtn{width:100%;min-height:40px}
+</style>
 </head>
 <body>
 <div id="landscapeRoot">
@@ -3217,12 +3231,15 @@ html,body{height:100%;overflow:hidden;background:#040a17}
     <button class="btn span2" id="saveExitBtn">💾 儲存並退出（下次可繼續）</button>
     <button class="btn span2" id="simEndBtn">⏩ 模擬到結束並退出</button>
   </div>
-  <div id="pauseSettings">
-    <div class="small" style="font-weight:900;margin-bottom:6px">難度 Difficulty</div>
-    <div class="seg" id="pauseDiffSeg">
-      <button data-diff="0">Rookie</button><button data-diff="1">Veteran</button><button data-diff="2">All-Star</button><button data-diff="3">HOF</button><button data-diff="4">Legend</button>
-    </div>
+</div></div>
+
+<div class="overlay" id="pauseSettingsOverlay"><div class="sheet">
+  <h2>Settings <span>設定</span></h2>
+  <div class="small" style="font-weight:900;margin-top:8px">難度 Difficulty</div>
+  <div class="seg" id="pauseDiffSeg">
+    <button data-diff="0">Rookie</button><button data-diff="1">Veteran</button><button data-diff="2">All-Star</button><button data-diff="3">HOF</button><button data-diff="4">Legend</button>
   </div>
+  <button class="btn primary" id="pauseSettingsBackBtn">‹ 返回暫停</button>
 </div></div>
 
 <div class="overlay" id="bullpenOverlay"><div id="bullpenSheet">
@@ -7101,7 +7118,7 @@ $("#pauseBtn").addEventListener("click",()=>{
   const simBtn=$("#simHalfBtn");
   const simIllegal=G.cfg.cotw||G.cfg.derby||G.cfg.battingOnly||G.cfg.pitchingOnly;
   simBtn.classList.toggle("hidden",!!simIllegal);simBtn.disabled=!!simIllegal;
-  $("#pauseSettings").classList.remove("on");
+  $("#pauseSettingsOverlay").classList.remove("on");
   [...$("#pauseDiffSeg").children].forEach(b=>b.classList.toggle("on",+b.dataset.diff===G.diff));
   $("#pauseOverlay").classList.add("on");
 });
@@ -7224,13 +7241,19 @@ $("#simEndBtn").addEventListener("click",()=>{
   simulateToEnd();
 });
 $("#pauseSettingsBtn").addEventListener("click",()=>{
-  const box=$("#pauseSettings");box.classList.toggle("on");
   [...$("#pauseDiffSeg").children].forEach(b=>b.classList.toggle("on",+b.dataset.diff===(G?G.diff:S.settings.diff)));
+  $("#pauseOverlay").classList.remove("on");
+  $("#pauseSettingsOverlay").classList.add("on");
+});
+$("#pauseSettingsBackBtn").addEventListener("click",()=>{
+  $("#pauseSettingsOverlay").classList.remove("on");
+  $("#pauseOverlay").classList.add("on");
 });
 $("#pauseDiffSeg").addEventListener("click",e=>{
   const b=e.target.closest("[data-diff]");if(!b)return;
   const v=+b.dataset.diff;S.settings.diff=v;if(G)G.diff=v;
   [...$("#pauseDiffSeg").children].forEach(x=>x.classList.toggle("on",+x.dataset.diff===v));
+  const pi=$("#pauseInfo");if(pi)pi.innerHTML=pi.innerHTML.replace(/難度 \S+$/,"難度 "+["Rookie","Veteran","All-Star","HOF","Legend"][v]);
   scheduleSave();sfx.click();toast("難度:"+["Rookie","Veteran","All-Star","HOF","Legend"][v]);
 });
 document.addEventListener("visibilitychange",()=>{if(document.hidden)saveGameProgress()});
@@ -12926,7 +12949,10 @@ function drawScene(now){
  function fit(){var r=document.getElementById('landscapeRoot');if(!r)return;
   var vv=window.visualViewport;
   var pw=vv?vv.width:innerWidth, ph=vv?vv.height:innerHeight;
+  /* fit49: vv 尺寸不得超過 inner,offset 夾在可視範圍內(直向 offsetTop 為負會把畫面推上裁切+底部空條) */
+  pw=Math.min(pw,innerWidth); ph=Math.min(ph,innerHeight);
   var ox=vv?vv.offsetLeft:0, oy=vv?vv.offsetTop:0;
+  ox=Math.max(0,Math.min(ox,innerWidth-pw)); oy=Math.max(0,Math.min(oy,innerHeight-ph));
   var s,tx,ty;
   if(ph>pw&&pw<=1024){ /* 直向:旋轉90度後等比縮放置中 */
    s=Math.min(pw/DH,ph/DW);
