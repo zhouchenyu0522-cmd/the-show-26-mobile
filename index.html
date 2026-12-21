@@ -5999,6 +5999,7 @@ function gameLoop(){
   lastLoopNow=now;
   perfTick(now,dt);
   if(G.bannerUntil&&now>G.bannerUntil){$("#banner").classList.add("hidden");G.bannerUntil=0}
+  if(typeof updateCloseReplay==="function")updateCloseReplay(now); /* fit54:挑戰慢動作重演 */
   if(G.panelExpandUntil&&performance.now()>G.panelExpandUntil&&G.phase!=="field"){
     G.panelExpandUntil=0;const hp=$("#hitPanel");if(hp)hp.classList.remove("expanded");
   }
@@ -8954,7 +8955,7 @@ function ballCaught(sim,fielder){
   const b=sim.ball;
   b.state="held";b.heldBy=fielder.key;sim.holderKey=fielder.key;
   sim.holderSince=nowG();sim.aiThrowAt=nowG()+(["LF","CF","RF"].includes(fielder.key)?rnd(460,700):rnd(260,440));
-  fielder.catchPoseAt=nowG();
+  fielder.catchPoseAt=nowG();sim.animUntil=nowG()+1500; /* fit54:接殺動畫跑完才結算 */
   sfx.glove(88);vibrate(25);
   if(fielder.diveUntil>nowG()){sfx.cheer(false);showCallout("DIVING CATCH 撲接成功","gold")}
   if(fielder.jumpUntil>nowG()&&b.y>8.6){sfx.cheer(false);showCallout("JUMP CATCH 跳躍接殺","gold")}
@@ -8991,14 +8992,14 @@ function ballFielded(sim,fielder){
     const a=rnd(0,Math.PI*2);
     b.vx=Math.sin(a)*rnd(14,30);b.vz=-Math.cos(a)*rnd(14,30);b.vy=4;b.y=1;
     fielder.stumbleUntil=nowG()+700;
-    showCallout("ERROR 失誤","red");
+    sim.animUntil=nowG()+1300;showCallout("ERROR 失誤","red");
     sim.throughInfield=true;
     sim.primaryAt=0;assignPrimary(sim,true);decideRunners(sim);syncFieldControls();
     return;
   }
   b.state="held";b.heldBy=fielder.key;sim.holderKey=fielder.key;
   sim.holderSince=nowG();sim.aiThrowAt=nowG()+(["LF","CF","RF"].includes(fielder.key)?rnd(380,580):rnd(220,380));
-  fielder.catchPoseAt=nowG();
+  fielder.catchPoseAt=nowG();sim.animUntil=nowG()+850; /* fit54:撿球姿勢做完,傳球再延長 */
   sfx.glove();
   assignCovers(sim);decideRunners(sim);syncFieldControls();
 }
@@ -9009,7 +9010,7 @@ function throwArrived(sim){
     b.state="roll";b.bounced=true;
     const dx=b.toX-b.fromX,dz=b.toZ-b.fromZ,m=Math.hypot(dx,dz)||1;
     b.x=b.toX;b.z=b.toZ;b.y=2;b.vx=dx/m*38;b.vz=dz/m*38;b.vy=2;
-    sim.errors++;showCallout("THROWING ERROR 傳球失誤","red");
+    sim.errors++;sim.animUntil=nowG()+1300;showCallout("THROWING ERROR 傳球失誤","red");
     sim.throughInfield=true;
     sim.primaryAt=0;assignPrimary(sim,true);decideRunners(sim);syncFieldControls();
     return;
@@ -9023,7 +9024,7 @@ function throwArrived(sim){
   sim.holderSince=nowG();
   /* audit24 雙殺轉傳腳步:二壘封殺後立刻轉傳一壘,不拿著球想半秒 */
   sim.aiThrowAt=nowG()+((t.base===2&&sim.outsAdd>=1)?rnd(120,200):rnd(200,360));
-  receiver.catchPoseAt=nowG();sfx.glove();
+  receiver.catchPoseAt=nowG();sim.animUntil=nowG()+1600; /* fit54:接球/觸殺/封殺動畫+特寫跑完才結算 */sfx.glove();
   if(t.base){
     /* Appeal：提早離壘的跑者還沒回原壘，球傳回原壘 = 出局（雙殺） */
     const appealRunner=sim.runners.find(r=>!r.isBatter&&r.leftEarly&&
@@ -9044,7 +9045,7 @@ function throwArrived(sim){
       const _close=_marginFt<=7&&Math.hypot(receiver.x-BASE_XZ[t.base].x,receiver.z-BASE_XZ[t.base].z)<22;
       const _truthOut=runner.progress<t.base-.04&&(pt==="force"||runner.progress>t.base-.38);
       const _mis=_close&&Math.random()<(.08+.32*(1-_marginFt/7));
-      if(_close&&!sim.closeCall)sim.closeCall={base:t.base,runner,truthOut:_truthOut,calledOut:_mis?!_truthOut:_truthOut,misjudged:_mis,marginFt:_marginFt,at:nowG()};
+      if(_close&&!sim.closeCall)sim.closeCall={base:t.base,runner,truthOut:_truthOut,calledOut:_mis?!_truthOut:_truthOut,misjudged:_mis,marginFt:_marginFt,at:nowG(),arrProgress:runner.progress,recvKey:receiver.key,recvX:receiver.x,recvZ:receiver.z,fromX:b.fromX,fromZ:b.fromZ,playType:pt}; /* fit54:重播重演用快照 */
       sim.closeCamBase=t.base;sim.closeCamUntil=nowG()+1600; /* 判定瞬間壘包特寫 */
       if(_mis){
         if(_truthOut){showCallout("SAFE 安全上壘","cyan");sfx.safe();runner.progress=Math.max(runner.progress,t.base);runner.target=t.base}
@@ -9475,6 +9476,8 @@ function stepFieldPlay(dt){
        且跑者停壘才結束。安全上限只防互等卡死。 */
     if(elapsed>14000&&(b.state==="held"||b.state==="dead"||runnersSettled))end=true;
   }
+  /* fit54:守備動畫跑完才結算——傳球還在飛、接球/觸殺姿勢與壘包特寫沒播完不切下一球 */
+  if(end&&!sim.derby&&elapsed<20000&&(b.state==="throw"||now<(sim.animUntil||0)))end=false;
   if(end)finalizeFieldPlay(sim);
 }
 function stickVector(){
@@ -9525,19 +9528,34 @@ document.addEventListener("pointerdown",()=>{
 },true);
 function replayCloseCall(sim,byUser,resume){
   const cc=sim.closeCall;if(!cc){resume();return}
-  /* 多角度慢動作重播:壘包特寫三個角度,跑者踩壘與接球同框 */
-  G.replayCam={base:cc.base,angle:-.6};
-  showBanner("REPLAY 重播","角度 1 · 壘包特寫慢動作","cyan",1500);
-  G.phase="between";G.phaseAt=nowG()+1500;
+  /* fit54:慢動作重演——跑者衝壘與傳球進手套同框重跑一遍,到判定瞬間凍結,
+     標記圈標踩壘點/壘包/接球點,靠畫面看懂,不加字幕。 */
+  const r=cc.runner,b=sim.ball;
+  const orig={state:r.state,progress:r.progress,target:r.target,
+    ballState:b.state,bx:b.x,by:b.y,bz:b.z};
+  const arr=cc.arrProgress!=null?cc.arrProgress:cc.base;
+  const recv=sim.fielders.find(f=>f.key===cc.recvKey);
+  G.closeReplay={t0:nowG(),dur:2400,cc,sim,freeze:false,
+    startProg:arr-.20,endProg:arr,
+    ballFrom:{x:cc.fromX!=null?cc.fromX+(cc.recvX-cc.fromX)*.3:(recv?recv.x:0),
+              z:cc.fromZ!=null?cc.fromZ+(cc.recvZ-cc.fromZ)*.3:(recv?recv.z:0)},
+    ballTo:{x:cc.recvX!=null?cc.recvX:(recv?recv.x:0),z:cc.recvZ!=null?cc.recvZ:(recv?recv.z:0)}};
+  r.state="run";r.target=cc.base;
+  $("#banner").classList.add("hidden");G.bannerUntil=0; /* fit54:重播畫面不被舊判決字擋 */
+  G.replayCam={base:cc.base,angle:-.65,dist:27,h:11};
+  G.phase="between";G.phaseAt=nowG()+2400;
   G.pendingPlay=()=>{
-    G.replayCam={base:cc.base,angle:.55};
-    showBanner("REPLAY 重播","角度 2 · 跑者踩壘 vs 球進手套","cyan",1500);
+    /* 判定瞬間凍結:換另一側近距離角度,標記圈亮起 */
+    if(G.closeReplay)G.closeReplay.freeze=true;
+    if(recv)recv.tagPoseAt=nowG();
+    G.replayCam={base:cc.base,angle:.55,dist:19,h:7.5};
     G.phase="between";G.phaseAt=nowG()+1500;
     G.pendingPlay=()=>{
-      G.replayCam=null;
+      G.replayCam=null;G.closeReplay=null;
+      r.state=orig.state;r.progress=orig.progress;r.target=orig.target;
+      b.state=orig.ballState;b.x=orig.bx;b.y=orig.by;b.z=orig.bz;
       const overturned=cc.misjudged;
       if(overturned){
-        const r=cc.runner;
         if(cc.calledOut&&r.state==="out"){r.state="hold";r.progress=cc.base;r.target=cc.base;sim.outsAdd=Math.max(0,sim.outsAdd-1);if(G.outs+sim.outsAdd<3){sim.deadPlay=false;sim.thirdOutAt=0}}
         else if(!cc.calledOut&&r.state!=="out"){r.state="out";sim.outsAdd++}
         showBanner("CALL OVERTURNED 改判",cc.truthOut?"改判 OUT 出局":"改判 SAFE 安全上壘","gold",2200);
@@ -9550,6 +9568,18 @@ function replayCloseCall(sim,byUser,resume){
       G.pendingPlay=resume;
     };
   };
+}
+function updateCloseReplay(now){
+  const cr=G&&G.closeReplay;if(!cr)return;
+  const u=cr.freeze?1:clamp((now-cr.t0)/cr.dur,0,1);
+  const e=u<.72?u/.72*.8:.8+.2*Math.pow((u-.72)/.28,1.5); /* 接近判定瞬間放慢 */
+  const r=cr.cc.runner,b=cr.sim.ball;
+  r.progress=cr.startProg+(cr.endProg-cr.startProg)*e;
+  r.state=cr.freeze?(cr.cc.truthOut?"out":"hold"):"run";
+  b.state="throw";
+  b.x=cr.ballFrom.x+(cr.ballTo.x-cr.ballFrom.x)*e;
+  b.z=cr.ballFrom.z+(cr.ballTo.z-cr.ballFrom.z)*e;
+  b.y=3.4+Math.sin(e*Math.PI)*3.2;
 }
 function finalizeFieldPlay(sim){
   if(sim.over)return;
@@ -12125,7 +12155,7 @@ function syncActors(now,dt){
     });
     recolorActor(actors.umpire,{c1:"#141a24",c2:"#2a3444"},{name:"Umpire",ovr:80},{});
   }
-  const sim=G.field,inField=G.phase==="field"&&sim;
+  const sim=G.field,inField=sim&&(G.phase==="field"||G.closeReplay); /* fit54:重播時人物留在壘包邊重演,不回守位 */
   const zg=zoneGeom(batter);
   const homes=fielderPositions();
   const abs=G.absAnim?absStageOf(G.absAnim):null;
@@ -12366,7 +12396,8 @@ function syncActors(now,dt){
   if(abs){
     const pc=G.absAnim.pc;
     if(abs.stage==="replay"||abs.stage==="freeze"||abs.stage==="announce"){
-      const e=abs.stage==="replay"?clamp((abs.t-.30)/.63,0,1):1;
+      const _er=abs.stage==="replay"?clamp((abs.t-.30)/.63,0,1):1;
+      const e=_er<.7?_er/.7*.82:.82+.18*Math.pow((_er-.7)/.3,1.5); /* fit54:接近好球帶平面慢動作 */
       if(abs.stage==="replay"&&abs.t<.30){
         /* 投手還在做動作，球在他手裡 */
         const hb=handBallPos((abs.t/.30)*.78);
@@ -12387,9 +12418,9 @@ function syncActors(now,dt){
         const frozen=abs.stage==="freeze"||abs.stage==="announce";
         absRing.visible=frozen;
         absRing.position.set(pc.fx*zg.hw,zg.cy+pc.fy*zg.hh,.62);
-        const rs=1+Math.sin(now/130)*.07;absRing.scale.set(rs,rs,1);
+        const rs=1.3+Math.sin(now/110)*.16;absRing.scale.set(rs,rs,1); /* fit54:凍結圈放大脈衝 */
         absRing.material.color.set(pc.absStrike?0x2fd67a:0xff5f6b);
-        absEdgeLine.visible=abs.stage==="freeze";
+        absEdgeLine.visible=abs.stage==="freeze"||abs.stage==="announce"; /* fit54:宣布時邊線距離標記保留 */
         if(absEdgeLine.visible){
           const ex=clamp(pc.fx,-1,1)*zg.hw,ey=zg.cy+clamp(pc.fy,-1,1)*zg.hh;
           const ea=absEdgeLine.geometry.attributes.position.array;
@@ -12585,6 +12616,18 @@ function syncActors(now,dt){
     const s=1+Math.sin(now/130+i)*.1;tr.scale.set(s,s,1);
     tr.visible=true;
   });
+  /* fit54:挑戰凍結標記——壘包圈(綠=真SAFE/紅=真OUT)、跑者腳下圈、接球點光柱 */
+  if(G.closeReplay&&G.closeReplay.freeze&&sim){
+    const cc=G.closeReplay.cc,bp3=BASE_XZ[cc.base],rp=basePosAt(clamp(cc.runner.progress,0,4));
+    const pulse=1+Math.sin(now/120)*.14;
+    targetRings[0].position.set(bp3.x,.18,bp3.z);
+    targetRings[0].material.color.set(cc.truthOut?0xff5f6b:0x2fd67a);
+    targetRings[0].scale.set(pulse,pulse,1);targetRings[0].visible=true;
+    selectedRing.position.set(rp.x,.16,rp.z);
+    selectedRing.scale.set(pulse,pulse,1);selectedRing.visible=true;
+    landingMarker.position.set(G.closeReplay.ballTo.x,0,G.closeReplay.ballTo.z);
+    landingMarker.scale.set(.38,1,.38);landingMarker.visible=true;
+  }
 }
 
 /* ===== 轉播好球帶 UI 框 =====
@@ -12779,10 +12822,10 @@ function desiredCamera(now){
         look:[mx*ze,2.45+(my-2.45)*ze,-6+(0.4+6)*ze],fov:23-3*ze};
     }
     if(!userBatting()) /* 使用者投球：ABS 從中外野側看，左右與投球畫面/小框一致 */
-      return{cat:"absZone",pos:[side*(.7-.2*pushT),4.4-.6*pushT,-(11-3.4*pushT)],
-        look:[0,2.45-.05*pushT,24-18*pushT],fov:23-pushT};
-    return{cat:"absZone",pos:[-side*(.7-.2*pushT),4.4-.6*pushT,11-3.4*pushT],
-      look:[0,2.45-.05*pushT,-24+18*pushT],fov:23-pushT};
+      return{cat:"absZone",pos:[side*(.7-.2*pushT),4.4-.7*pushT,-(11-4.4*pushT)],
+        look:[0,2.45-.05*pushT,24-18*pushT],fov:23-4*pushT}; /* fit54:停格推近看黏線 */
+    return{cat:"absZone",pos:[-side*(.7-.2*pushT),4.4-.7*pushT,11-4.4*pushT],
+      look:[0,2.45-.05*pushT,-24+18*pushT],fov:23-4*pushT};
   }
   if(G.foulAnim&&now<G.foulAnim.t0+G.foulAnim.dur+650){
     /* 界外球鏡頭跟球飛向界外區,看得出是界外 */
@@ -12801,7 +12844,8 @@ function desiredCamera(now){
   if((G.phase==="field"||G.replayCam)&&sim&&(sim.closeCamUntil>now||G.replayCam)){
     const cb=BASE_XZ[(G.replayCam&&G.replayCam.base)||sim.closeCamBase||1];
     const ang=G.replayCam?G.replayCam.angle:0;
-    return{cat:"closePlay",pos:[cb.x+Math.sin(ang)*34,16,cb.z+34*Math.cos(ang)],look:[cb.x,2,cb.z],fov:38};
+    const _d=G.replayCam&&G.replayCam.dist?G.replayCam.dist:34,_h=G.replayCam&&G.replayCam.h?G.replayCam.h:16;
+    return{cat:"closePlay",pos:[cb.x+Math.sin(ang)*_d,_h,cb.z+_d*Math.cos(ang)],look:[cb.x,2,cb.z],fov:38}; /* fit54:重播兩角度近距離 */
   }
   if(G.phase==="field"&&sim){
     /* 守備/跑壘：鏡頭拉近跟球與主角，不再是小小的人看全場 */
