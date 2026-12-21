@@ -2744,6 +2744,13 @@ input[type=range]{height:30px}
 #batMenuBtn{bottom:170px!important}#batMenu{bottom:210px!important}#challengeBtn{bottom:214px!important}
 @media (max-height:500px){#challengeBtn{bottom:206px!important}#batMenuBtn{bottom:162px!important}#batMenu{bottom:202px!important}}
 </style>
+<style id="fit44">
+/* fit44: 保守尺寸 — root 以 visualViewport 為準,不用 screen 補滿;shell 高度跟 root 不用 dvh */
+#landscapeRoot{overflow:hidden}
+#shell{height:100%!important;min-height:0!important}
+#diagBox{position:fixed;left:6px;top:6px;z-index:2147483647;background:rgba(0,0,0,.82);color:#7CFC00;
+ font:11px/1.5 monospace;padding:6px 8px;border:1px solid #7CFC00;border-radius:6px;pointer-events:none;white-space:pre}
+</style>
 </head>
 <body>
 <div id="landscapeRoot">
@@ -12820,23 +12827,50 @@ function drawScene(now){
   if(t)t.addEventListener("pointerdown",function(){if(!document.fullscreenElement&&!standalone)window.__goFullscreen()});
 })();
 </script>
-<script id="fit39js">
-(function(){function fit(){var r=document.getElementById('landscapeRoot');if(!r)return;
- var vv=window.visualViewport;
- /* fit43: 以 visualViewport(實際可視)為準,不取最大值(inner>vv 會溢出裁切);
-    standalone 全螢幕時 vv 可能少算 home indicator 條,用螢幕尺寸補滿 */
- var pw=vv?vv.width:innerWidth;
- var ph=vv?vv.height:innerHeight;
- var standalone=(window.navigator&&navigator.standalone)||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||document.fullscreenElement;
- if(standalone&&window.screen){pw=Math.max(pw,Math.min(screen.width,screen.height));ph=Math.max(ph,Math.max(screen.width,screen.height));}
- if(ph>pw&&pw<=1024){r.style.width=ph+'px';r.style.height=pw+'px';r.style.left='0px';r.style.top='0px';}
- else{r.style.width='';r.style.height='';r.style.left='';r.style.top='';}
- if(!fit._d){fit._d=1;setTimeout(function(){fit._d=0;window.dispatchEvent(new Event('resize'));},80);}}
+<script id="fit44js">
+(function(){
+ var DIAG=/[?&]diag=1/.test(location.search);
+ function fit(){var r=document.getElementById('landscapeRoot');if(!r)return;
+  var vv=window.visualViewport;
+  /* fit44 保守:只用 visualViewport 實際可視尺寸+offset 對齊,不用 screen/inner 補滿 */
+  var pw=vv?vv.width:innerWidth, ph=vv?vv.height:innerHeight;
+  var ox=vv?vv.offsetLeft:0, oy=vv?vv.offsetTop:0;
+  if(ph>pw&&pw<=1024){ /* 直向旋轉:root 寬=可視高,高=可視寬,左上對齊 vv offset */
+   r.style.position='fixed';r.style.width=ph+'px';r.style.height=pw+'px';
+   r.style.left=ox+'px';r.style.top=oy+'px';
+  }else{ /* 橫向:root 固定在 vv 範圍內 */
+   r.style.position='fixed';r.style.width=pw+'px';r.style.height=ph+'px';
+   r.style.left=ox+'px';r.style.top=oy+'px';
+  }
+  if(DIAG)diag(r);
+  if(!fit._d){fit._d=1;setTimeout(function(){fit._d=0;window.dispatchEvent(new Event('resize'));},80);}
+ }
+ var probe,box;
+ function diag(r){
+  if(!box){box=document.createElement('div');box.id='diagBox';document.body.appendChild(box);
+   probe=document.createElement('div');
+   probe.style.cssText='position:fixed;visibility:hidden;pointer-events:none;'+
+    'padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+   document.body.appendChild(probe);}
+  var vv=window.visualViewport,cs=getComputedStyle(probe),b=r.getBoundingClientRect();
+  var standalone=(window.navigator&&navigator.standalone===true)||
+   (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||!!document.fullscreenElement;
+  function n(x){return Math.round(x*10)/10}
+  box.textContent=
+   'inner '+innerWidth+'x'+innerHeight+'\n'+
+   'vv '+(vv?n(vv.width)+'x'+n(vv.height)+' off '+n(vv.offsetLeft)+','+n(vv.offsetTop)+' scale '+n(vv.scale):'none')+'\n'+
+   'screen '+screen.width+'x'+screen.height+' dpr '+devicePixelRatio+'\n'+
+   'safe T'+cs.paddingTop+' R'+cs.paddingRight+' B'+cs.paddingBottom+' L'+cs.paddingLeft+'\n'+
+   'standalone '+standalone+'\n'+
+   'root x'+n(b.x)+' y'+n(b.y)+' '+n(b.width)+'x'+n(b.height);
+ }
  var t;function q(){clearTimeout(t);t=setTimeout(fit,50);}
  addEventListener('resize',q);addEventListener('orientationchange',q);
  if(window.visualViewport){visualViewport.addEventListener('resize',q);visualViewport.addEventListener('scroll',q);}
  fit();[100,300,600,1000,2000].forEach(function(ms){setTimeout(fit,ms);});
- setInterval(fit,1500);})();
+ setInterval(fit,1500);
+ if(DIAG)setInterval(function(){var r=document.getElementById('landscapeRoot');if(r)diag(r);},500);
+})();
 </script>
 </body>
 </html>
