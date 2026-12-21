@@ -8640,7 +8640,10 @@ function assignPrimary(sim,force){
   if(best){
     sim.primaryKey=best.key;
     /* audit18:使用者一接管就鎖定選定野手,不再每0.65秒跳去別人身上(切換用按鈕) */
-    if(userFielding()&&!sim.userControlled&&!stick.active&&!(typeof keysHeld!=="undefined"&&["w","a","s","d"].some(k=>keysHeld.has(k))))sim.selectedKey=best.key;
+    const _landR=Math.hypot(landing.x,landing.z);
+    const _selF=sim.fielders.find(f=>f.key===sim.selectedKey);
+    const _toOF=_landR>175&&["LF","CF","RF"].includes(best.key)&&_selF&&!["LF","CF","RF"].includes(_selF.key);
+    if(userFielding()&&(_toOF||(!sim.userControlled&&!stick.active&&!(typeof keysHeld!=="undefined"&&["w","a","s","d"].some(k=>keysHeld.has(k)))))){sim.selectedKey=best.key;if(_toOF)sim.userControlled=false} /* fit53:球飛外野自動切外野手,不用按切換 */
     if(!userFielding())sim.selectedKey=best.key;
   }
   /* 備援:離備援點最近的非 primary/非選定野手(外野球優先外野手備援) */
@@ -12874,7 +12877,7 @@ function desiredCamera(now){
      打者在本壘端另一側（頭約 10%、腳 63%），好球帶實體框在
      中央約畫面高 14%（55px@390）清楚可見、不被投手擋。上一版
      fov1.55 拉太近把投手裁出畫面，是錯誤取捨，已改回。 */
-  return{cat:"pitch",pos:[-10,8.2,-108],look:[1.0,2.9,-2],fov:5.6}; /* fit52:投球好球帶放大,投手前景偏左仍看得到動作 */ /* audit19:鏡頭拉遠留白,人物不擋 */ /* audit17:投手完整可見,不被左下面板擋,左右打不擋 */ /* audit15:拉近減斜角,打者捕手主審分開不疊,投手前景偏左不擋左右打 */ /* audit14:鏡頭左移,投手前景偏左不擋左打/右打,固定構圖不對調,打者捕手框完整可見 */
+  return{cat:"pitch",pos:[-7,11,-260],look:[0.8,2.7,0],fov:2.9}; /* fit53:The Show中外野長焦,投手背影前景左側完整,好球帶置中放大 */ /* audit19:鏡頭拉遠留白,人物不擋 */ /* audit17:投手完整可見,不被左下面板擋,左右打不擋 */ /* audit15:拉近減斜角,打者捕手主審分開不疊,投手前景偏左不擋左右打 */ /* audit14:鏡頭左移,投手前景偏左不擋左打/右打,固定構圖不對調,打者捕手框完整可見 */
 }
 function drawScene(now){
   if(!G)return;
