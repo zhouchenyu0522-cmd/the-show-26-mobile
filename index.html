@@ -633,6 +633,9 @@ td{padding:6px 7px}
 #leadBtns{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);z-index:8;display:flex;gap:6px;align-items:center}
 #leadBtns button{min-height:34px;padding:4px 12px;border-radius:9px;border:1px solid var(--line);background:rgba(13,32,58,.92);color:#fff;font-weight:800}
 #leadBtns .leadDots{color:var(--gold);font-weight:900;background:rgba(4,12,26,.85);padding:4px 8px;border-radius:8px}
+#stealAlert{position:absolute;inset:0;z-index:11;pointer-events:none;border:5px solid rgba(255,40,60,.95);box-shadow:inset 0 0 42px rgba(255,0,40,.55);animation:stealPulse .45s ease-in-out infinite alternate}
+#stealAlert .saTxt{position:absolute;left:58%;top:20%;transform:translateX(-50%);background:rgba(160,0,20,.94);color:#fff;font-weight:900;font-size:22px;padding:7px 18px;border-radius:10px;white-space:nowrap}
+@keyframes stealPulse{from{opacity:.45}to{opacity:1}}
 #throwMeter{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);z-index:9;width:280px;background:rgba(4,12,26,.92);
  border:1px solid var(--gold);border-radius:12px;padding:10px 14px;text-align:center;color:#fff}
 #throwMeter .tmTitle{font-weight:900;margin-bottom:8px}
@@ -3191,6 +3194,7 @@ html,body{height:100%;overflow:hidden;background:#040a17}
       <button id="meterBtn"><span class="sym">✕</span><span class="nm">投球</span></button>
       <div id="meterGrade"></div>
     </div>
+    <div id="stealAlert" class="hidden"><div class="saTxt">⚠ 對方盜壘！</div></div>
     <div id="throwMeter" class="hidden">
       <div class="tmTitle">捕手阻殺：指標到<b style="color:#22c55e">綠區</b>（金區完美）按傳球！</div>
       <div id="tmBar"><div id="tmNeedle"></div></div>
@@ -6414,8 +6418,9 @@ function swingingStrike(){
   G.strikes++;
   G.lastPitchInfo=(G.pitch?G.pitch.zh+" "+G.pitch.velo+" mph":"");
   if(G.strikes>=3)return strikeout(true);
-  G.catcherThrowAt=nowG()+420;
-  G.ballAnim={from:{x:0,y:3.1,z:5.2},to:{x:0,y:4.7,z:-59.2},t0:nowG()+780,dur:950};
+  if(!(G._stealCover&&nowG()<G._stealCover.until)){G.catcherThrowAt=nowG()+420;
+  G.ballAnim={from:{x:0,y:3.1,z:5.2},to:{x:0,y:4.7,z:-59.2},t0:nowG()+780,dur:950};}
+  renderHitPanel(); /* 揮空:左下 PCI+落點同時顯示 */
   showBanner("SWING & MISS","","red",1200);
   G.phase="between";G.phaseAt=nowG()+2300;G.pendingPlay=()=>nextPitch(2300);
   syncHUD();
@@ -6473,9 +6478,9 @@ function takePitch(){
 }
 function applyCall(callStrike){
   G.callAt=nowG();G.lastCallStrike=callStrike;
-  /* 捕手把球傳回投手（判決後，挑戰窗口期間照常進行） */
-  G.catcherThrowAt=nowG()+420;
-  G.ballAnim={from:{x:0,y:3.1,z:5.2},to:{x:0,y:4.7,z:-59.2},t0:nowG()+780,dur:950};
+  /* 捕手把球傳回投手（判決後）；剛盜壘則由補位野手回傳 */
+  if(!(G._stealCover&&nowG()<G._stealCover.until)){G.catcherThrowAt=nowG()+420;
+  G.ballAnim={from:{x:0,y:3.1,z:5.2},to:{x:0,y:4.7,z:-59.2},t0:nowG()+780,dur:950};}
   if(callStrike){G.strikes++;sfx.umpStrike();
     showBanner(G.strikes>=3?"STRIKE THREE":"STRIKE","","red",1100);}
   else{G.balls++;sfx.umpBall();
@@ -9637,6 +9642,13 @@ function finalizeFieldPlay(sim){
   syncHUD();updateControls();
 }
 /* ---- steal / pickoff ---- */
+function stealCoverKey(lead){return lead===1?"SS":lead===2?"3B":"C"} /* 盜二壘游擊補、盜三壘三壘手補、盜本壘捕手 */
+function stealReturnThrow(lead){
+  const tb=lead+1>3?4:lead+1,bp=BASE_XZ[tb];
+  G._stealCover={lead,key:stealCoverKey(lead),until:nowG()+2600};
+  G.catcherThrowAt=0; /* 回傳由補位野手傳,捕手不回傳 */
+  G.ballAnim={from:{x:bp.x,y:3.4,z:bp.z},to:{x:0,y:4.7,z:-59.2},t0:nowG()+650,dur:900};
+}
 function startSteal(continuation){
   const lead=(G.stealBase&&G.bases[G.stealBase-1])?G.stealBase:(G.bases[2]?3:G.bases[1]?2:1);
   const runner=G.bases[lead-1];
@@ -9650,11 +9662,12 @@ function startSteal(continuation){
   G.ballAnim={from:{x:0,y:4,z:5},to:{x:BASE_XZ[lead+1>3?4:lead+1].x,y:3,z:BASE_XZ[lead+1>3?4:lead+1].z},
     t0:nowG(),dur:1050};
   G.stealAnim={base:lead,runner,success,from:lead+.12,to:success?lead+1:lead+.82};
+  G._stealCover={lead,key:stealCoverKey(lead),until:nowG()+3000};
   showCallout("STEAL ATTEMPT 盜壘","gold");
   sfx.swing();
   G.phaseAt=nowG()+1200;
   G.pendingPlay=()=>{
-    G.ballAnim=null;G.stealAnim=null;
+    G.ballAnim=null;G.stealAnim=null;stealReturnThrow(lead);
     if(success){
       G.bases[lead-1]=null;
       if(lead===3){const side=battingSide();G.score[side]++;
@@ -9940,6 +9953,8 @@ function startCpuStealDefense(continuation){
   throwMeter.active=true;throwMeter.t0=performance.now();
   throwMeter.cont=continuation;throwMeter.lead=lead;throwMeter.runner=runner;
   G.phase="catcherThrow";
+  G._stealCover={lead,key:stealCoverKey(lead),until:nowG()+4200};
+  const _sa=$("#stealAlert");if(_sa){_sa.querySelector(".saTxt").textContent="⚠ 對方盜壘！"+runner.name+" → "+(lead+1>3?"本壘":(lead+1)+"壘");_sa.classList.remove("hidden")}
   $("#tmBtn").textContent="傳"+(lead+1>3?"本壘":(lead+1)+"壘");
   $("#throwMeter").classList.remove("hidden");
   showCallout("STEAL ATTEMPT 對方盜壘！","red");
@@ -9957,6 +9972,7 @@ function resolveCatcherThrow(pos){
   if(!throwMeter.active)return;
   throwMeter.active=false;
   $("#throwMeter").classList.add("hidden");
+  const _sa2=$("#stealAlert");if(_sa2)_sa2.classList.add("hidden");
   const lead=throwMeter.lead,runner=throwMeter.runner,cont=throwMeter.cont;
   /* 綠區 .34-.66，金區 .47-.53 */
   let popAdj,tagAdj=0,grade;
@@ -9971,7 +9987,7 @@ function resolveCatcherThrow(pos){
   G.stealAnim={base:lead,runner,success:race.success,from:lead+.12,to:race.success?lead+1:lead+.82};
   G.phase="steal";G.phaseAt=nowG()+1000;
   G.pendingPlay=()=>{
-    G.ballAnim=null;G.stealAnim=null;
+    G.ballAnim=null;G.stealAnim=null;stealReturnThrow(lead);
     if(race.success){
       G.bases[lead-1]=null;
       if(lead===3){const side=battingSide();G.score[side]++;
@@ -12144,7 +12160,16 @@ function syncActors(now,dt){
           pose="catcherThrow";pt=(now-G.catcherThrowAt)/950;
         }else pose="crouch";
       }
-      placeActor(actor,h.x+(k==="C"&&pose==="frame"?clamp(actor.frameX||0,-1.8,1.8)*.55:0),h.z,face,pose,pt,now,dt,!(k==="C"&&hideCatcher));
+      let _hx=h.x,_hz=h.z;
+      if(G._stealCover&&now<G._stealCover.until&&k===G._stealCover.key&&k!=="C"){
+        const tb=G._stealCover.lead+1>3?4:G._stealCover.lead+1,bp2=BASE_XZ[tb];
+        const tt=G.stealAnim?clamp((now-(G.ballAnim?G.ballAnim.t0:now))/900,0,1):1;
+        const ee=tt*tt*(3-2*tt);
+        _hx=h.x+(bp2.x-h.x)*ee;_hz=h.z+(bp2.z+2.2-h.z)*ee;
+        pose=tt<.85?"run":"tag";pt=clamp((tt-.85)/.15,0,1);
+        face=Math.atan2(bp2.x-_hx,bp2.z-_hz);
+      }
+      placeActor(actor,_hx+(k==="C"&&pose==="frame"?clamp(actor.frameX||0,-1.8,1.8)*.55:0),_hz,face,pose,pt,now,dt,!(k==="C"&&hideCatcher));
     }
   });
   /* batter + runners */
