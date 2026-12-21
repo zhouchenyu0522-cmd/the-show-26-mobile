@@ -2757,6 +2757,17 @@ html,body{height:100%;overflow:hidden;background:#040a17}
 #shell{width:844px;height:390px!important;min-height:0!important;overflow:hidden;padding:12px!important;box-sizing:border-box}
 #gameWrap{padding:12px!important;box-sizing:border-box}
 #title{position:absolute;inset:0}
+
+/* fit48: HUD 佈局編輯(只拖按鈕群)+計分板等比放大15% */
+#scorebug{transform:scale(1.15);transform-origin:top left}
+#stage.hudEdit #swingBtns,#stage.hudEdit #batMenuBtn,#stage.hudEdit #challengeBtn{display:grid!important;outline:2px dashed #ffd968;outline-offset:3px;cursor:grab;touch-action:none}
+#stage.hudEdit #batMenuBtn,#stage.hudEdit #challengeBtn{display:block!important}
+#stage.hudEdit [data-hudlabel]::after{content:attr(data-hudlabel);position:absolute;left:2px;top:-20px;transform:none;background:#ffd968;color:#2c1a02;font-size:11px;font-weight:900;padding:2px 8px;border-radius:99px;white-space:nowrap;pointer-events:none;z-index:60}
+#hudEditBar{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:70;display:none;gap:8px;align-items:center;background:rgba(4,12,26,.94);border:1px solid #ffd968;border-radius:12px;padding:7px 10px}
+#stage.hudEdit #hudEditBar{display:flex}
+#hudEditBar span{font-size:12px;font-weight:900;color:#ffd968;white-space:nowrap}
+#hudEditBar button{background:#12325e;color:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-weight:900;font-size:13px}
+#hudEditBar #hudEditDone{background:#ffd968;color:#2c1a02}
 </style>
 </head>
 <body>
@@ -3029,6 +3040,7 @@ html,body{height:100%;overflow:hidden;background:#040a17}
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn" id="setSound">音效：開</button>
         <button class="btn" id="setVibe">震動：開</button>
+        <button class="btn" id="hudEditBtn">✥ 佈局編輯（拖按鈕位置）</button>
       </div>
       <div class="lbl">存檔（自動保存）</div>
       <p class="small mut" style="line-height:1.6;margin:0 0 10px">進度會自動存進這台裝置的瀏覽器（localStorage），關掉重開還在；換裝置或怕瀏覽器清資料時，再匯出存檔檔備份。某些開啟方式（例如檔案 App 內建瀏覽器）可能不給存，那時請用匯出/匯入。</p>
@@ -3201,6 +3213,7 @@ html,body{height:100%;overflow:hidden;background:#040a17}
     <button class="btn" id="pauseLineupBtn">查看打線</button>
     <button class="btn" id="simHalfBtn">模擬到下一半局</button>
     <button class="btn" id="pauseSettingsBtn">⚙ 設定</button>
+    <button class="btn" id="pauseHudEditBtn">✥ 佈局編輯</button>
     <button class="btn span2" id="saveExitBtn">💾 儲存並退出（下次可繼續）</button>
     <button class="btn span2" id="simEndBtn">⏩ 模擬到結束並退出</button>
   </div>
@@ -12956,6 +12969,65 @@ function drawScene(now){
  fit();[100,300,600,1000,2000].forEach(function(ms){setTimeout(fit,ms);});
  setInterval(fit,1500);
  if(DIAG)setInterval(function(){var r=document.getElementById('landscapeRoot');if(r)diag(r);},500);
+})();
+</script>
+
+<script>
+/* fit48: HUD 佈局編輯 — 只拖按鈕群(揮棒/選單/挑戰),計分板與左下面板固定 */
+(function(){
+ var KEY='ts26_hud_layout_v1';
+ var ITEMS=[['swingBtns','揮棒按鈕'],['batMenuBtn','選單鈕'],['challengeBtn','挑戰鈕']];
+ var off={}; try{off=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){off={}}
+ function el(id){return document.getElementById(id)}
+ function apply(){ITEMS.forEach(function(it){var e=el(it[0]);if(!e)return;var o=off[it[0]]||[0,0];
+   e.style.transform=(o[0]||o[1])?('translate('+o[0]+'px,'+o[1]+'px)'):'';});}
+ function save(){try{localStorage.setItem(KEY,JSON.stringify(off))}catch(e){}}
+ var stage=el('stage');
+ var bar=document.createElement('div');bar.id='hudEditBar';
+ bar.innerHTML='<span>拖曳按鈕微調位置</span><button id="hudEditReset" type="button">恢復預設</button><button id="hudEditDone" type="button">完成</button>';
+ stage.appendChild(bar);
+ var editing=false,fromPause=false;
+ function setEdit(on,pause){
+   editing=on; if(on)fromPause=!!pause;
+   stage.classList.toggle('hudEdit',on);
+   ITEMS.forEach(function(it){var e=el(it[0]);if(e)e.dataset.hudlabel=it[1];});
+   if(on){el('gameWrap').classList.add('on');el('pauseOverlay').classList.remove('on');}
+   else{
+     var inGame=(typeof G!=='undefined'&&G&&!G.over);
+     if(!inGame)el('gameWrap').classList.remove('on');
+     else if(fromPause)el('pauseOverlay').classList.add('on');
+   }
+   apply();
+ }
+ bar.querySelector('#hudEditDone').addEventListener('click',function(){save();setEdit(false);});
+ bar.querySelector('#hudEditReset').addEventListener('click',function(){off={};save();apply();});
+ var b1=el('hudEditBtn'); if(b1)b1.addEventListener('click',function(){setEdit(true,false);});
+ var b2=el('pauseHudEditBtn'); if(b2)b2.addEventListener('click',function(){setEdit(true,true);});
+ ITEMS.forEach(function(it){
+   var tries=0;
+   (function bind(){var e=el(it[0]);if(!e){if(++tries<20)setTimeout(bind,300);return;}
+     e.addEventListener('pointerdown',function(ev){
+       if(!editing)return;
+       ev.preventDefault();ev.stopPropagation();
+       var o=off[it[0]]||[0,0],sx=ev.clientX,sy=ev.clientY,ox=o[0],oy=o[1];
+       try{e.setPointerCapture(ev.pointerId)}catch(err){}
+       function mv(e2){
+         var dx=e2.clientX-sx,dy=e2.clientY-sy;
+         var vv=window.visualViewport,pw=vv?vv.width:innerWidth,ph=vv?vv.height:innerHeight;
+         var portrait=ph>pw&&pw<=1024;
+         var sc=portrait?Math.min(pw/390,ph/844):Math.min(pw/844,ph/390); if(!sc)sc=1;
+         var ddx=portrait?dy/sc:dx/sc, ddy=portrait?-dx/sc:dy/sc;
+         off[it[0]]=[Math.max(-500,Math.min(500,Math.round(ox+ddx))),Math.max(-320,Math.min(320,Math.round(oy+ddy)))];
+         apply();
+       }
+       function up(){e.removeEventListener('pointermove',mv);e.removeEventListener('pointerup',up);e.removeEventListener('pointercancel',up);save();}
+       e.addEventListener('pointermove',mv);e.addEventListener('pointerup',up);e.addEventListener('pointercancel',up);
+     },true);
+     e.addEventListener('click',function(ev){if(editing){ev.preventDefault();ev.stopPropagation();}},true);
+   })();
+ });
+ apply(); setTimeout(apply,500); setTimeout(apply,1500);
+ window.__hudLayout={get:function(){return JSON.parse(JSON.stringify(off))},edit:function(){setEdit(true,false)}};
 })();
 </script>
 </body>
