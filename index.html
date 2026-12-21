@@ -2750,6 +2750,13 @@ input[type=range]{height:30px}
 #shell{height:100%!important;min-height:0!important}
 #diagBox{position:fixed;left:6px;top:6px;z-index:2147483647;background:rgba(0,0,0,.82);color:#7CFC00;
  font:11px/1.5 monospace;padding:6px 8px;border:1px solid #7CFC00;border-radius:6px;pointer-events:none;white-space:pre}
+
+/* fit45: 固定設計尺寸 844x390,整體 transform scale 等比 fit 進 visualViewport,永不裁切 */
+html,body{height:100%;overflow:hidden;background:#040a17}
+#landscapeRoot{position:fixed;left:0;top:0;width:844px;height:390px;transform-origin:0 0;overflow:hidden;background:var(--bg)}
+#shell{width:844px;height:390px!important;min-height:0!important;overflow:hidden;padding:12px!important;box-sizing:border-box}
+#gameWrap{padding:12px!important;box-sizing:border-box}
+#title{position:absolute;inset:0}
 </style>
 </head>
 <body>
@@ -7446,8 +7453,10 @@ function screenZoneGeom(){
 /* 螢幕座標 -> 版面座標（CSS 強制橫向旋轉時換算回來） */
 function stagePoint(e){
   const r=cv.getBoundingClientRect();
-  return rotatedLandscape()?{x:e.clientY-r.top,y:r.right-e.clientX}
-                           :{x:e.clientX-r.left,y:e.clientY-r.top};
+  /* fit45: root 等比縮放,螢幕 px 除以 scale 換回設計座標 */
+  const sc=(rotatedLandscape()?r.height:r.width)/((cv.clientWidth)||844)||1;
+  return rotatedLandscape()?{x:(e.clientY-r.top)/sc,y:(r.right-e.clientX)/sc}
+                           :{x:(e.clientX-r.left)/sc,y:(e.clientY-r.top)/sc};
 }
 function pointerToZone(e){
   const p=stagePoint(e),g=screenZoneGeom();
@@ -12827,21 +12836,27 @@ function drawScene(now){
   if(t)t.addEventListener("pointerdown",function(){if(!document.fullscreenElement&&!standalone)window.__goFullscreen()});
 })();
 </script>
-<script id="fit44js">
+<script id="fit45js">
 (function(){
  var DIAG=/[?&]diag=1/.test(location.search);
+ var DW=844,DH=390,curScale=1,curMode='';
  function fit(){var r=document.getElementById('landscapeRoot');if(!r)return;
   var vv=window.visualViewport;
-  /* fit44 保守:只用 visualViewport 實際可視尺寸+offset 對齊,不用 screen/inner 補滿 */
   var pw=vv?vv.width:innerWidth, ph=vv?vv.height:innerHeight;
   var ox=vv?vv.offsetLeft:0, oy=vv?vv.offsetTop:0;
-  if(ph>pw&&pw<=1024){ /* 直向旋轉:root 寬=可視高,高=可視寬,左上對齊 vv offset */
-   r.style.position='fixed';r.style.width=ph+'px';r.style.height=pw+'px';
-   r.style.left=ox+'px';r.style.top=oy+'px';
-  }else{ /* 橫向:root 固定在 vv 範圍內 */
-   r.style.position='fixed';r.style.width=pw+'px';r.style.height=ph+'px';
-   r.style.left=ox+'px';r.style.top=oy+'px';
+  var s,tx,ty;
+  if(ph>pw&&pw<=1024){ /* 直向:旋轉90度後等比縮放置中 */
+   s=Math.min(pw/DH,ph/DW);
+   var mx=(pw-DH*s)/2,my=(ph-DW*s)/2;
+   tx=ox+mx+DH*s; ty=oy+my; curMode='portrait-rot';
+   r.style.transform='translate('+tx+'px,'+ty+'px) rotate(90deg) scale('+s+')';
+  }else{ /* 橫向:等比縮放置中 */
+   s=Math.min(pw/DW,ph/DH);
+   tx=ox+(pw-DW*s)/2; ty=oy+(ph-DH*s)/2; curMode='landscape';
+   r.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
   }
+  curScale=s;
+  r.style.width=DW+'px';r.style.height=DH+'px';r.style.left='0px';r.style.top='0px';
   if(DIAG)diag(r);
   if(!fit._d){fit._d=1;setTimeout(function(){fit._d=0;window.dispatchEvent(new Event('resize'));},80);}
  }
@@ -12862,6 +12877,7 @@ function drawScene(now){
    'screen '+screen.width+'x'+screen.height+' dpr '+devicePixelRatio+'\n'+
    'safe T'+cs.paddingTop+' R'+cs.paddingRight+' B'+cs.paddingBottom+' L'+cs.paddingLeft+'\n'+
    'standalone '+standalone+'\n'+
+   'design '+DW+'x'+DH+' fitScale '+n(curScale*1000)/1000+' '+curMode+'\n'+
    'root x'+n(b.x)+' y'+n(b.y)+' '+n(b.width)+'x'+n(b.height);
  }
  var t;function q(){clearTimeout(t);t=setTimeout(fit,50);}
