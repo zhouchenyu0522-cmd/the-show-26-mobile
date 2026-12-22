@@ -2882,6 +2882,7 @@ html,body{height:100%;overflow:hidden;background:#040a17}
     <button class="btn gold" id="continueGameBtn" style="display:none">▶ 繼續比賽</button>
     <button class="btn gold" id="dodgerProtoBtn">道奇辨識度原型 · LAD vs NYY 直接開打</button>
     <button class="btn" id="homeNewsBtn">26 代新功能 · Top 10 OVR ›</button>
+    <button class="btn gold" data-go="wbc">🌐 經典賽 WBC</button>
     <button class="btn" data-go="settings">⚙ 設定 Settings</button>
     <button class="btn" id="howBtn">操作說明 Controls</button>
   </div>
@@ -3042,6 +3043,12 @@ html,body{height:100%;overflow:hidden;background:#040a17}
       </div>
     </div>
   </div>
+</section>
+
+<!-- ===== WBC 經典賽 ===== -->
+<section class="panel" id="panel-wbc">
+  <div class="crumb"><button class="backbtn" data-go="home">‹ 返回</button><div><h2>World Baseball <span>Classic</span></h2><div class="sub">世界棒球經典賽 · 選國家隊打完整賽程</div></div></div>
+  <div id="wbcBody"></div>
 </section>
 
 <!-- ===== SETTINGS ===== -->
@@ -3941,7 +3948,7 @@ const S={
   stubs:12500,xp:0,level:1,sound:true,vibe:true,dailyClaimed:false,
   settings:{hitUI:"zone",pitchUI:"mobile",batCam:"strikezone",pciSens:50,pitchSpd:5,diff:1,inputMode:"auto"},
   collection:{}, ddLineup:[], ddPitcher:null, ranked:0, rankedWins:0,
-  wbc:{round:0,wins:0,losses:0}, conquest:{}, dq:{pos:0,cleared:0}, brDraft:null,
+  wbc:{round:0,wins:0,losses:0}, wbcTourn:null, conquest:{}, dq:{pos:0,cleared:0}, brDraft:null,
   programs:{xp:0,claimed:[]},
   rtts:null, franchise:null, storyDone:{}, momentsDone:{},
   postseason:{wins:0,losses:0,team:"NYY",round:0,games:0,champion:false}, customStadium:null, cotwBest:0, dailyDate:""
@@ -4269,6 +4276,7 @@ function showPanel(name){
   if(name==="franchise")renderFranchise();
   if(name==="story")renderStory();
   if(name==="more")renderMore();
+  if(name==="wbc")renderWBC();
 }
 document.addEventListener("click",e=>{
   const g=e.target.closest("[data-go]"); if(g){sfx.click();showPanel(g.dataset.go)}
@@ -4706,13 +4714,13 @@ function ddLineupObjs(){return S.ddLineup.map(id=>{const c=CARD_POOL[id];return{
 function ddPlayCpu(){
   const cpu=pick(TEAMS.filter(t=>t.abbr!=="NYY")); /* audit21: no mirror match */
   startGame({mode:"dd",me:"NYY",cpu:cpu.abbr,home:true,innings:9,diff:S.settings.diff,stadium:"Tokyo Dome 東京巨蛋（WBC）",
-    title:"Diamond Dynasty",meLineup:ddLineupObjs(),meLabel:"MY SQUAD",
+    title:"Diamond Dynasty",meLineup:ddLineupObjs(),meLabel:"MY SQUAD",cpuLabel:"OPP SQUAD",
     mePitcher:{name:CARD_POOL[S.ddPitcher].name,ovr:CARD_POOL[S.ddPitcher].ovr}});
 }
 function ddRanked(){
   const cpu=pick(TEAMS.filter(t=>t.abbr!=="NYY"&&t.ovr>=84+S.ranked));
   startGame({mode:"ranked",me:"NYY",cpu:cpu.abbr,home:Math.random()<.5,innings:6,diff:clamp(1+S.ranked,0,4),
-    stadium:cpu.stadium,title:"Ranked · "+RANK_TIERS[clamp(S.ranked,0,4)],meLineup:ddLineupObjs(),meLabel:"MY SQUAD",
+    stadium:cpu.stadium,title:"Ranked · "+RANK_TIERS[clamp(S.ranked,0,4)],meLineup:ddLineupObjs(),meLabel:"MY SQUAD",cpuLabel:"OPP SQUAD",
     mePitcher:{name:CARD_POOL[S.ddPitcher].name,ovr:CARD_POOL[S.ddPitcher].ovr},
     onEnd:r=>{if(r.win){S.rankedWins++;if(S.rankedWins%3===0&&S.ranked<4){S.ranked++;toast("升階！"+RANK_TIERS[S.ranked])}addStubs(1500,"Ranked 勝場")}else addStubs(300,"Ranked 參賽")}});
 }
@@ -4723,6 +4731,71 @@ function ddWbc(){
     title:"WBC Mini-Seasons",meLineup:ddLineupObjs(),meLabel:"MY SQUAD",
     mePitcher:{name:CARD_POOL[S.ddPitcher].name,ovr:CARD_POOL[S.ddPitcher].ovr},
     onEnd:r=>{S.wbc.round++;if(r.win){S.wbc.wins++;addStubs(2000,"WBC 勝場")}else{S.wbc.losses++;addStubs(400,"WBC 參賽")}}});
+}
+
+/* ===== fit57 經典賽 WBC 模式:選國家隊→分組賽3場→八強→四強→冠軍賽 =====
+   照 WBC 賽制:分組單循環取前二晉級(本版 8 隊兩組,分組 2 勝晉級),
+   淘汰賽單場決勝;東京巨蛋/Hiram Bithorn,9 局。DD 裡的 WBC Mini-Seasons 保留。 */
+const WBC_POOLS=[["JPN","TPE","KOR","MEX"],["USA","DOM","VEN","PUR"]];
+const WBC_STAGE_ZH=["分組賽 Game 1","分組賽 Game 2","分組賽 Game 3","八強 Quarterfinal","四強 Semifinal","冠軍賽 Final"];
+function wbcTeam(abbr){return WBC_TEAMS.find(t=>t.abbr===abbr)}
+function wbcOppFor(T){
+  const pool=WBC_POOLS.find(g=>g.includes(T.team));
+  const others=pool.filter(a=>a!==T.team);
+  if(T.stage<3)return wbcTeam(others[T.stage]);
+  const cross=WBC_POOLS[1-WBC_POOLS.indexOf(pool)];
+  if(T.stage===3)return wbcTeam(cross[1]);            /* 八強打另一組第二 */
+  if(T.stage===4)return wbcTeam(cross[0]);            /* 四強打另一組第一 */
+  return wbcTeam(pool[0]===T.team?cross[0]:pool[0]); /* 冠軍賽 */
+}
+function renderWBC(){
+  const el=$("#wbcBody");if(!el)return;
+  const T=S.wbcTourn;
+  if(!T||!T.team){
+    el.innerHTML='<div class="card"><h3>選你的國家隊</h3>'+
+     '<p class="small mut" style="line-height:1.6">分組賽 3 場（2 勝晉級）→ 八強 → 四強 → 冠軍賽，淘汰賽輸一場回家。9 局，東京巨蛋／Hiram Bithorn。</p>'+
+     '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px">'+
+     WBC_TEAMS.map(t=>'<button class="btn" style="padding:14px 10px;text-align:left;border-left:6px solid '+t.c2+'" onclick="wbcPick(\''+t.abbr+'\')">'+
+       '<b style="font-size:17px">'+t.abbr+'</b> '+t.name+'<div class="small mut">OVR '+t.ovr+' · SP '+t.pitcher.name+'</div></button>').join("")+
+     '</div></div>';
+    return;
+  }
+  const me=wbcTeam(T.team),done=T.champion||T.eliminated;
+  const opp=done?null:wbcOppFor(T);
+  el.innerHTML='<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start"><div class="card" style="grid-column:auto;min-width:0;margin:0"><h3>'+me.abbr+' '+me.name+'</h3>'+
+   '<p class="small mut" style="line-height:1.7">戰績 '+T.wins+' 勝 '+T.losses+' 敗 · '+
+   (T.champion?'<b style="color:var(--gold)">🏆 經典賽冠軍！</b>':T.eliminated?'已淘汰，下次再來':
+    '下一戰：<b style="color:var(--gold)">'+WBC_STAGE_ZH[T.stage]+'</b> vs '+opp.abbr+' '+opp.name)+'</p>'+
+   '<div class="small" style="line-height:1.65">'+WBC_STAGE_ZH.map((z,i)=>
+     (i<T.stage||T.champion?'✅ ':i===T.stage&&!done?'▶ ':'· ')+z).join("<br>")+'</div>'+
+   '<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">'+
+   (done?'':'<button class="btn primary" onclick="wbcPlay()">打下一戰 PLAY BALL</button>')+
+   '<button class="btn" onclick="wbcReset()">重新選隊</button></div></div>'+
+   '<div class="card" style="grid-column:auto;min-width:0;margin:0"><h3>先發打線</h3><div class="small" style="line-height:1.65">'+
+   me.lineup.map((p,i)=>(i+1)+'. '+p.name+' <span class="mut">'+p.pos+' · OVR '+p.ovr+'</span>').join("<br>")+
+   '<br>SP '+me.pitcher.name+' <span class="mut">OVR '+me.pitcher.ovr+'</span></div></div></div>';
+}
+function wbcPick(abbr){
+  S.wbcTourn={team:abbr,stage:0,wins:0,losses:0,champion:false,eliminated:false};
+  scheduleSave();sfx.click();renderWBC();
+}
+function wbcReset(){S.wbcTourn=null;scheduleSave();renderWBC()}
+function wbcPlay(){
+  const T=S.wbcTourn;if(!T||T.champion||T.eliminated)return;
+  const me=wbcTeam(T.team),opp=wbcOppFor(T);
+  const poolA=WBC_POOLS[0].includes(T.team);
+  startGame({mode:"wbcTourn",meObj:me,cpuObj:opp,home:T.stage%2===1,innings:9,
+    diff:2,stadium:(T.stage>=3||poolA)?"Tokyo Dome 東京巨蛋（WBC）":"Estadio Hiram Bithorn（WBC）",
+    title:"WBC "+WBC_STAGE_ZH[T.stage],meLineup:me.lineup,mePitcher:me.pitcher,
+    onEnd:r=>{
+      if(r.win){T.wins++;addStubs(T.stage>=3?3000:1500,"WBC 勝場");
+        if(T.stage===5)T.champion=true;else T.stage++;
+        if(T.stage===3&&T.wins<2)T.eliminated=true; /* 分組未達2勝不晉級(保險) */
+      }else{T.losses++;addStubs(400,"WBC 參賽");
+        if(T.stage>=3)T.eliminated=true;
+        else{T.stage++;if(T.stage===3&&T.wins<2)T.eliminated=true}}
+      scheduleSave();
+    }});
 }
 function conquestPlay(abbr){
   if(abbr==="NYY"){toast("NYY 是你的主場領地，挑別隊攻佔");return}
@@ -4766,7 +4839,7 @@ function brPlay(){
   if(!d||d.done||d.picks.length<9){toast("選秀還沒完成，或本輪已打完");renderDDPlay();return}
   const cpu=pick(TEAMS.filter(t=>t.abbr!=="NYY"));
   startGame({mode:"br",me:"NYY",cpu:cpu.abbr,home:true,innings:3,diff:2,stadium:cpu.stadium,title:"Battle Royale",
-    meLineup:d.picks.map(c=>({name:c.name,pos:c.pos==="DH/SP"?"DH":c.pos,ovr:c.ovr})),meLabel:"BR SQUAD",
+    meLineup:d.picks.map(c=>({name:c.name,pos:c.pos==="DH/SP"?"DH":c.pos,ovr:c.ovr})),meLabel:"BR SQUAD",cpuLabel:"OPP SQUAD",
     onEnd:r=>{d.done=true; /* audit21: 打完標記完成，不可重打刷獎 */
       if(r.win)addStubs(2500,"Battle Royale 勝場");else addStubs(500,"Battle Royale 參賽")}});
 }
@@ -5243,7 +5316,12 @@ function nowG(){ if(!G)return performance.now();
   return performance.now()-G.pauseAccum-(G.paused?performance.now()-G.pauseStart:0); }
 function resolveTeam(ref,obj,label,lineup,pitcherInfo){
   const base=obj?JSON.parse(JSON.stringify(obj)):JSON.parse(JSON.stringify(teamByAbbr(ref)||teamByAbbr("NYY")));
-  if(label)base.abbr=label.length<=4?label:base.abbr, base.displayName=label;
+  if(obj&&base.name&&!base.displayName)base.displayName=base.name; /* fit57 國家隊數據頁顯示全名 */
+  if(label){/* fit57: DD 不叫 NYY——MY SQUAD 顯示 DD/鑽石王朝,對手 OPP */
+    const _lm={"MY SQUAD":["DD","鑽石王朝 MY SQUAD"],"BR SQUAD":["BR","鑽石王朝 BR SQUAD"],
+      "OPP SQUAD":["OPP","對手鑽石王朝 OPP SQUAD"]}[label];
+    if(_lm){base.abbr=_lm[0];base.displayName=_lm[1];base.name=_lm[1]}
+    else{base.abbr=label.length<=4?label:base.abbr;base.displayName=label}}
   if(lineup&&lineup.length){base.lineup=lineup.slice(0,9);
     while(base.lineup.length<9)base.lineup.push(teamByAbbr("NYY").lineup[base.lineup.length]);}
   if(pitcherInfo)base.pitcher=pitcherInfo;
@@ -5267,7 +5345,7 @@ function openLineupSetup(cfg,viewOnly){
     cpuTeam=luClone({abbr:G.cpuTeam.abbr,name:G.cpuTeam.name,lineup:G.cpuTeam.lineup,pitcher:G.cpuTeam.pitcher});
   }else{
     team=resolveTeam(cfg.me,cfg.meObj,cfg.meLabel,cfg.meLineup,cfg.mePitcher);
-    cpuTeam=resolveTeam(cfg.cpu,cfg.cpuObj,null,null,null);
+    cpuTeam=resolveTeam(cfg.cpu,cfg.cpuObj,cfg.cpuLabel,null,null);
     if(cfg.meBench)team.bench=luClone(cfg.meBench);
     if(cfg.meRotation)team.rotation=luClone(cfg.meRotation);
     if(cfg.meBullpen)team.bullpen=luClone(cfg.meBullpen);
@@ -5527,7 +5605,7 @@ $("#luStartBtn").addEventListener("click",()=>{
 function startGame(cfg){applyInputMode();
   /* audit21: 記住從哪個面板進來，結算後回原面板重繪（不 stale） */
   if(!cfg.returnPanel)cfg.returnPanel=
-    ({dd:"dd",ranked:"dd",wbc:"dd",br:"dd",conquest:"dd",rtts:"rtts",
+    ({dd:"dd",ranked:"dd",wbc:"dd",wbcTourn:"wbc",br:"dd",conquest:"dd",rtts:"rtts",
       franchise:"franchise",postseason:"more",derby:"more",cotw:"more",retro:"more"})[cfg.mode]
     ||(cfg.momentGoal?(currentPanel==="dd"?"dd":currentPanel==="more"?"more":"story"):currentPanel);
   /* 每場比賽開始前先排棒次：Play Now 與各模式都一樣（全壘打大賽/每週挑戰除外） */
@@ -5539,7 +5617,7 @@ function startGame(cfg){applyInputMode();
   if(cfg.meBench)meTeam.bench=luClone(cfg.meBench);
   if(cfg.meRotation)meTeam.rotation=luClone(cfg.meRotation);
   if(cfg.meBullpen)meTeam.bullpen=luClone(cfg.meBullpen);
-  const cpuTeam=resolveTeam(cfg.cpu,cfg.cpuObj,null,null,null);
+  const cpuTeam=resolveTeam(cfg.cpu,cfg.cpuObj,cfg.cpuLabel,null,null);
   const userHome=cfg.home!==false;
   G={cfg,meTeam,cpuTeam,userHome,
     away:userHome?cpuTeam:meTeam, home:userHome?meTeam:cpuTeam,
@@ -7321,7 +7399,7 @@ function simRestOfHalf(){
 function statsHTML(){
   const batTable=(side)=>{
     const t=G[side];
-    let h='<div class="teamHead">'+t.abbr+' 打擊 Batting</div><table><tr><th>打者</th><th>AB</th><th>R</th><th>H</th><th>RBI</th><th>BB</th><th>K</th><th>HR</th></tr>';
+    let h='<div class="teamHead">'+(t.displayName||t.abbr)+' 打擊 Batting</div><table><tr><th>打者</th><th>AB</th><th>R</th><th>H</th><th>RBI</th><th>BB</th><th>K</th><th>HR</th></tr>';
     t.lineup.forEach((pl,i)=>{
       const L=(G.batLine[side]||{})[pl.name]||{ab:0,r:0,h:0,rbi:0,bb:0,k:0,hr:0};
       h+='<tr><td>'+(i+1)+'. '+pl.name+' <span class="mut">'+(pl.pos||"")+'</span></td><td>'+L.ab+'</td><td>'+(L.r||0)+'</td><td>'+L.h+'</td><td>'+L.rbi+'</td><td>'+L.bb+'</td><td>'+L.k+'</td><td>'+L.hr+'</td></tr>';
@@ -7331,7 +7409,7 @@ function statsHTML(){
   const pitTable=(side)=>{
     const t=G[side],names=Object.keys((G.pitchLine||{})[side]||{});
     if(t.pitcherObj&&!names.includes(t.pitcherObj.name))names.push(t.pitcherObj.name);
-    let h='<div class="teamHead">'+t.abbr+' 投球 Pitching</div><table><tr><th>投手</th><th>IP</th><th>H</th><th>ER</th><th>BB</th><th>K</th><th>球數</th></tr>';
+    let h='<div class="teamHead">'+(t.displayName||t.abbr)+' 投球 Pitching</div><table><tr><th>投手</th><th>IP</th><th>H</th><th>ER</th><th>BB</th><th>K</th><th>球數</th></tr>';
     names.forEach(n=>{
       const L=((G.pitchLine||{})[side]||{})[n]||{outs:0,h:0,er:0,bb:0,k:0,pitches:0};
       const cur=t.pitcherObj&&t.pitcherObj.name===n;
@@ -8095,7 +8173,8 @@ function syncFieldControls(){
   if(!G)return;
   const batting=userBatting(),sim=G.field,fieldPhase=G.phase==="field"&&sim;
   const loose=fieldPhase&&sim.ball.state!=="held"&&sim.ball.state!=="dead"&&!sim.over;
-  const userHolder=fieldPhase&&userFielding()&&sim.ball.state==="held"&&!sim.over;
+  const userHolder=fieldPhase&&userFielding()&&sim.ball.state==="held"&&!sim.over&&
+    sim.runners.some(r=>r.state!=="out"&&r.state!=="scored"&&!(r.isBatter&&r.progress>=.97)); /* fit57 壘上沒人不跳傳球菱形 */
   $("#fieldBtns").classList.toggle("hidden",!(fieldPhase&&userFielding()&&loose));
   $("#throwBtns").classList.toggle("hidden",!(userHolder||G.pickoffMode));
   $("#runnerBar").classList.toggle("hidden",!(fieldPhase&&batting&&!sim.derby&&!sim.over&&!sim.hr));
@@ -8445,6 +8524,17 @@ function userThrowToBase(base,power,acc){
   const sim=G&&G.field;if(!sim||sim.ball.state!=="held")return;
   const holder=sim.fielders.find(f=>f.key===sim.holderKey);
   if(!holder)return;
+  /* fit57 轉傳:外野深處傳壘包先經轉傳手(SS/2B),接球後再跳壘包菱形傳第二段。
+     阻殺走盜壘路徑不經這裡,沒有轉傳。 */
+  const bp=BASE_XZ[base];
+  if(["LF","CF","RF"].includes(holder.key)&&!sim.relayDone&&
+     Math.hypot(bp.x-holder.x,bp.z-holder.z)>195){
+    const relayKey=base===3?"SS":base===1?"2B":(holder.x<0?"SS":"2B");
+    sim.relayPendingBase=base;sim.relayDone=true;sim.holderKey=null;
+    showCallout("轉傳 RELAY → "+relayKey,"cyan");
+    launchThrow(sim,holder,{fielder:relayKey},Math.max(power,.8),Math.max(acc,.9));
+    syncFieldControls();return;
+  }
   sim.holderKey=null;
   launchThrow(sim,holder,{base},power,acc);
   syncFieldControls();
@@ -8980,6 +9070,7 @@ function launchThrow(sim,from,target,power,acc){
       b.throwDur=Math.max(b.throwDur,Math.min(1.35,rd/(rc.speed*1.5)+.08));}
   }
   b.throwTarget={base:target.base||0,fielder:target.fielder||null,receiverKey,acc,power,playType,receiveX:tx,receiveZ:tz};
+  if(target.fielder&&["LF","CF","RF"].includes(from.key))sim.relayFromOF=true; /* fit57 外野→轉傳手 */
   /* audit21 傳球後補位:傳球者往接球點後方備援(傳歪/漏接有人撿),不站原地看 */
   sim.throwFromKey=from.key;
   {const _m=Math.hypot(tx-from.x,tz-from.z)||1;
@@ -9007,10 +9098,19 @@ function aiThrowDecision(sim,holder){
      真機會=跑者承諾/強迫推進中且離目標壘夠近。 */
   const realPlay=advancing.some(r=>r.state==="run"&&(r.committed||r.forced||r.isBatter)&&r.progress>r.target-.85);
   const anyMoving=advancing.some(r=>r.state==="run"&&r.progress<r.target-.08);
+  if(!runners.length)return; /* fit57 壘上沒人:立即停止傳球 */
   if(sim.throwCount>=2&&!realPlay)return;
   if(sim.throwCount>=4&&!advancing.some(r=>r.committed&&r.progress>r.target-.4))return;
   if(!anyMoving&&!sim.catchOut&&!(batter&&batter.progress<.93&&!sim.throughInfield))return;
   const acc=clamp(.68+(holder.player.ovr-75)*.012-G.diff*.015+(userFielding()&&holder.key===sim.selectedKey?.14:0),.45,.985);
+  /* fit57 轉傳第二段:轉傳手接到外野回傳,跑者還在推進就立刻轉傳目標壘 */
+  if(sim.relayFromOF&&!["LF","CF","RF"].includes(holder.key)){
+    sim.relayFromOF=false;
+    const lead=advancing.sort((a,b)=>b.target-a.target)[0];
+    if(lead&&(lead.target<=4)){sim.holderKey=null; /* fit57b 轉傳本壘也要傳 */
+      launchThrow(sim,holder,{base:lead.target},.85,acc);syncFieldControls();return}
+    return; /* 沒人推進:持球收尾,不亂傳 */
+  }
   const power=clamp(.55+Math.hypot(holder.x,holder.z)/420,.5,1);
   let target=null;
   if(sim.catchOut){
@@ -9040,7 +9140,7 @@ function aiThrowDecision(sim,holder){
     const throwDist=Math.hypot(BASE_XZ[lead.target].x-holder.x,BASE_XZ[lead.target].z-holder.z);
     const throwTime=throwDist/(72+.8*46)+.25;
     const runnerTime=(lead.target-lead.progress)*90/Math.max(16,lead.curSpeed||20);
-    if(["LF","CF","RF"].includes(holder.key)&&distHome>215&&lead.target<4)
+    if(["LF","CF","RF"].includes(holder.key)&&distHome>215&&throwDist>195) /* fit57b CPU深外野也轉傳(含本壘) */
       target={fielder:holder.x<0?"SS":"2B"}; /* cutoff */
     else if(runnerTime>throwTime*.82||(sim.outsAdd>=1&&lead.isBatter&&lead.target===1))
       target={base:lead.target}; /* audit24 雙殺轉傳:封殺後照樣傳一壘拚雙殺,不拿著球看打者上壘 */
@@ -9596,7 +9696,11 @@ function stepFieldPlay(dt){
        且跑者停壘才結束。安全上限只防互等卡死。 */
     if(elapsed>14000&&(b.state==="held"||b.state==="dead"||runnersSettled))end=true;
   }
-  if(userFielding()&&!sim.derby&&b.state==="held"&&!sim.deadPlay&&now-sim.holderSince<3200)end=false; /* fit55:壘包菱形跳出後給玩家決定傳不傳 */
+  /* fit57 壘上沒人/跑者全停壘:立即停止傳球結算,不等菱形決定時間 */
+  const _noRunners=!sim.runners.some(r=>r.state!=="out"&&r.state!=="scored"&&!(r.isBatter&&r.progress>=.97));
+  if(_noRunners&&(b.state==="held"||b.state==="throw")&&!sim.hr&&sim.deadBall!=="GRD"&&
+     !(sim.catchOut&&sim.runners.some(r=>!r.isBatter&&r.leftEarly&&r.state!=="out")))end=true;
+  if(userFielding()&&!sim.derby&&b.state==="held"&&!sim.deadPlay&&now-sim.holderSince<3200&&!_noRunners)end=false; /* fit55:壘包菱形跳出後給玩家決定傳不傳 */
   /* fit54:守備動畫跑完才結算——傳球還在飛、接球/觸殺姿勢與壘包特寫沒播完不切下一球 */
   if(end&&!sim.derby&&elapsed<20000&&(b.state==="throw"||now<(sim.animUntil||0)))end=false;
   if(end)finalizeFieldPlay(sim);
