@@ -2796,6 +2796,17 @@ html,body{height:100%;overflow:hidden;background:#040a17}
 #pauseSettingsOverlay .seg button.on{background:var(--gold);color:#141414}
 #pauseSettingsBackBtn{width:100%;min-height:40px}
 </style>
+<style id="fit55">
+/* fit55:傳球壘包菱形跟跑壘一樣跳出來,點壘包才傳 */
+#throwBtns{width:178px!important;height:178px!important;background:rgba(4,12,26,.55);border:1px solid rgba(255,255,255,.25);border-radius:18px;animation:throwPop .22s ease-out}
+#throwBtns.hidden{display:none!important}
+.throwBtn{width:64px!important;height:64px!important}
+.throwBtn[data-base="2"]{top:6px!important;left:57px!important}
+.throwBtn[data-base="3"]{left:6px!important;top:57px!important}
+.throwBtn[data-base="1"]{right:6px!important;top:57px!important}
+.throwBtn[data-base="4"]{bottom:6px!important;left:57px!important}
+@keyframes throwPop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
 </head>
 <body>
 <div id="landscapeRoot">
@@ -7990,13 +8001,13 @@ function syncFieldControls(){
   if(fieldPhase&&batting&&!sim.derby)renderRunnerChips();
   updateThrowSuggestion();
   if(fieldPhase&&userFielding())
-    $("#stickLabel").textContent=userHolder?"按住壘包鈕傳球":"左手移動";
+    $("#stickLabel").textContent=userHolder?"點壘包傳球":"左手移動";
   /* contextual prompt */
   if(G.pickoffMode)setPrompt(isPCMode()?"牽制 <b>Q</b>/<b>E</b>":"牽制：點壘包");
   else if(fieldPhase&&userFielding()&&loose)
     setPrompt(isPCMode()?"<b>WASD</b> → 黃圈":"左手 → 黃圈");
   else if(userHolder)
-    setPrompt(isPCMode()?"按住 <b>1/2/3/4</b> 傳球":"按住壘包鈕傳球");
+    setPrompt(isPCMode()?"點 <b>1/2/3/4</b> 壘包傳球":"點壘包傳球 · 不按不傳");
   else if(fieldPhase&&batting&&!sim.derby&&sim.catchOut&&sim.runners.some(r=>r.leftEarly))
     setPrompt("<b>提早離壘！</b>回壘重踩");
   else if(fieldPhase&&batting&&!sim.derby&&sim.catchOut)
@@ -9219,11 +9230,11 @@ function stepFieldPlay(dt){
   }else if(b.state==="held"){
     const holder=sim.fielders.find(f=>f.key===sim.holderKey);
     if(holder){b.x=holder.x+Math.sin(holder.face)*1.6;b.z=holder.z+Math.cos(holder.face)*1.6;b.y=4.2}
-    if(!userFielding()||sim.derby||(holder&&holder.key!==sim.selectedKey))aiThrowDecision(sim,holder); /* audit25 隊友持球自己回傳,不等玩家;玩家選定野手持球才等玩家 */
+    if(!userFielding()||sim.derby)aiThrowDecision(sim,holder); /* fit55:使用者守備不自動傳,跳壘包菱形點了才傳,不按不傳 */
     else if(holder&&now-sim.holderSince>2600&&now>(sim.holdPromptAt||0)){
       /* 使用者持球不自動傳：提醒自己點壘包傳球，拖太久跑者會多跑 */
       sim.holdPromptAt=now+2600;
-      setPrompt("點壘包鈕傳球");
+      setPrompt("點壘包傳球 · 不按不傳");
     }
   }
   /* ---- fielders movement ---- */
@@ -9467,8 +9478,8 @@ function stepFieldPlay(dt){
         setPrompt("撿球 → 傳回內野")}
       if(elapsed>12000)end=true; /* 安全上限：跑者早已停壘，結果照當下壘位結算 */
     }
-    if(b.state==="held"&&(runnersSettled||_runnersQuiet)&&now-sim.holderSince>800)end=true; /* audit25 玩家持球不傳也計時切:沒動靜0.8秒收尾 */
-    if(b.state==="held"&&now-sim.holderSince>4200)end=true; /* 跑者還在推進時持球上限,代價付完收尾 */
+    if(b.state==="held"&&(runnersSettled||_runnersQuiet)&&now-sim.holderSince>3200)end=true; /* fit55:給玩家點壘包傳球的時間,不按不傳,跑者停壘3.2秒才收尾 */
+    if(b.state==="held"&&now-sim.holderSince>6500)end=true; /* fit55:持球等傳上限,代價付完收尾防卡死 */
     if(elapsed>20000)end=true; /* 最終安全上限，防任何互等卡死 */
   }else{
     if(b.state==="roll"&&Math.hypot(b.vx,b.vz)<4&&elapsed>2600&&runnersSettled)end=true;
@@ -9476,6 +9487,7 @@ function stepFieldPlay(dt){
        且跑者停壘才結束。安全上限只防互等卡死。 */
     if(elapsed>14000&&(b.state==="held"||b.state==="dead"||runnersSettled))end=true;
   }
+  if(userFielding()&&!sim.derby&&b.state==="held"&&!sim.deadPlay&&now-sim.holderSince<3200)end=false; /* fit55:壘包菱形跳出後給玩家決定傳不傳 */
   /* fit54:守備動畫跑完才結算——傳球還在飛、接球/觸殺姿勢與壘包特寫沒播完不切下一球 */
   if(end&&!sim.derby&&elapsed<20000&&(b.state==="throw"||now<(sim.animUntil||0)))end=false;
   if(end)finalizeFieldPlay(sim);
@@ -9708,13 +9720,13 @@ function startSteal(continuation){
   G.phase="steal";
   G.ballAnim={from:{x:0,y:4,z:5},to:{x:BASE_XZ[lead+1>3?4:lead+1].x,y:3,z:BASE_XZ[lead+1>3?4:lead+1].z},
     t0:nowG(),dur:1050};
-  G.stealAnim={base:lead,runner,success,from:lead+.12,to:success?lead+1:lead+.82};
+  G.stealAnim={base:lead,runner,success,from:lead+.12,to:success?lead+1:lead+.82,t0:nowG(),dur:1050};G.stealAnims=[G.stealAnim];
   G._stealCover={lead,key:stealCoverKey(lead),until:nowG()+3000};
   showCallout("STEAL ATTEMPT 盜壘","gold");
   sfx.swing();
   G.phaseAt=nowG()+1200;
   G.pendingPlay=()=>{
-    G.ballAnim=null;G.stealAnim=null;stealReturnThrow(lead);
+    G.ballAnim=null;G.stealAnim=null;G.stealAnims=null;stealReturnThrow(lead);
     if(success){
       G.bases[lead-1]=null;
       if(lead===3){const side=battingSide();G.score[side]++;
@@ -10017,6 +10029,10 @@ function startCpuStealDefense(continuation){
   $("#throwMeter").classList.remove("hidden");
   showCallout("STEAL ATTEMPT 對方盜壘！","red");
   sfx.swing();
+  /* fit55:先提示(紅色警戒)再跑;跑者起跑與選壘/進度條同時進行,傳球與盜壘同框 */
+  G.stealAnims=throwMeter.steals.map(x=>({base:x.lead,runner:x.runner,success:null,
+    from:x.lead+.12,to:x.lead+.9,t0:nowG()+450,dur:2600}));
+  G.stealAnim=G.stealAnims[0];
   updateControls();
 }
 $("#tmPick").addEventListener("pointerdown",e=>{
@@ -10055,10 +10071,16 @@ function resolveCatcherThrow(pos){
     flight:G.pitch?clamp(G.pitch.dur/1000,.38,.6):.45});
   G.ballAnim={from:{x:0,y:3,z:5},to:{x:BASE_XZ[lead+1>3?4:lead+1].x,y:3,z:BASE_XZ[lead+1>3?4:lead+1].z},
     t0:nowG(),dur:800};
-  G.stealAnim={base:lead,runner,success:race.success,from:lead+.12,to:race.success?lead+1:lead+.82};
+  const _cur=(G.stealAnims||[]).find(a=>a.base===lead);
+  const _ct=_cur?clamp((nowG()-_cur.t0)/_cur.dur,0,1):0;
+  const _from=_cur?_cur.from+(_cur.to-_cur.from)*_ct:lead+.12;
+  G.stealAnims=(G.stealAnims||[]).map(a=>a.base===lead?
+    {base:lead,runner,success:race.success,from:_from,to:race.success?lead+1:Math.max(lead+.82,_from),t0:nowG(),dur:800}:
+    {...a,to:a.base+1,t0:nowG(),dur:800});
+  G.stealAnim=G.stealAnims.find(a=>a.base===lead);
   G.phase="steal";G.phaseAt=nowG()+1000;
   G.pendingPlay=()=>{
-    G.ballAnim=null;G.stealAnim=null;stealReturnThrow(lead);
+    G.ballAnim=null;G.stealAnim=null;G.stealAnims=null;stealReturnThrow(lead);
     /* fit52:雙盜壘沒被傳的跑者進壘 */
     (throwMeter.steals||[]).filter(x=>x.lead!==lead).forEach(x=>{
       if(G.bases[x.lead-1]===x.runner){G.bases[x.lead-1]=null;
@@ -12362,13 +12384,14 @@ function syncActors(now,dt){
       const r=G.bases[i];
       if(!r){a.group.visible=false;return}
       let progress=i+1.07;
-      if(G.stealAnim&&G.stealAnim.base===i+1){
-        const t=clamp((now-G.ballAnim.t0)/G.ballAnim.dur,0,1);
-        progress=G.stealAnim.from+(G.stealAnim.to-G.stealAnim.from)*t;
+      const _sa=(G.stealAnims||(G.stealAnim?[G.stealAnim]:[])).find(a=>a.base===i+1);
+      if(_sa){
+        const t=clamp((now-(_sa.t0||(G.ballAnim?G.ballAnim.t0:now)))/(_sa.dur||(G.ballAnim?G.ballAnim.dur:900)),0,1);
+        progress=_sa.from+(_sa.to-_sa.from)*t;
       }else if(G.stealArmed&&(G.phase==="batWait"||G.phase==="pitchFlight"))progress=i+1.16;
       const pos=basePosAt(progress);
       const ahead=basePosAt(progress+.06);
-      const running=G.stealAnim&&G.stealAnim.base===i+1;
+      const running=!!_sa&&now>=(_sa.t0||0);
       placeActor(a,pos.x,pos.z,running?Math.atan2(ahead.x-pos.x,ahead.z-pos.z):Math.atan2(0-pos.x,-60-pos.z),
         running?"run":"lead",0,now,dt);
     });
@@ -12787,9 +12810,9 @@ function desiredCamera(now){
     if(cam==="fisheye")
       return{cat:"bat",pos:[-side*.4,3.3,5.2],look:[side*.55,2.2,-30],fov:62};
     if(cam==="strikezone")
-      return{cat:"bat",pos:[0,3.8,20.5],look:[side*.25,2.3,-20],fov:20}; /* fit46:打者完整入畫,框置中偏左 */
+      return{cat:"bat",pos:[0,3.4,15],look:[side*.8,1.95,-20],fov:18}; /* fit55:還原使用者認可的打擊構圖,不再動 */
     if(cam==="catcher")
-      return{cat:"bat",pos:[0,3.9,21],look:[side*.25,2.3,-20],fov:20};
+      return{cat:"bat",pos:[0,3.6,16.5],look:[side*.7,1.95,-20],fov:19};
     return{cat:"bat",pos:[-side*1.0,5.2,16.5],look:[side*.6,1.55,-30],fov:24};
   }
   /* ABS：先拍本壘人物（拍頭盔/拍面罩→主審受理），再切好球帶視角重播軌跡，
@@ -12882,7 +12905,7 @@ function desiredCamera(now){
     const cam=S.settings.batCam||"strikezone";
     if(cam==="catcher")
       /* 捕手後方：比 Strike Zone 稍遠一點，框約畫面高 32%。 */
-      return{cat:"bat",pos:[0,3.9,21],look:[side*.25,2.3,-20],fov:20};
+      return{cat:"bat",pos:[0,3.6,16.5],look:[side*.7,1.95,-20],fov:19};
     if(cam==="wide")
       /* Wide 廣角：稍高、fov 較寬看更多球場，框約畫面高 24%。 */
       return{cat:"bat",pos:[-side*1.0,5.2,16.5-zoom*1.2],
@@ -12899,7 +12922,7 @@ function desiredCamera(now){
        框與打者比例維持 26.5%、球徑 2.9/17，放大靠鏡頭距離不改框。
        look 往打者側偏 0.8 呎，讓打者避開左上計分板/左下面板，
        投手仍在框後正中央。未知鏡頭值回到此預設。 */
-    return{cat:"bat",pos:[0,3.8,20.5],look:[side*.25,2.3,-20],fov:20}; /* fit46:打者完整入畫,框置中偏左 */
+    return{cat:"bat",pos:[0,3.4,15],look:[side*.8,1.95,-20],fov:18}; /* fit55:還原使用者認可的打擊構圖,不再動 */
   }
   if(G.phase==="intro"||G.phase==="over")
     return{cat:"wide",pos:[0,68,98],look:[0,0,-92],fov:46};
@@ -12921,7 +12944,7 @@ function desiredCamera(now){
      打者在本壘端另一側（頭約 10%、腳 63%），好球帶實體框在
      中央約畫面高 14%（55px@390）清楚可見、不被投手擋。上一版
      fov1.55 拉太近把投手裁出畫面，是錯誤取捨，已改回。 */
-  return{cat:"pitch",pos:[-7,11,-260],look:[0.8,2.7,0],fov:2.9}; /* fit53:The Show中外野長焦,投手背影前景左側完整,好球帶置中放大 */ /* audit19:鏡頭拉遠留白,人物不擋 */ /* audit17:投手完整可見,不被左下面板擋,左右打不擋 */ /* audit15:拉近減斜角,打者捕手主審分開不疊,投手前景偏左不擋左右打 */ /* audit14:鏡頭左移,投手前景偏左不擋左打/右打,固定構圖不對調,打者捕手框完整可見 */
+  return{cat:"pitch",pos:[-10,10.5,-155],look:[0.6,2.7,0],fov:5.0}; /* fit55:中距離,投手背影前景完整,好球帶大而清楚 */ /* audit19:鏡頭拉遠留白,人物不擋 */ /* audit17:投手完整可見,不被左下面板擋,左右打不擋 */ /* audit15:拉近減斜角,打者捕手主審分開不疊,投手前景偏左不擋左右打 */ /* audit14:鏡頭左移,投手前景偏左不擋左打/右打,固定構圖不對調,打者捕手框完整可見 */
 }
 function drawScene(now){
   if(!G)return;
