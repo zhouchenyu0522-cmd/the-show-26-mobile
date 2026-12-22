@@ -2807,6 +2807,17 @@ html,body{height:100%;overflow:hidden;background:#040a17}
 .throwBtn[data-base="4"]{bottom:6px!important;left:57px!important}
 @keyframes throwPop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
 </style>
+<style id="fit56">
+/* fit56: Stats/Box Score 數據頁(照 The Show 暫停選單 Stats) */
+#statsOverlay .sheet{width:min(760px,97%);max-width:760px;max-height:calc(100% - 8px);overflow-y:auto;padding:12px 16px}
+#statsOverlay h2{font-size:19px;margin:0 0 6px}
+#statsBody table{width:100%;border-collapse:collapse;font-size:12.5px;margin:4px 0 10px}
+#statsBody th,#statsBody td{padding:3px 5px;text-align:center;border-bottom:1px solid rgba(255,255,255,.08);white-space:nowrap}
+#statsBody td:first-child,#statsBody th:first-child{text-align:left;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+#statsBody .teamHead{font-weight:900;color:var(--gold);margin-top:8px;font-size:13.5px}
+#statsBackBtn{width:100%;min-height:38px}
+.pauseGrid .btn{min-height:32px!important}
+</style>
 </head>
 <body>
 <div id="landscapeRoot">
@@ -3250,12 +3261,19 @@ html,body{height:100%;overflow:hidden;background:#040a17}
     <button class="btn primary span2" id="resumeBtn">▶ 繼續比賽</button>
     <button class="btn" id="pauseBullpenBtn">牛棚 · 熱身 / 換投手</button>
     <button class="btn" id="pauseLineupBtn">查看打線</button>
+    <button class="btn" id="pauseStatsBtn">📊 數據 Stats</button>
     <button class="btn" id="simHalfBtn">模擬到下一半局</button>
     <button class="btn" id="pauseSettingsBtn">⚙ 設定</button>
     <button class="btn" id="pauseHudEditBtn">✥ 佈局編輯</button>
     <button class="btn span2" id="saveExitBtn">💾 儲存並退出（下次可繼續）</button>
     <button class="btn span2" id="simEndBtn">⏩ 模擬到結束並退出</button>
   </div>
+</div></div>
+
+<div class="overlay" id="statsOverlay"><div class="sheet">
+  <h2>Stats <span>比賽數據 · Box Score</span></h2>
+  <div id="statsBody"></div>
+  <button class="btn primary" id="statsBackBtn">‹ 返回暫停</button>
 </div></div>
 
 <div class="overlay" id="pauseSettingsOverlay"><div class="sheet">
@@ -5538,7 +5556,7 @@ function startGame(cfg){applyInputMode();
     myStats:{pa:0,ab:0,h:0,hr:0,rbi:0,bb:0,k:0},cpuK:0,events:{hits:0,hr:0,runs:0,kPitch:0,reached:0,outsMade:0,runsAllowed:0},
     paDone:0,bfDone:0,derby:{timeLeft:90000,hr:0,longest:0,swings:0,bonusUsed:0},
     cotw:{pitches:0,score:0},lastPitchInfo:"",feedback:null,pitchHistory:[],over:false,quit:false,
-    batLine:{away:{},home:{}},panelFeed:null,panelExpandUntil:0,lastContact:null,
+    batLine:{away:{},home:{}},pitchLine:{away:{},home:{}},panelFeed:null,panelExpandUntil:0,lastContact:null,
     hitUI:cfg.retro?"timing":S.settings.hitUI,
     /* audit21 Retro: 一鍵投球（Classic 按投球鈕），不走手機式拖曳 */
     pitchUI:cfg.retro?"classic":
@@ -6923,7 +6941,7 @@ function showResult(result,note,extraHTML){
    '<div class="cond" style="font-size:40px;font-weight:800;margin:14px 0 4px">'+
    G.away.abbr+' '+G.score.away+' — '+G.score.home+' '+G.home.abbr+'</div>'+
    '<div class="small mut" style="margin-bottom:12px">'+(G.cfg.title||"")+' · '+G.cfg.stadium+'</div>'+
-   (extraHTML||boxScoreHTML())+
+   (extraHTML||(boxScoreHTML()+statsHTML().slice(boxScoreHTML().length)))+
    '<div class="small" style="line-height:1.8;margin-top:12px">你的打擊：'+G.myStats.h+' 安打 / '+G.myStats.ab+' 打數'+
    (G.myStats.hr?' · '+G.myStats.hr+' 全壘打':'')+(G.myStats.rbi?' · '+G.myStats.rbi+' 打點':'')+
    (G.cpuK?' · 投出 '+G.cpuK+' 次三振':'')+'</div>'+
@@ -7178,7 +7196,7 @@ function gameSnapshot(){
     balls:G.balls,strikes:G.strikes,bases:G.bases,score:G.score,hits:G.hits,errors:G.errors,
     idx:G.idx,box:G.box,challenges:G.challenges,cpuChallenges:G.cpuChallenges,mgrChallenges:G.mgrChallenges,cpuMgrChallenges:G.cpuMgrChallenges,bearLeft:G.bearLeft,
     usedPitchers:G.usedPitchers,bullpenWarm:warm,myStats:G.myStats,cpuK:G.cpuK,events:G.events,
-    paDone:G.paDone,bfDone:G.bfDone,batLine:G.batLine,diff:G.diff,
+    paDone:G.paDone,bfDone:G.bfDone,batLine:G.batLine,pitchLine:G.pitchLine,diff:G.diff,
     teams:{me:teamSnap(G.meTeam),cpu:teamSnap(G.cpuTeam)}};
 }
 function saveGameProgress(){
@@ -7213,7 +7231,7 @@ function resumeSavedGame(){
   G.challenges=d.challenges;G.cpuChallenges=d.cpuChallenges;G.mgrChallenges=d.mgrChallenges??1;G.cpuMgrChallenges=d.cpuMgrChallenges??1;G.bearLeft=d.bearLeft;
   G.usedPitchers=d.usedPitchers||[];G.bullpenWarm=d.bullpenWarm||{};
   G.myStats=d.myStats;G.cpuK=d.cpuK;G.events=d.events;G.paDone=d.paDone;G.bfDone=d.bfDone;
-  G.batLine=d.batLine||{away:{},home:{}};if(d.diff!=null)G.diff=d.diff;
+  G.batLine=d.batLine||{away:{},home:{}};G.pitchLine=d.pitchLine||{away:{},home:{}};if(d.diff!=null)G.diff=d.diff;
   [["meTeam",d.teams.me],["cpuTeam",d.teams.cpu]].forEach(([key,ts])=>{
     if(ts&&ts.pitcherObj){const po=ts.pitcherObj;
       const np=makePitcher(po.name,po.ovr,po.throws,po.num);
@@ -7237,6 +7255,94 @@ $("#saveExitBtn").addEventListener("click",()=>{
   closeGame();showPanel("home");
   toast(ok?"已儲存比賽進度,主選單可繼續":"儲存失敗(瀏覽器不給存),進度未保留");
 });
+
+/* ===== fit56: 逐打席模擬(球數/成績照打席累積)+ Stats 數據頁 =====
+   照 The Show:暫停選單 Stats 看 Box Score(逐局比分+雙方打者/投手成績)。
+   模擬不是亂跳數字:每個打席依結果給合理球數(K 4-6/BB 5-7/安打·出局 2-5),
+   加到投手 pitchCount/體力/K,打者 batLine 同步累積,壘包逐打席推進。 */
+function pitchLineOf(side,name){
+  if(!G.pitchLine)G.pitchLine={away:{},home:{}};
+  if(!G.pitchLine[side][name])G.pitchLine[side][name]={outs:0,h:0,bb:0,k:0,er:0,pitches:0};
+  return G.pitchLine[side][name];
+}
+function simPlateAppearance(){
+  const side=battingSide(),fside=fieldingSide();
+  const batter=curBatter(),pitcher=G[fside].pitcherObj;
+  const pl=pitchLineOf(fside,pitcher.name);
+  const line=batLineOf(side,batter.name);
+  const r=Math.random();
+  let outcome,pitches;
+  if(r<.085){outcome="BB";pitches=ri(5,7)}
+  else if(r<.305){outcome="K";pitches=ri(4,6)}
+  else if(r<.335){outcome="HR";pitches=ri(2,5)}
+  else if(r<.38){outcome="2B";pitches=ri(2,5)}
+  else if(r<.525){outcome="1B";pitches=ri(2,5)}
+  else{outcome="OUT";pitches=ri(2,5)}
+  pitcher.pitchCount+=pitches;pl.pitches+=pitches;
+  pitcher.stamina=Math.max(0,pitcher.stamina-pitches*rnd(.7,1.3));
+  line.pa++;
+  let runs=0;const B=G.bases;
+  const scoreRunner=(i)=>{if(B[i]){runs++;batLineOf(side,B[i].name).r=(batLineOf(side,B[i].name).r||0)+1;B[i]=null}};
+  if(outcome==="BB"){
+    line.bb++;pl.bb++;
+    if(B[0]&&B[1]&&B[2])scoreRunner(2);
+    if(B[0]&&B[1])B[2]=B[1];
+    if(B[0])B[1]=B[0];
+    B[0]={name:batter.name,ovr:batter.ovr};
+    line.rbi+=runs;
+  }else if(outcome==="K"||outcome==="OUT"){
+    line.ab++;G.outs++;pl.outs++;
+    if(outcome==="K"){line.k++;pl.k++;pitcher.k=(pitcher.k||0)+1}
+  }else{
+    line.ab++;line.h++;pl.h++;G.hits[side]++;
+    if(outcome==="HR"){line.hr++;scoreRunner(2);scoreRunner(1);scoreRunner(0);
+      runs++;line.r=(line.r||0)+1;B[0]=B[1]=B[2]=null}
+    else if(outcome==="2B"){scoreRunner(2);scoreRunner(1);
+      if(B[0]){if(Math.random()<.6)scoreRunner(0);else B[2]=B[0];B[0]=null}
+      B[1]={name:batter.name,ovr:batter.ovr}}
+    else{scoreRunner(2);if(B[1]){if(Math.random()<.7)scoreRunner(1);else B[2]=B[1];B[1]=null}
+      if(B[0]){B[1]=B[0];B[0]=null}
+      B[0]={name:batter.name,ovr:batter.ovr}}
+    line.rbi+=runs;
+  }
+  if(runs){G.score[side]+=runs;G.box[side][G.inning-1]=(G.box[side][G.inning-1]||0)+runs;pl.er+=runs}
+  G.idx[side]=(G.idx[side]+1)%9;
+  if(userBatting()){G.myStats.pa++;if(outcome!=="BB")G.myStats.ab++;
+    if(["1B","2B","HR"].includes(outcome))G.myStats.h++;
+    if(outcome==="HR")G.myStats.hr++;if(outcome==="BB")G.myStats.bb++;
+    if(outcome==="K")G.myStats.k++;G.myStats.rbi+=runs}
+  return runs;
+}
+function simRestOfHalf(){
+  let runs=0,guard=0;
+  while(G.outs<3&&guard++<40)runs+=simPlateAppearance();
+  return runs;
+}
+function statsHTML(){
+  const batTable=(side)=>{
+    const t=G[side];
+    let h='<div class="teamHead">'+t.abbr+' 打擊 Batting</div><table><tr><th>打者</th><th>AB</th><th>R</th><th>H</th><th>RBI</th><th>BB</th><th>K</th><th>HR</th></tr>';
+    t.lineup.forEach((pl,i)=>{
+      const L=(G.batLine[side]||{})[pl.name]||{ab:0,r:0,h:0,rbi:0,bb:0,k:0,hr:0};
+      h+='<tr><td>'+(i+1)+'. '+pl.name+' <span class="mut">'+(pl.pos||"")+'</span></td><td>'+L.ab+'</td><td>'+(L.r||0)+'</td><td>'+L.h+'</td><td>'+L.rbi+'</td><td>'+L.bb+'</td><td>'+L.k+'</td><td>'+L.hr+'</td></tr>';
+    });
+    return h+'</table>';
+  };
+  const pitTable=(side)=>{
+    const t=G[side],names=Object.keys((G.pitchLine||{})[side]||{});
+    if(t.pitcherObj&&!names.includes(t.pitcherObj.name))names.push(t.pitcherObj.name);
+    let h='<div class="teamHead">'+t.abbr+' 投球 Pitching</div><table><tr><th>投手</th><th>IP</th><th>H</th><th>ER</th><th>BB</th><th>K</th><th>球數</th></tr>';
+    names.forEach(n=>{
+      const L=((G.pitchLine||{})[side]||{})[n]||{outs:0,h:0,er:0,bb:0,k:0,pitches:0};
+      const cur=t.pitcherObj&&t.pitcherObj.name===n;
+      const pc=cur?Math.max(L.pitches,t.pitcherObj.pitchCount):L.pitches;
+      const kk=cur?Math.max(L.k,t.pitcherObj.k||0):L.k;
+      h+='<tr><td>'+n+(cur?' <span class="mut">投球中</span>':"")+'</td><td>'+Math.floor(L.outs/3)+'.'+(L.outs%3)+'</td><td>'+L.h+'</td><td>'+L.er+'</td><td>'+L.bb+'</td><td>'+kk+'</td><td>'+pc+'</td></tr>';
+    });
+    return h+'</table>';
+  };
+  return boxScoreHTML()+batTable("away")+pitTable("away")+batTable("home")+pitTable("home");
+}
 /* 模擬到結束並退出:逐半局模擬剩餘比賽後結算 */
 function simulateToEnd(){
   if(!G||G.over)return;
@@ -7244,14 +7350,8 @@ function simulateToEnd(){
   while(guard++<80){
     if(G.half==="top"&&G.inning>=total&&G.score.home>G.score.away)break;
     if(G.half==="bottom"&&G.inning>=total&&G.score.home!==G.score.away)break;
-    const side=battingSide();
-    const r=Math.random();
-    const runs=r<.52?0:r<.78?1:r<.92?2:r<.98?3:ri(4,6);
-    G.score[side]+=runs;
-    G.box[side][G.inning-1]=(G.box[side][G.inning-1]||0)+runs;
-    G.hits[side]+=runs+ri(0,3);
+    simRestOfHalf();
     if(Math.random()<.12)G.errors[fieldingSide()]++;
-    G.idx[side]=(G.idx[side]+ri(3,6))%9;
     if(G.half==="top"){
       if(G.inning>=total&&G.score.home>G.score.away)break;
       G.half="bottom";
@@ -7259,6 +7359,7 @@ function simulateToEnd(){
       if(G.inning>=total&&G.score.home!==G.score.away)break;
       G.half="top";G.inning++;
     }
+    G.outs=0;G.bases=[null,null,null];G.balls=0;G.strikes=0;
   }
   G.outs=3;G.bases=[null,null,null];G.balls=0;G.strikes=0;
   clearGameSave();
@@ -7295,16 +7396,24 @@ $("#pauseLineupBtn").addEventListener("click",()=>{
   $("#pauseOverlay").classList.remove("on");
   openLineupSetup(G.cfg,true);
 });
+$("#pauseStatsBtn").addEventListener("click",()=>{
+  if(!G)return;
+  $("#statsBody").innerHTML=statsHTML();
+  $("#pauseOverlay").classList.remove("on");
+  $("#statsOverlay").classList.add("on");
+});
+$("#statsBackBtn").addEventListener("click",()=>{
+  $("#statsOverlay").classList.remove("on");
+  $("#pauseOverlay").classList.add("on");
+});
 $("#simHalfBtn").addEventListener("click",()=>{
   $("#pauseOverlay").classList.remove("on");
   if(!G)return;
   G.pauseAccum+=performance.now()-G.pauseStart;G.paused=false;
   if(G.cfg.battingOnly||G.cfg.pitchingOnly||G.cfg.derby||G.cfg.cotw){toast("這個模式不能模擬半局");return}
-  /* simulate rest of half */
+  /* fit56:逐打席模擬剩餘半局,球數/成績同步累積 */
   const side=battingSide();
-  const runs=Math.random()<.55?0:ri(1,3);
-  G.score[side]+=runs;G.box[side][G.inning-1]=(G.box[side][G.inning-1]||0)+runs;
-  G.hits[side]+=runs+ri(0,2);
+  const runs=simRestOfHalf();
   G.outs=3;G.phase="between";G.phaseAt=nowG()+400;
   showBanner("模擬半局",G[side].abbr+" 得 "+runs+" 分","cyan",1200);
   G.pendingPlay=()=>endHalf();syncHUD();
@@ -7790,7 +7899,7 @@ document.addEventListener("keyup",e=>{
    打者小卡 + 回饋字 + 好球帶九宮格；擊球初速/仰角/球種球速都在這裡，
    畫面中央不再被大字擋住。 */
 function batLineOf(side,name){
-  if(!G.batLine[side][name])G.batLine[side][name]={pa:0,ab:0,h:0,hr:0,rbi:0,bb:0,k:0};
+  if(!G.batLine[side][name])G.batLine[side][name]={pa:0,ab:0,h:0,hr:0,rbi:0,bb:0,k:0,r:0};
   return G.batLine[side][name];
 }
 function recordBatLine(batter,delta){
