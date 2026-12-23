@@ -259,7 +259,7 @@ main{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:14px clamp(10px,2.
 .card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);padding:16px}
 .card h3{font-size:21px;font-weight:800;text-transform:uppercase;display:flex;align-items:center;gap:8px}
 .card h3:before{content:"";width:4px;height:18px;background:var(--red);flex:none}
-.top10{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;margin-top:10px}
+.top10{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 18px;margin-top:10px}.top10 .row{min-width:0;overflow:hidden}.top10 .ovr{flex:none;padding-right:2px}
 .top10 .row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid #16293f;font-size:13.5px}
 .top10 .rk{font-family:var(--cond);font-weight:800;color:var(--mut);width:22px}
 .top10 .ovr{margin-left:auto;font-family:var(--cond);font-weight:800;font-size:18px;color:var(--diamond)}
@@ -1570,11 +1570,11 @@ input[type=range]{height:30px}
 .packBox{padding:10px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
 .packArt{width:104px;height:128px}
 .packArt .t2{font-size:27px}
-.ddPlayGrid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:9px;flex:1;min-height:0}
+.ddPlayGrid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto;gap:9px;align-content:start}
 .ddPlayGrid .card{min-height:0;overflow:hidden;display:flex;flex-direction:column}
 .ddPlayGrid .card p{margin:6px 0 8px!important}
 .ddPlayGrid .card .btn{margin-top:auto}
-.conqGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:2px}
+.conqGrid{display:grid;grid-template-columns:repeat(5,1fr)!important;gap:4px;margin-top:2px;align-content:start}.conqGrid .btn{min-width:0;padding:4px 1px}
 .conqGrid .btn{padding:4px 2px;min-height:29px;font-size:11.5px}
 .progRow{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid #15283f}
 .progRow .btn{min-height:36px;padding:6px 16px}
@@ -3001,7 +3001,7 @@ html,body{height:100%;overflow:hidden;background:#040a17}
 #statsBody th,#statsBody td{padding:3px 5px;text-align:center;border-bottom:1px solid rgba(255,255,255,.08);white-space:nowrap}
 #statsBody td:first-child,#statsBody th:first-child{text-align:left;max-width:190px;overflow:hidden;text-overflow:ellipsis}
 #statsBody .teamHead{font-weight:900;color:var(--gold);margin-top:8px;font-size:13.5px}
-#statsBackBtn{width:100%;min-height:38px}
+#statsBackBtn{width:100%;min-height:38px;position:sticky;bottom:0;z-index:2;box-shadow:0 -8px 18px rgba(0,0,0,.45)}
 .pauseGrid .btn{min-height:32px!important}
 </style>
 <style id="fit66">
@@ -4742,6 +4742,9 @@ document.addEventListener("click",e=>{
   /* release photo bitmaps: drop both slots + preload so game gets the memory */
   slots.forEach(im=>{if(im){im.removeAttribute("src");im.remove()}});slots=[];preloaded=null;
   $("#shell").classList.remove("hidden");syncTop();
+  /* audit-full:封面那一下的 click 不可穿透點到主選單卡片 */
+  const _sh=$("#shell");_sh.style.pointerEvents="none";
+  setTimeout(()=>{_sh.style.pointerEvents=""},450);
   };
   const t=$("#title");
   $("#pressStart").addEventListener("click",()=>window.__enterFromTitle());
@@ -4952,6 +4955,7 @@ document.addEventListener("click",e=>{
   const el=e.target.closest("[data-cardid]");
   if(!el)return;
   /* DD 換人情境（點卡=換人）不攔截 */
+  if(el.closest('[onclick^="brPick"]'))return; /* audit-full:BR選秀點卡=選人,不跳球員卡詳情 */
   if(el.closest("#dd-squad")&&typeof swapSlot!=="undefined"&&swapSlot!=null)return;
   if(el.closest("#dd-squad")&&!el.closest("[data-squadpitcher]"))return; /* squad 打線點卡=換人流程 */
   const c=CARD_POOL[+el.dataset.cardid];if(!c)return;
@@ -5155,7 +5159,7 @@ function renderDDPlay(){
    '<button class="btn blue" style="width:100%" onclick="brStart()">'+(br&&br.picks.length?"重新開始選秀":"開始選秀")+'</button><div id="brBody" style="margin-top:12px"></div></div>'+
    '<div class="card"><h3>Conquest 征服地圖</h3><p class="small mut" style="line-height:1.6">攻佔 30 隊領地：已征服 '+conqDone+' / 30。點一支球隊開打，贏了領地歸你。</p>'+
    '<div class="conqGrid">'+TEAMS.map(t=>t.abbr==="NYY"
-     ?'<button class="btn" disabled style="background:#14522e;border-color:var(--green)" title="你的主場領地">NYY 主場 ✓</button>'
+     ?'<button class="btn" disabled style="background:#14522e;border-color:var(--green)" title="你的主場領地">NYY ✓</button>'
      :'<button class="btn" style="'+(S.conquest[t.abbr]?'background:#14522e;border-color:var(--green)':'')+'" onclick="conquestPlay(\''+t.abbr+'\')">'+t.abbr+(S.conquest[t.abbr]?" ✓":"")+'</button>').join("")+'</div></div>'+
    '<div class="card"><h3>Diamond Quest 鑽石任務</h3><p class="small mut" style="line-height:1.6">擲骰子在棋盤前進，踩到挑戰格完成 Moment 拿獎勵。位置 '+S.dq.pos+' / 20 · 已完成 '+S.dq.cleared+' 個挑戰</p>'+
    '<div class="bar" style="margin:10px 0"><i style="width:'+(S.dq.pos/20*100)+'%"></i></div>'+
@@ -7504,7 +7508,7 @@ function finishGame(note){
 function boxScoreHTML(){
   const n=Math.max(G.cfg.innings||9,G.inning);
   const row=(side,label)=>'<tr><td><b>'+label+'</b></td>'+
-    Array.from({length:n},(_,i)=>'<td>'+(G.box[side][i]!=null?G.box[side][i]:"-")+'</td>').join("")+
+    Array.from({length:n},(_,i)=>'<td>'+(G.box[side][i]!=null?G.box[side][i]:(G.over||i<G.inning-1||(i===G.inning-1&&(side==="away"||G.half==="bottom"))?0:"-"))+'</td>').join("")+
     '<td><b>'+G.score[side]+'</b></td><td>'+G.hits[side]+'</td><td>'+G.errors[side]+'</td></tr>';
   return '<div style="overflow-x:auto"><table><tr><th></th>'+
     Array.from({length:n},(_,i)=>'<th>'+(i+1)+'</th>').join("")+'<th>R</th><th>H</th><th>E</th></tr>'+
