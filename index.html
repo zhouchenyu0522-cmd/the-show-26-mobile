@@ -2234,7 +2234,16 @@ input[type=range]{height:30px}
 #scorebug .sbPitcherBar{background:linear-gradient(90deg,#6e0a18,#c8102e)}
 #scorebug .sbBar>span:first-child{overflow:hidden;text-overflow:ellipsis}
 #scorebug .sbBar>span:last-child{flex:none;font-size:11.5px}
-#sbPitchCt2 .sbVelo{color:#ffe45e;font-weight:900;margin-left:5px;display:inline-block;transition:opacity .45s ease}#sbPitchCt2 .sbVelo.fire{color:#ff2a1a;text-shadow:0 0 6px #ff6a00,0 0 12px #ff2a00;animation:sbFire .28s infinite alternate}@keyframes sbFire{from{transform:scale(1);filter:brightness(1)}to{transform:scale(1.12);filter:brightness(1.6)}}
+#sbPitchCt2 .sbVelo{color:#ffe45e;font-weight:900;font-size:9px;letter-spacing:0;margin-left:4px;display:inline-block;position:relative;z-index:0;white-space:nowrap;transition:opacity .45s ease}
+#sbPitchCt2 .sbVelo.fire{color:#ff3524;text-shadow:0 0 5px rgba(255,106,0,.9),0 0 11px rgba(255,42,0,.75)}
+/* fit63b 火焰在文字後方上方竄過,不遮數字 */
+#scorebug .sbPitcherBar{overflow:visible}
+#sbPitchCt2 .sbFlames{position:absolute;left:-6px;top:-11px;width:20px;height:17px;z-index:-1;pointer-events:none;animation:sbFlameSweep 1.35s cubic-bezier(.2,.7,.3,1) forwards}
+#sbPitchCt2 .sbFlames i{position:absolute;left:0;bottom:0;width:11px;height:20px;border-radius:0 70% 55% 55%/0 85% 45% 45%;transform-origin:50% 100%;background:linear-gradient(0deg,#ff3d00 8%,#ff8a00 48%,#ffd54a 82%,rgba(255,240,170,0));filter:drop-shadow(0 0 3px rgba(255,110,0,.95));animation:sbFlameFlick .16s ease-in-out infinite alternate}
+#sbPitchCt2 .sbFlames i:nth-child(2){left:6px;width:8px;height:15px;animation-delay:.05s}
+#sbPitchCt2 .sbFlames i:nth-child(3){left:-5px;width:7px;height:12px;opacity:.85;animation-delay:.09s}
+@keyframes sbFlameSweep{0%{transform:translateX(-16px) scale(.55);opacity:0}14%{opacity:1}72%{opacity:1}100%{transform:translateX(64px) scale(1.05);opacity:0}}
+@keyframes sbFlameFlick{from{transform:rotate(-13deg) scaleY(.86)}to{transform:rotate(11deg) scaleY(1.14)}}
 #scorebug .sbMain{display:grid!important;grid-template-columns:78px 78px 32px 36px 36px;height:58px}
 #scorebug .sbTeam{display:flex;min-width:0;background:#101c30}
 #scorebug .sbTeam.batting{background:#1d2c47;box-shadow:inset 0 -3px 0 var(--gold)}
@@ -5930,7 +5939,7 @@ function teamTextOn(hex){const n=parseInt(String(hex||"#123456").slice(1),16);
   return lum>.62?"#141414":"#fff"}
 /* fit62 轉播式球速:球到本壘閃現球種+mph約2.5秒淡出,守備畫面與下一球前不顯示 */
 function flashSbVelo(p){if(!p||!G)return;
-  G.sbVelo={abbr:(typeof PITCH_ABBR!=="undefined"&&PITCH_ABBR[p.key])||p.key||"",velo:p.velo,until:nowG()+2500};}
+  G.sbVelo={abbr:(typeof PITCH_ABBR!=="undefined"&&PITCH_ABBR[p.key])||p.key||"",velo:p.velo,t0:nowG(),until:nowG()+2500};}
 function clearSbVelo(){if(G)G.sbVelo=null;}
 function syncHUD(){
   if(!G)return;
@@ -5971,11 +5980,16 @@ function syncHUD(){
   $("#sbBatterRow").textContent=_ord+"  "+curBatter().name.toUpperCase();
   {const _ln=(G.batLine[battingSide()]||{})[curBatter().name];
    $("#sbBatterLine").textContent=_ln&&_ln.ab?(_ln.h+" FOR "+_ln.ab):"";}
-  $("#sbPitcherRow").textContent="P  "+_p.name.toUpperCase();
+  /* fit63b 球速顯示中投手名只留姓,讓「球種 mph MPH」完整不被裁 */
+  {const _sv0=G.sbVelo,_showing=_sv0&&_sv0.until>nowG()&&G.phase!=="field";
+   $("#sbPitcherRow").textContent="P  "+(_showing?_p.name.trim().split(/\s+/).pop():_p.name).toUpperCase();}
   {const _sv=G.sbVelo,_rem=_sv?_sv.until-nowG():0;
-   const _show=_sv&&_rem>0&&G.phase!=="field"&&G.phase!=="pitchFlight"&&G.phase!=="cpuFlight";
+   const _show=_sv&&_rem>0&&G.phase!=="field"; /* fit63:出手立刻顯示,飛行中就看得到,守備不掛 */
    const _op=_rem<450?Math.max(0,_rem/450):1;
-   $("#sbPitchCt2").innerHTML="P: "+_p.pitchCount+(_show?' <span class="sbVelo'+(_sv.velo>=96?' fire':'')+'" style="opacity:'+_op.toFixed(2)+'">'+(_sv.velo>=96?'🔥':'')+_sv.abbr+' '+_sv.velo+' MPH</span>':'');} /* fit62 球速閃現2.5秒淡出,96+紅字火球 */
+   const _el=$("#sbPitchCt2"),_key=_p.pitchCount+"|"+(_show?_sv.abbr+_sv.velo+"@"+_sv.t0:"");
+   if(_el._veloKey!==_key){_el._veloKey=_key;
+     _el.innerHTML="P: "+_p.pitchCount+(_show?' <span class="sbVelo'+(_sv.velo>=96?' fire':'')+'">'+(_sv.velo>=96?'<span class="sbFlames"><i></i><i></i><i></i></span>':'')+_sv.abbr+' '+_sv.velo+' MPH</span>':'');}
+   const _sp=_el.querySelector(".sbVelo");if(_sp)_sp.style.opacity=_op.toFixed(2);}
   syncStageClasses();updatePcHints();
   const b=curBatter(),p=curPitcher();
   if(G.cfg.derby||G.cfg.cotw){
@@ -6279,7 +6293,7 @@ function launchCpuPitch(){
   G.swingLocked=false;G.swingPressCount=0;G.foulAnim=null;syncSwingLockUI();
   G.pitch=cpuChoosePitch();sfx.pitchRelease();
   G.phase="pitchFlight";
-  G.lastPitchInfo="";clearSbVelo();
+  G.lastPitchInfo="";flashSbVelo(G.pitch);syncHUD(); /* fit63 出手立刻顯示球速 */
   updateControls();
 }
 let lastLoopNow=0;
@@ -6314,6 +6328,7 @@ function gameLoop(){
   const dt=clamp((now-lastLoopNow)/1000,0,.3)||.016;
   lastLoopNow=now;
   perfTick(now,dt);
+  if(G.sbVelo&&now>G.sbVelo.until-500)syncHUD(); /* fit63 球速淡出 */
   if(G.bannerUntil&&now>G.bannerUntil){$("#banner").classList.add("hidden");G.bannerUntil=0}
   if(typeof updateCloseReplay==="function")updateCloseReplay(now); /* fit54:挑戰慢動作重演 */
   if(G.panelExpandUntil&&performance.now()>G.panelExpandUntil&&G.phase!=="field"){
@@ -6521,7 +6536,7 @@ function swing(type,forcedDt){
   let q=timingScore*.5+pciScore*.5;
   if(type==="power")q*=.94; if(type==="contact")q=Math.min(1,q*1.05);
   const timingTxt=Math.abs(dt)<55?"PERFECT":dt<0?(dt<-160?"TOO EARLY":"EARLY"):(dt>160?"TOO LATE":"LATE");
-  G.lastPitchInfo=G.pitch.zh+" "+G.pitch.velo+" mph"+(guessHit?" · 猜中球種":"");flashSbVelo(G.pitch);
+  G.lastPitchInfo=G.pitch.zh+" "+G.pitch.velo+" mph"+(guessHit?" · 猜中球種":"");
   /* 時機回饋進左下角面板，不再用大字擋畫面中央 */
   if(Math.abs(dt)>timingWin+120||dist>rad*2.45){
     setPanelFeed("SWING TIMING",timingTxt,"bad",{});
@@ -6646,7 +6661,7 @@ function buntFoul(){
 function resolveBunt(dt,opts){
   opts=opts||{};
   const p=G.pitch,b=curBatter();
-  G.lastPitchInfo=p.zh+" "+p.velo+" mph";flashSbVelo(p);
+  G.lastPitchInfo=p.zh+" "+p.velo+" mph";
   G.swingAt=G.swingAt||nowG();G.swingType="bunt";G.swingDur=340;
   const aim=opts.aim||G.buntAim||{x:p.fx,y:p.fy};
   G.lastSwing={pciX:aim.x,pciY:aim.y,fx:p.fx,fy:p.fy,dt,side:batterSideSign(b),mir:!userBatting(),text:""};
@@ -6747,7 +6762,7 @@ function swingingStrike(){
   pushPitchDot("X");
   sfx.glove(G.pitch?G.pitch.velo:92);sfx.umpStrike();
   G.strikes++;
-  G.lastPitchInfo=(G.pitch?G.pitch.zh+" "+G.pitch.velo+" mph":"");if(G.pitch)flashSbVelo(G.pitch);
+  G.lastPitchInfo=(G.pitch?G.pitch.zh+" "+G.pitch.velo+" mph":"");
   if(G.strikes>=3)return strikeout(true);
   if(!(G._stealCover&&nowG()<G._stealCover.until)){G.catcherThrowAt=nowG()+420;
   G.ballAnim={from:{x:0,y:3.1,z:5.2},to:{x:0,y:4.7,z:-59.2},t0:nowG()+780,dur:950};}
@@ -6794,9 +6809,9 @@ function takePitch(){
   const absStrike=zoneBallTouch(p.fx,p.fy,b);
   const close=Math.abs(umpireGapIn(p.fx,p.fy,b))<=2;
   let callStrike=umpireCall(absStrike,p.fx,p.fy,b);
-  G.lastPitchInfo=p.zh+" "+p.velo+" mph";flashSbVelo(p);
+  G.lastPitchInfo=p.zh+" "+p.velo+" mph";
   pushPitchDot(callStrike?"S":"B");
-  G.pendingCall={callStrike,inZone,absStrike,close,fx:p.fx,fy:p.fy,bx:p.bx,by:p.by,zh:p.zh,velo:p.velo,samples:p.samples,byUser:true,challengeable:true,swung:false};
+  G.pendingCall={callStrike,inZone,absStrike,close,fx:p.fx,fy:p.fy,bx:p.bx,by:p.by,zh:p.zh,key:p.key,velo:p.velo,samples:p.samples,byUser:true,challengeable:true,swung:false};
   setPanelFeed("TAKE",callStrike?"STRIKE":"BALL",callStrike?"bad":"good",
     {det:"主審判決"});
   if(G.stealArmed&&G.balls<3){
@@ -7738,7 +7753,7 @@ function launchUserPitch(power,acc,biasY){
   sfx.pitchRelease();vibrate(relGrade==="PERFECT"?[18,30,18]:16);
   if(G.cpuBuntIntent)G.cpuBunt={t0:nowG(),aim:{x:0,y:0}}; /* CPU 擺短棒追球 */
   G.phase="cpuFlight";
-  G.lastPitchInfo="";clearSbVelo();
+  G.lastPitchInfo="";flashSbVelo(G.pitch); /* fit63 出手立刻顯示球速 */
   syncHUD();updateControls();
 }
 function cpuSwingResolve(){
@@ -7755,7 +7770,7 @@ function cpuSwingResolve(){
     }
     G._cpuPulledBunt=true; /* 球太壞收棒,照看球處理 */
   }
-  G.lastPitchInfo=p.zh+" "+p.velo+" mph";flashSbVelo(p);
+  G.lastPitchInfo=p.zh+" "+p.velo+" mph";
   if(G._pendingPitchInfo){const pi=G._pendingPitchInfo;G._pendingPitchInfo=null;
     G._releaseShown={grade:pi.grade,cls:pi.acc>.72?"good":pi.acc>.5?"cyan":"bad",until:performance.now()+3000};
     setPanelFeed("PITCH RELEASE",pi.grade,pi.acc>.72?"good":pi.acc>.5?"cyan":"bad",
@@ -7776,7 +7791,7 @@ function cpuSwingResolve(){
     const close=Math.abs(umpireGapIn(p.fx,p.fy,b))<=2;
     let callStrike=umpireCall(absStrike,p.fx,p.fy,b);
     pushPitchDot(callStrike?"S":"B");
-    G.pendingCall={callStrike,inZone,absStrike,close,fx:p.fx,fy:p.fy,bx:p.bx,by:p.by,zh:p.zh,velo:p.velo,samples:p.samples,byUser:false,challengeable:true,swung:false};
+    G.pendingCall={callStrike,inZone,absStrike,close,fx:p.fx,fy:p.fy,bx:p.bx,by:p.by,zh:p.zh,key:p.key,velo:p.velo,samples:p.samples,byUser:false,challengeable:true,swung:false};
     setPanelFeed("TAKE",callStrike?"STRIKE":"BALL",callStrike?"good":"bad",
       {det:"主審判決"});
     if(G.cpuStealArmed&&G.balls<3){startCpuStealDefense(()=>{applyCall(callStrike);maybeChallengeWindow()});return}
@@ -11090,10 +11105,15 @@ function buildStadium(){
         crowdPts.push({x:p[0],y:y,z:p[2],a});
       }
     }
-    /* 前緣立面+頂部後牆 */
+    /* 前緣立面+頂部後牆;fit63 外野下層前緣改座椅分層色,不再是整片平行牆 */
+    const _frontBands=(r0>400&&y0<20)?[0x1a2c44,0x24395a,0x16263c,0x2a4066]:null;
     for(let i=0;i<seg;i++){
       const aa=a0+(a1-a0)*i/seg,ab=a0+(a1-a0)*(i+1)/seg;
-      qc.quad(arcPt(aa,r0,Math.max(0,y0-7)),arcPt(ab,r0,Math.max(0,y0-7)),
+      if(_frontBands){const _fy=Math.max(0,y0-7);
+        _frontBands.forEach((fc,bi)=>{
+          const ya=_fy+(y0-_fy)*bi/4,yb=_fy+(y0-_fy)*(bi+1)/4;
+          qc.quad(arcPt(aa,r0,ya),arcPt(ab,r0,ya),arcPt(ab,r0,yb),arcPt(aa,r0,yb),fc);});}
+      else qc.quad(arcPt(aa,r0,Math.max(0,y0-7)),arcPt(ab,r0,Math.max(0,y0-7)),
         arcPt(ab,r0,y0),arcPt(aa,r0,y0),0x22344c);
       const rt=r0+rows*depth,yt=y0+rows*rise;
       qc.quad(arcPt(aa,rt,yt),arcPt(ab,rt,yt),arcPt(ab,rt,yt+5),arcPt(aa,rt,yt+5),0x1a2a40);
@@ -11177,7 +11197,7 @@ function buildStadium(){
   fasciaTex.wrapS=THREE.RepeatWrapping;
   const fasciaMat=new THREE.MeshStandardMaterial({map:fasciaTex,roughness:.7,side:THREE.DoubleSide});
   ribbon(-1.24,1.24,143,30.5,33.5,fasciaMat,5);
-  ribbon(Math.PI-1.10,Math.PI+1.10,493,36,39,fasciaMat,7);
+  /* fit63 外野只留一圈全壘打牆,牆後不再疊廣告立面形成第二面牆 */
   ribbon(-1.32,1.32,95,1.2,5,fasciaMat,6); /* 界外低牆廣告 */
   /* 屋頂棚架+柱子 */
   const roofMat=new THREE.MeshStandardMaterial({color:0x22334c,roughness:.8,side:THREE.DoubleSide});
@@ -12931,8 +12951,9 @@ function ensureScene(){
        真球沿線飛，不用箭頭 */
     const curveGeo=new THREE.BufferGeometry();
     curveGeo.setAttribute("position",new THREE.Float32BufferAttribute(new Float32Array(110*3),3));
-    pitchCurve=new THREE.Line(curveGeo,new THREE.LineDashedMaterial(
-      {color:0x9fdcff,transparent:true,opacity:.4,dashSize:.85,gapSize:.5}));
+    curveGeo.setAttribute("color",new THREE.Float32BufferAttribute(new Float32Array(110*3),3));
+    pitchCurve=new THREE.Line(curveGeo,new THREE.LineBasicMaterial(
+      {vertexColors:true,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));
     pitchCurve.frustumCulled=false;pitchCurve.visible=false;scene.add(pitchCurve);
     /* ABS 暫停落點圈 */
     absRing=new THREE.Mesh(new THREE.TorusGeometry(BALL_R_FT+.035,.018,10,36),
@@ -12951,13 +12972,18 @@ function ensureScene(){
        落點一顆球標記，Pulse 圓圈在球周圍收縮。沒有箭頭。 */
     const trailPtsGeo=new THREE.BufferGeometry();
     trailPtsGeo.setAttribute("position",new THREE.Float32BufferAttribute(new Float32Array(110*3),3));
+    trailPtsGeo.setAttribute("color",new THREE.Float32BufferAttribute(new Float32Array(110*3),3));
+    const _dotTex=canvasTex(64,64,(g)=>{const gr=g.createRadialGradient(32,32,2,32,32,30);
+      gr.addColorStop(0,"rgba(255,255,255,1)");gr.addColorStop(.45,"rgba(255,255,255,.85)");
+      gr.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=gr;g.fillRect(0,0,64,64)});
     pitchTrailPts=new THREE.Points(trailPtsGeo,new THREE.PointsMaterial(
-      {color:0xffffff,size:3.4,sizeAttenuation:false,transparent:true,opacity:.95,depthWrite:false}));
+      {size:6,sizeAttenuation:false,map:_dotTex,vertexColors:true,transparent:true,opacity:.95,
+       blending:THREE.AdditiveBlending,depthWrite:false}));
     pitchTrailPts.frustumCulled=false;pitchTrailPts.visible=false;scene.add(pitchTrailPts);
     previewBall=new THREE.Mesh(new THREE.SphereGeometry(BALL_R_FT,20,16),
       new THREE.MeshStandardMaterial({map:ballTex,roughness:.42}));
     previewBall.castShadow=true;previewBall.visible=false;scene.add(previewBall);
-    pulseRing=new THREE.Mesh(new THREE.TorusGeometry(.34,.028,10,40),
+    pulseRing=new THREE.Mesh(new THREE.TorusGeometry(.42,.04,10,40),
       new THREE.MeshBasicMaterial({color:0xf5c542,transparent:true,opacity:.97}));
     pulseRing.position.z=.55;pulseRing.visible=false;scene.add(pulseRing);
     /* 捕手建議手套：好球帶內的手套圖示，標建議落點 */
@@ -13132,25 +13158,35 @@ function currentBallPos(now){
   /* 判決後球在捕手手套裡，不用畫——不然一顆巨球擋在鏡頭前 */
   return{x:0,y:3.2,z:5.4,visible:false,trail:false};
 }
-function setPitchCurve(fx,fy,bx,by,upto,color,opacity){
+const PITCH_TRAIL_COLOR={"4SFB":0xffd54a,"2SFB":0xffb74a,"SNK":0xff8a4a,"CUT":0xff6a7a,
+  "SL":0x4db8ff,"SWP":0x38e0d4,"CB":0x7a8cff,"CH":0x5fe08a,"SPL":0xc07aff};
+function setPitchCurve(fx,fy,bx,by,upto,color,opacity,pitchKey){
   if(!pitchCurve)return;
+  const col=new THREE.Color((pitchKey&&PITCH_TRAIL_COLOR[pitchKey])||color);
   const arr=pitchCurve.geometry.attributes.position.array;
+  const carr=pitchCurve.geometry.attributes.color.array;
   const parr=pitchTrailPts?pitchTrailPts.geometry.attributes.position.array:null;
+  const pcarr=pitchTrailPts?pitchTrailPts.geometry.attributes.color.array:null;
   const n=110,lim=Math.max(2,Math.round(n*clamp(upto,0,1)));
   for(let i=0;i<n;i++){
     const e=Math.min(i,lim-1)/(n-1);
     const pos=pitchPathPos(fx,fy,bx,by,e*(0.9+0.1*e));
     arr[i*3]=pos.x;arr[i*3+1]=pos.y;arr[i*3+2]=pos.z;
-    if(parr){parr[i*3]=pos.x;parr[i*3+1]=pos.y;parr[i*3+2]=pos.z}
+    /* 漸層:出手端淡、近本壘亮粗感,位移彎曲段最亮,看得出往哪彎 */
+    const glow=.18+Math.pow(e,1.6)*1.15;
+    carr[i*3]=col.r*glow;carr[i*3+1]=col.g*glow;carr[i*3+2]=col.b*glow;
+    if(parr){parr[i*3]=pos.x;parr[i*3+1]=pos.y;parr[i*3+2]=pos.z;
+      const pg=.25+Math.pow(e,1.35)*1.5;
+      pcarr[i*3]=col.r*pg;pcarr[i*3+1]=col.g*pg;pcarr[i*3+2]=col.b*pg;}
   }
   pitchCurve.geometry.attributes.position.needsUpdate=true;
-  pitchCurve.computeLineDistances();
-  pitchCurve.material.color.set(color);pitchCurve.material.opacity=opacity;
+  pitchCurve.geometry.attributes.color.needsUpdate=true;
+  pitchCurve.material.opacity=opacity;
   pitchCurve.visible=true;
   if(pitchTrailPts){
     pitchTrailPts.geometry.attributes.position.needsUpdate=true;
-    pitchTrailPts.material.color.set(color);
-    pitchTrailPts.material.opacity=Math.min(1,opacity+.1);
+    pitchTrailPts.geometry.attributes.color.needsUpdate=true;
+    pitchTrailPts.material.opacity=Math.min(1,opacity+.05);
     pitchTrailPts.visible=true;
   }
 }
@@ -13177,7 +13213,12 @@ function syncActors(now,dt){
     });
     recolorActor(actors.umpire,{c1:"#141a24",c2:"#2a3444"},{name:"Umpire",ovr:80},{});
   }
-  const sim=G.field,inField=sim&&(G.phase==="field"||G.closeReplay); /* fit54:重播時人物留在壘包邊重演,不回守位 */
+  const sim=G.field,inField=sim&&(G.phase==="field"||G.closeReplay);
+  /* fit63 打擊畫面打者/投手視覺放大12%(鏡頭不變),守備play回復原比例 */
+  {const _vs=(!inField&&userBatting())?1.12:1;
+   [actors.batter,actors.fielders.P].forEach(a=>{
+     if(a._baseScale==null||a._sigForScale!==actorSig){a._baseScale=a.group.scale.x;a._sigForScale=actorSig}
+     a.group.scale.setScalar(a._baseScale*_vs);});} /* fit54:重播時人物留在壘包邊重演,不回守位 */
   const zg=zoneGeom(batter);
   const homes=fielderPositions();
   const abs=G.absAnim?absStageOf(G.absAnim):null;
@@ -13437,7 +13478,7 @@ function syncActors(now,dt){
         }else pos=pitchPathPos(pc.fx,pc.fy,pc.bx,pc.by,ee);
         bp.x=pos.x;bp.y=pos.y;bp.z=pos.z;bp.visible=true;
         bp.trail=abs.stage==="replay";
-        setPitchCurve(pc.fx,pc.fy,pc.bx,pc.by,ee,0xffe45e,.95);
+        setPitchCurve(pc.fx,pc.fy,pc.bx,pc.by,ee,0xffe45e,.95,pc.key);
         const frozen=abs.stage==="freeze"||abs.stage==="announce";
         absRing.visible=frozen;
         absRing.position.set(pc.fx*zg.hw,zg.cy+pc.fy*zg.hh,.62);
@@ -13508,7 +13549,7 @@ function syncActors(now,dt){
   }else{ballMesh.rotation.set(-now/900,now/1400,0)}
   if(pitchFlying&&G.pitch){
     const _e=clamp((now-G.pitch.t0)/G.pitch.dur,0,1);
-    setPitchCurve(G.pitch.fx,G.pitch.fy,G.pitch.bx,G.pitch.by,_e*(0.9+0.1*_e),0x4db8ff,.92); /* audit13:飛行藍弧線看位移 */
+    setPitchCurve(G.pitch.fx,G.pitch.fy,G.pitch.bx,G.pitch.by,_e*(0.9+0.1*_e),0x4db8ff,.92,G.pitch.key); /* fit63 飛行軌跡依球種色漸層 */
   }
   const pts=ballTrail.userData.pts;
   const _trailOk=!inField||sim.contact.la>=10||bp.y>7; /* 滾地/低平飛不畫弧線殘影,貼地滾才像滾地 */
@@ -13566,7 +13607,7 @@ function syncActors(now,dt){
     const sel=G.meTeam.pitcherObj.pitches[G.selPitch],pt=PITCH_TYPES[sel.key];
     const bxAim=pitchBreak(sel.key,G.meTeam.pitcherObj);
     const fxAim=G.aim.x+bxAim,fyAim=G.aim.y-pt.by;
-    setPitchCurve(fxAim,fyAim,bxAim,pt.by,1,G.bearOn?0xffb0b8:0x4db8ff,.95); /* audit13:藍色軌跡弧線照參考圖 */
+    setPitchCurve(fxAim,fyAim,bxAim,pt.by,1,G.bearOn?0xffb0b8:0x4db8ff,.95,sel.key); /* fit63 預覽軌跡依球種色漸層球影 */
     previewBall.position.set(fxAim*zg.hw,zg.cy+fyAim*zg.hh,.55);
     previewBall.rotation.x=now/900;previewBall.rotation.z=now/1400;
     previewBall.scale.setScalar(1);
@@ -13677,6 +13718,7 @@ function zoneOverlayGeom(){
         cx=c.x;cy=c.y;
         zh=Math.max(24,Math.abs(b.y-t.y));
         zw=Math.max(18,Math.abs(r.x-l.x));
+        if(userBatting()&&!G.absAnim){zh*=1.12;zw*=1.12} /* fit63 打擊好球帶視覺放大12%,鏡頭/判定不變 */
       }
     }
   }catch(e){}
@@ -13893,18 +13935,21 @@ function desiredCamera(now){
     const radial=Math.hypot(b.x,b.z);
     if(b.state==="held"){
       const holder=sim.fielders.find(f=>f.key===sim.holderKey);
-      fx=holder?holder.x*.62:b.x;fz=holder?holder.z*.62-12:b.z;dist=56;hgt=26; /* fit61 持球中低角度拉近 */
+      const lead2=leadPos;
+      fx=holder?holder.x*.72+lead2.x*.28:b.x;fz=(holder?holder.z*.72+lead2.z*.28:b.z)-4;
+      dist=44;hgt=18; /* fit63 持球/結算鏡頭對準野手與跑者,不拍空草皮 */
     }else{
       fx=b.x+(b.vx||0)*.16;fz=b.z+(b.vz||0)*.16;
       const _la=sim.contact.la;
       lookY=_la<8?0:_la<16?Math.min(b.y||0,14)*.4:Math.min(b.y||0,26)*.55;
-      dist=clamp(37+radial*.125,37,61);
-      hgt=clamp(16+radial*.072,16,33)*(_la<8?.6:_la<16?.8:1); /* fit61 中低角度跟球,人物明顯變大 */
+      if(_la<8){dist=clamp(29+radial*.075,29,45);hgt=clamp(10.5+radial*.04,10.5,20)} /* fit63 內野滾地中低角度拉近 */
+      else{dist=clamp(37+radial*.125,37,61);
+        hgt=clamp(16+radial*.072,16,33)*(_la<16?.8:1);}
       if(sim.hr){dist=68;hgt=37}
     }
     return{cat:"field",
-      pos:[fx*.86,hgt,fz+dist],
-      look:[fx,lookY,fz-10],fov:41};
+      pos:[fx*.88,hgt,fz+dist],
+      look:[fx,lookY+1.2,fz-6],fov:41};
   }
   if(G.phase==="steal"||G.phase==="pickoff")
     return{cat:"infield",pos:[0,31,53],look:[0,0,-52],fov:42};
@@ -13989,7 +14034,7 @@ function drawScene(now){
     if(dc.cat!==camCat){
       /* 過場平滑化：鏡頭切換一律短推拉滑移（帶弧線抬升避開穿人/
          穿牆），不再硬切翻轉；同類鏡頭內維持即時跟隨 */
-      camTrans={t0:now,dur:dc.cat==="foul"?120:dc.cat==="field"?520:460,
+      camTrans={t0:now,dur:dc.cat==="foul"?120:dc.cat==="field"?300:460,
         fromPos:camPos.clone(),fromLook:camLook.clone(),fromFov:camera.fov};
       camCat=dc.cat;
     }
@@ -13997,7 +14042,7 @@ function drawScene(now){
       const tt=clamp((now-camTrans.t0)/camTrans.dur,0,1);
       const e=tt*tt*(3-2*tt);
       camPos.lerpVectors(camTrans.fromPos,targetPos,e);
-      camPos.y+=Math.sin(e*Math.PI)*Math.min(34,camTrans.fromPos.distanceTo(targetPos)*.18);
+      camPos.y+=Math.sin(e*Math.PI)*Math.min(dc.cat==="field"?7:34,camTrans.fromPos.distanceTo(targetPos)*.18); /* fit63 進守備不抬升拍空景 */
       camLook.lerpVectors(camTrans.fromLook,targetLook,e);
       camera.fov=camTrans.fromFov+(dc.fov-camTrans.fromFov)*e;
       camera.updateProjectionMatrix();
