@@ -2234,6 +2234,7 @@ input[type=range]{height:30px}
 #scorebug .sbPitcherBar{background:linear-gradient(90deg,#6e0a18,#c8102e)}
 #scorebug .sbBar>span:first-child{overflow:hidden;text-overflow:ellipsis}
 #scorebug .sbBar>span:last-child{flex:none;font-size:11.5px}
+#sbPitchCt2 .sbVelo{color:#ffe45e;font-weight:900;margin-left:5px;display:inline-block}#sbPitchCt2 .sbVelo.fire{color:#ff2a1a;text-shadow:0 0 6px #ff6a00,0 0 12px #ff2a00;animation:sbFire .28s infinite alternate}@keyframes sbFire{from{transform:scale(1);filter:brightness(1)}to{transform:scale(1.12);filter:brightness(1.6)}}
 #scorebug .sbMain{display:grid!important;grid-template-columns:78px 78px 32px 36px 36px;height:58px}
 #scorebug .sbTeam{display:flex;min-width:0;background:#101c30}
 #scorebug .sbTeam.batting{background:#1d2c47;box-shadow:inset 0 -3px 0 var(--gold)}
@@ -4556,46 +4557,46 @@ const wbcBat=a=>({name:a[0],pos:a[1],ovr:a[2],bats:a[3],attrs:a[4]?{con:a[4][0],
 const wbcPit=(a,i)=>({name:a[0],pos:"SP",ovr:a[1],throws:a[2],role:"SP"+(i+1)});
 const wbcPen=a=>({name:a[0],pos:"RP",ovr:a[1],throws:a[2],role:a[3]});
 const WBC_RAW=[
- {abbr:"JPN",name:"Japan 日本",c1:"#00205b",c2:"#bc002d",ovr:90,
+ {abbr:"JPN",name:"Japan",c1:"#00205b",c2:"#bc002d",ovr:90,
   lu:[["Ukyo Shuto","CF",82,"L"],["Kensuke Kondoh","LF",85,"L"],["Shohei Ohtani","DH",92,"L"],["Munetaka Murakami","1B",87,"L"],["Kazuma Okamoto","3B",85,"R"],["Seiya Suzuki","RF",86,"R"],["Shugo Maki","2B",83,"R"],["Yuhei Nakamura","C",80,"R"],["Sosuke Genda","SS",81,"R"]],
   bn:[["Masataka Yoshida","LF",84,"L"],["Shota Morishita","RF",83,"R"],["Yuki Yanagita","OF",82,"R"],["Teruaki Sato","3B",83,"L"],["Kaito Kozono","SS",80,"L"],["Seishiro Sakamoto","C",78,"R"],["Kenya Wakatsuki","C",77,"R"]],
   rot:[["Yoshinobu Yamamoto",87,"R"],["Yusei Kikuchi",83,"L"],["Hiromi Itoh",84,"R"],["Tomoyuki Sugano",82,"R"],["Hiroya Miyagi",83,"L"]],
-  pen:[["Yuki Matsui",84,"L","CL 終結者"],["Taisei Ota",83,"R","SU 佈局"],["Kaima Taira",82,"R","SU 佈局"],["Daichi Ishii",81,"R","MRP 中繼"],["Ryuhei Sotani",81,"R","MRP 中繼"],["Koki Kitayama",80,"R","LRP 長中繼"]]},
- {abbr:"USA",name:"USA 美國",c1:"#002868",c2:"#bf0a30",ovr:92,
+  pen:[["Yuki Matsui",84,"L","CL"],["Taisei Ota",83,"R","SU"],["Kaima Taira",82,"R","SU"],["Daichi Ishii",81,"R","MRP"],["Ryuhei Sotani",81,"R","MRP"],["Koki Kitayama",80,"R","LRP"]]},
+ {abbr:"USA",name:"USA",c1:"#002868",c2:"#bf0a30",ovr:92,
   lu:[["Bobby Witt Jr.","SS",91,"R"],["Aaron Judge","RF",92,"R"],["Bryce Harper","1B",88,"L"],["Kyle Schwarber","DH",87,"L"],["Cal Raleigh","C",90,"S"],["Alex Bregman","3B",86,"R"],["Roman Anthony","LF",85,"L"],["Byron Buxton","CF",86,"R"],["Brice Turang","2B",84,"L"]],
   bn:[["Gunnar Henderson","SS",88,"L"],["Paul Goldschmidt","1B",80,"R"],["Will Smith","C",86,"R"],["Pete Crow-Armstrong","CF",85,"L"],["Ernie Clement","2B",80,"R"]],
   rot:[["Paul Skenes",90,"R"],["Tarik Skubal",91,"L"],["Logan Webb",85,"R"],["Joe Ryan",85,"R"],["Nolan McLean",84,"R"]],
-  pen:[["Mason Miller",88,"R","CL 終結者"],["David Bednar",85,"R","SU 佈局"],["Garrett Whitlock",84,"R","SU 佈局"],["Griffin Jax",84,"R","MRP 中繼"],["Garrett Cleavinger",83,"L","MRP 中繼"],["Clay Holmes",83,"R","LRP 長中繼"]]},
- {abbr:"DOM",name:"Dominican Rep. 多明尼加",c1:"#002d62",c2:"#ce1126",ovr:91,
+  pen:[["Mason Miller",88,"R","CL"],["David Bednar",85,"R","SU"],["Garrett Whitlock",84,"R","SU"],["Griffin Jax",84,"R","MRP"],["Garrett Cleavinger",83,"L","MRP"],["Clay Holmes",83,"R","LRP"]]},
+ {abbr:"DOM",name:"Dominican Rep.",c1:"#002d62",c2:"#ce1126",ovr:91,
   lu:[["Fernando Tatis Jr.","RF",87,"R"],["Juan Soto","LF",90,"L"],["Vladimir Guerrero Jr.","1B",89,"R"],["Manny Machado","3B",86,"R"],["Julio Rodríguez","CF",88,"R"],["Ketel Marte","2B",90,"S"],["Junior Caminero","DH",86,"R"],["Austin Wells","C",82,"L"],["Geraldo Perdomo","SS",85,"S"]],
   bn:[["Jeremy Peña","SS",85,"R"],["Oneil Cruz","CF",84,"L"],["Carlos Santana","DH",79,"S"],["Yainer Diaz","C",83,"R"],["Amed Rosario","2B",79,"R"],["Johan Rojas","CF",78,"R"]],
   rot:[["Sandy Alcántara",84,"R"],["Cristopher Sanchez",86,"L"],["Brayan Bello",82,"R"],["Luis Severino",81,"R"]],
-  pen:[["Carlos Estévez",85,"R","CL 終結者"],["Camilo Doval",83,"R","SU 佈局"],["Abner Uribe",85,"R","SU 佈局"],["Seranthony Domínguez",82,"R","MRP 中繼"],["Wandy Peralta",81,"L","MRP 中繼"],["Gregory Soto",82,"L","LRP 長中繼"]]},
- {abbr:"TPE",name:"Chinese Taipei 中華隊",c1:"#00247d",c2:"#fe0000",ovr:82,
-  lu:[["Chen Chen-wei 陳晨威","CF",80,"L",[78,62,74,92,82,74]],["Cheng Tsung-che 鄭宗哲","2B",78,"L",[76,64,78,84,80,76]],["Chen Chieh-hsien 陳傑憲","LF",81,"L",[84,72,80,78,80,72]],["Chang Yu-cheng 張育成","3B",82,"R",[78,84,74,72,80,84]],["Lin An-ko 林安可","DH",81,"L",[80,85,76,66,74,78]],["Stuart Fairchild 費爾柴德","RF",79,"R",[72,76,72,86,84,80]],["Wu Nien-ting 吳念庭","1B",78,"L",[78,72,78,62,78,74]],["Giljegiljaw Kungkuan 吉力吉撈·鞏冠","C",79,"R",[74,84,70,52,76,82]],["Chiang Kun-yu 江坤宇","SS",78,"R",[76,58,76,74,90,78]]],
-  bn:[["Lyle Lin 林家正","C",76,"R",[70,62,72,58,82,80]],["Lin Tzu-wei 林子偉","2B",77,"L",[74,66,74,78,78,76]],["Chang Cheng-yu 張政禹","SS",74,"L",[70,56,70,80,80,76]],["Sung Cheng-jui 宋晟睿","OF",74,"R",[70,64,68,88,80,78]],["Chiang Shao-hong 蔣少宏","C",72,"R",[68,58,68,54,78,78]]],
-  rot:[["Hsu Jo-hsi 徐若熙",82,"R"],["Gu Lin Ruei-yang 古林睿煬",81,"R"],["Lin Yu-min 林昱珉",79,"L"],["Chen Po-yu 陳柏毓",78,"R"],["Cheng Hao-jun 鄭浩均",78,"R"]],
-  pen:[["Tseng Jyun-yue 曾峻岳",80,"R","CL 終結者"],["Lin Kai-wei 林凱威",78,"R","SU 佈局"],["Chen Kuan-yu 陳冠宇",77,"L","SU 佈局"],["Chang Yi 張奕",77,"R","MRP 中繼"],["Hu Chih-wei 胡智為",76,"R","MRP 中繼"],["Sun Yi-lei 孫易磊",77,"R","LRP 長中繼"]]},
- {abbr:"KOR",name:"Korea 韓國",c1:"#003478",c2:"#cd2e3a",ovr:84,
+  pen:[["Carlos Estévez",85,"R","CL"],["Camilo Doval",83,"R","SU"],["Abner Uribe",85,"R","SU"],["Seranthony Domínguez",82,"R","MRP"],["Wandy Peralta",81,"L","MRP"],["Gregory Soto",82,"L","LRP"]]},
+ {abbr:"TPE",name:"Chinese Taipei",c1:"#00247d",c2:"#fe0000",ovr:82,
+  lu:[["Chen Chen-wei","CF",80,"L",[78,62,74,92,82,74]],["Cheng Tsung-che","2B",78,"L",[76,64,78,84,80,76]],["Chen Chieh-hsien","LF",81,"L",[84,72,80,78,80,72]],["Chang Yu-cheng","3B",82,"R",[78,84,74,72,80,84]],["Lin An-ko","DH",81,"L",[80,85,76,66,74,78]],["Stuart Fairchild","RF",79,"R",[72,76,72,86,84,80]],["Wu Nien-ting","1B",78,"L",[78,72,78,62,78,74]],["Giljegiljaw Kungkuan","C",79,"R",[74,84,70,52,76,82]],["Chiang Kun-yu","SS",78,"R",[76,58,76,74,90,78]]],
+  bn:[["Lyle Lin","C",76,"R",[70,62,72,58,82,80]],["Lin Tzu-wei","2B",77,"L",[74,66,74,78,78,76]],["Chang Cheng-yu","SS",74,"L",[70,56,70,80,80,76]],["Sung Cheng-jui","OF",74,"R",[70,64,68,88,80,78]],["Chiang Shao-hong","C",72,"R",[68,58,68,54,78,78]]],
+  rot:[["Hsu Jo-hsi",82,"R"],["Gu Lin Ruei-yang",81,"R"],["Lin Yu-min",79,"L"],["Chen Po-yu",78,"R"],["Cheng Hao-jun",78,"R"]],
+  pen:[["Tseng Jyun-yue",80,"R","CL"],["Lin Kai-wei",78,"R","SU"],["Chen Kuan-yu",77,"L","SU"],["Chang Yi",77,"R","MRP"],["Hu Chih-wei",76,"R","MRP"],["Sun Yi-lei",77,"R","LRP"]]},
+ {abbr:"KOR",name:"Korea",c1:"#003478",c2:"#cd2e3a",ovr:84,
   lu:[["Kim Hye-seong","2B",82,"L"],["Lee Jung-hoo","CF",84,"L"],["Kim Do-yeong","3B",84,"R"],["Koo Ja-wook","DH",82,"L"],["Moon Bo-gyeong","1B",81,"L"],["Ahn Hyun-min","RF",81,"R"],["Park Dong-won","C",79,"R"],["Jahmai Jones","LF",79,"R"],["Kim Ju-won","SS",79,"R"]],
   bn:[["Roh Si-hwan","1B",80,"R"],["Park Hae-min","CF",78,"L"],["Shay Whitcomb","2B",78,"R"],["Choi Jae-hoon","C",76,"R"],["Moon Hyun-bin","OF",76,"L"],["Shin Min-jae","2B",76,"L"]],
   rot:[["Ryu Hyun-jin",82,"L"],["Dane Dunning",79,"R"],["Go Woo-suk",80,"R"],["Jeong Woo-joo",79,"R"]],
-  pen:[["Park Yeong-hyun",80,"R","CL 終結者"],["Kim Young-kyu",79,"L","SU 佈局"],["Jo Byeong-hyeon",78,"R","SU 佈局"],["Won Tae-in",79,"R","MRP 中繼"],["So Hyeong-jun",78,"R","MRP 中繼"],["Ko Young-pyo",78,"R","LRP 長中繼"]]},
- {abbr:"MEX",name:"Mexico 墨西哥",c1:"#006847",c2:"#ce1126",ovr:85,
+  pen:[["Park Yeong-hyun",80,"R","CL"],["Kim Young-kyu",79,"L","SU"],["Jo Byeong-hyeon",78,"R","SU"],["Won Tae-in",79,"R","MRP"],["So Hyeong-jun",78,"R","MRP"],["Ko Young-pyo",78,"R","LRP"]]},
+ {abbr:"MEX",name:"Mexico",c1:"#006847",c2:"#ce1126",ovr:85,
   lu:[["Jarren Duran","CF",85,"L"],["Randy Arozarena","LF",84,"R"],["Jonathan Aranda","1B",84,"L"],["Alejandro Kirk","C",85,"R"],["Rowdy Tellez","DH",80,"L"],["Ramón Urías","3B",80,"R"],["Joey Ortiz","SS",80,"R"],["Alek Thomas","RF",79,"L"],["Nick Gonzales","2B",79,"R"]],
   bn:[["Joey Meneses","1B",78,"R"],["Luis Urías","SS",79,"R"],["Alexis Wilson","C",74,"R"],["Alejandro Osuna","OF",76,"L"],["Julián Ornelas","OF",75,"R"],["Jared Serna","2B",74,"R"]],
   rot:[["Taijuan Walker",80,"R"],["Javier Assad",80,"R"],["Taj Bradley",80,"R"],["José Urquidy",80,"R"]],
-  pen:[["Andrés Muñoz",87,"R","CL 終結者"],["Brennan Bernardino",81,"L","SU 佈局"],["Robert Garcia",81,"L","SU 佈局"],["Victor Vodnik",80,"R","MRP 中繼"],["Gerardo Reyes",78,"R","MRP 中繼"],["Daniel Duarte",77,"R","LRP 長中繼"]]},
- {abbr:"VEN",name:"Venezuela 委內瑞拉",c1:"#00247d",c2:"#f7d117",ovr:88,
+  pen:[["Andrés Muñoz",87,"R","CL"],["Brennan Bernardino",81,"L","SU"],["Robert Garcia",81,"L","SU"],["Victor Vodnik",80,"R","MRP"],["Gerardo Reyes",78,"R","MRP"],["Daniel Duarte",77,"R","LRP"]]},
+ {abbr:"VEN",name:"Venezuela",c1:"#00247d",c2:"#f7d117",ovr:88,
   lu:[["Ronald Acuña Jr.","RF",89,"R"],["Luis Arraez","1B",84,"L"],["William Contreras","C",86,"R"],["Eugenio Suárez","DH",85,"R"],["Jackson Chourio","CF",85,"R"],["Maikel Garcia","3B",84,"R"],["Wilyer Abreu","LF",83,"L"],["Gleyber Torres","2B",83,"R"],["Ezequiel Tovar","SS",83,"R"]],
   bn:[["Salvador Perez","C",82,"R"],["Willson Contreras","DH",82,"R"],["Andrés Giménez","2B",82,"L"],["Javier Sanoja","SS",78,"R"]],
   rot:[["Pablo López",84,"R"],["Ranger Suárez",84,"L"],["Eduardo Rodríguez",81,"L"],["Germán Márquez",80,"R"]],
-  pen:[["Daniel Palencia",85,"R","CL 終結者"],["José Alvarado",84,"L","SU 佈局"],["Angel Zerpa",82,"L","SU 佈局"],["José Buttó",81,"R","MRP 中繼"],["Eduard Bazardo",81,"R","MRP 中繼"],["Antonio Senzatela",79,"R","LRP 長中繼"]]},
- {abbr:"PUR",name:"Puerto Rico 波多黎各",c1:"#ed0000",c2:"#0050a4",ovr:84,
+  pen:[["Daniel Palencia",85,"R","CL"],["José Alvarado",84,"L","SU"],["Angel Zerpa",82,"L","SU"],["José Buttó",81,"R","MRP"],["Eduard Bazardo",81,"R","MRP"],["Antonio Senzatela",79,"R","LRP"]]},
+ {abbr:"PUR",name:"Puerto Rico",c1:"#ed0000",c2:"#0050a4",ovr:84,
   lu:[["Willi Castro","2B",82,"S"],["Nolan Arenado","3B",83,"R"],["Eddie Rosario","DH",79,"L"],["Heliot Ramos","RF",82,"R"],["Emmanuel Rivera","1B",78,"R"],["MJ Melendez","LF",78,"L"],["Matthew Lugo","CF",77,"R"],["Christian Vázquez","C",77,"R"],["Edwin Arroyo","SS",77,"R"]],
   bn:[["Martín Maldonado","C",74,"R"],["Orlando Arcia","SS",77,"R"],["Carlos Cortes","OF",76,"L"],["Darrell Hernáiz","3B",76,"R"],["Vimael Machín","2B",75,"L"],["Bryan Torres","OF",74,"L"]],
   rot:[["Seth Lugo",84,"R"],["Elmer Rodríguez",79,"R"],["José De León",78,"R"],["Fernando Cruz",82,"R"]],
-  pen:[["Edwin Díaz",87,"R","CL 終結者"],["Jorge Lopez",81,"R","SU 佈局"],["Jovani Morán",80,"L","SU 佈局"],["Rico Garcia",79,"R","MRP 中繼"],["Yacksel Ríos",78,"R","MRP 中繼"],["Angel Reyes",77,"R","LRP 長中繼"]]}
+  pen:[["Edwin Díaz",87,"R","CL"],["Jorge Lopez",81,"R","SU"],["Jovani Morán",80,"L","SU"],["Rico Garcia",79,"R","MRP"],["Yacksel Ríos",78,"R","MRP"],["Angel Reyes",77,"R","LRP"]]}
 ];
 const WBC_TEAMS=WBC_RAW.map(t=>({abbr:t.abbr,name:t.name,c1:t.c1,c2:t.c2,ovr:t.ovr,
   pitcher:{name:t.rot[0][0],ovr:t.rot[0][1],throws:t.rot[0][2]},
@@ -5804,7 +5805,8 @@ function syncHUD(){
   {const _ln=(G.batLine[battingSide()]||{})[curBatter().name];
    $("#sbBatterLine").textContent=_ln&&_ln.ab?(_ln.h+" FOR "+_ln.ab):"";}
   $("#sbPitcherRow").textContent="P  "+_p.name.toUpperCase();
-  $("#sbPitchCt2").textContent="P: "+_p.pitchCount;
+  {const _vm=String(G.lastPitchInfo||"").match(/(\d+)\s*mph/i);const _v=_vm?+_vm[1]:0;
+   $("#sbPitchCt2").innerHTML="P: "+_p.pitchCount+(_v?' <span class="sbVelo'+(_v>=96?' fire':'')+'">'+(_v>=96?'🔥':'')+_v+' MPH</span>':'');} /* fit59 球速上計分板,96+紅字火球 */
   syncStageClasses();updatePcHints();
   const b=curBatter(),p=curPitcher();
   if(G.cfg.derby||G.cfg.cotw){
@@ -8977,6 +8979,9 @@ function decideRunners(sim,initial){
      想多跑自己點壘包/全體推進）。原則照真實球況：
      一壘安打打者只上一壘、壘上跑者進一個壘；深遠/漏接/球還 loose
      才多跑一個；高飛未落地留壘 tag up；內野滾地非強迫不亂跑。 */
+  const capUserDefault=()=>{if(!userBatting())return;sim.runners.forEach(r=>{ /* fit59 我方預設只進一壘,手動才多跑 */
+    if(r.manual||r.state==="out"||r.state==="scored")return;
+    r.target=r.isBatter?1:Math.min(r.target,r.startBase+1);if(!r.isBatter&&r.target<=r.startBase+1&&!r.forced)r.committed=false;})};
   if(sim.catchOut){
     sim.runners.forEach(r=>{
       if(r.isBatter||r.state==="out"||r.state==="scored"||r.manual)return;
@@ -8993,7 +8998,7 @@ function decideRunners(sim,initial){
         }
       }
     });
-    return;
+    capUserDefault();return;
   }
   const ballDist=Math.hypot(sim.ball.x,sim.ball.z);
   const landed=sim.ballLanded||sim.ball.state==="held"||sim.ball.state==="roll";
@@ -9065,11 +9070,12 @@ function decideRunners(sim,initial){
     if(Math.abs(r.target-r.progress)<.28&&Math.abs(r.progress-Math.round(r.progress))<.28)
       r.target=clamp(Math.round(r.progress),r.isBatter?1:r.startBase,4);
   });
+  capUserDefault();
   /* 跑者間距:後面的人不能超車/跟前面擠同一個壘 */
   const _sorted=sim.runners.filter(r=>r.state!=="out"&&r.state!=="scored").sort((a,b)=>b.progress-a.progress);
   for(let i=1;i<_sorted.length;i++){
     const ahead=_sorted[i-1],r=_sorted[i];
-    if(r.target>ahead.target-.02&&ahead.target<4)r.target=Math.max(r.startBase,Math.min(r.target,ahead.progress+.55));
+    if(!r.manual&&r.target>ahead.target-.02&&ahead.target<4)r.target=Math.max(r.startBase,Math.min(r.target,ahead.progress+.55)); /* fit59 手動下令不被間距壓回 */
     if(r.progress>ahead.progress-.1&&ahead.state!=="scored")r.curSpeed=Math.min(r.curSpeed||16,17);
   }
 }
@@ -9444,19 +9450,22 @@ function stepFieldPlay(dt){
           const isSel=userFielding()&&f.key===sim.selectedKey;
           const routineFly=(sim.contact.la>=24&&sim.contact.distFt<=368)||
             (sim.contact.la>=16&&sim.contact.distFt<=312);
-          let catchR=routineFly?(isSel?8:7.5):(isSel&&sim.userControlled?7:3.2);
+          const _land=sim.landing||predictLanding(sim);
+          const atLanding=_land&&Math.hypot(f.x-_land.x,f.z-_land.z)<7.5; /* fit59 站定位在落點下=該接殺 */
+          const primaryCatch=f.key===sim.primaryKey&&f.intercept&&f.intercept.mode==="catch";
+          let catchR=routineFly?(isSel?8:7.5):((atLanding||primaryCatch)?7.5:(isSel&&sim.userControlled?7:3.2));
           catchR+=(diving?4:0)+(jumping?2.8:0);
           /* 輔助自己跑到落點不算接殺平飛/間隙球:要使用者操控、撲跳,
              或球直直打到站在原地的野手身上 */
-          const earned=routineFly||diving||jumping||(isSel&&sim.userControlled)||
+          const earned=routineFly||atLanding||primaryCatch||diving||jumping||(isSel&&sim.userControlled)||
             Math.hypot(f.x-f.homeX,f.z-f.homeZ)<6||
             (!userFielding()&&f.key===sim.primaryKey&&f.intercept&&f.intercept.mode==="catch"); /* CPU守備:攔截判斷接得到就真的接,不慢慢跑變安打 */
           if(earned&&d<catchR&&now>f.reactionAt){ballCaught(sim,f);break}
         }
         if(b.y<3.6&&(b.state==="roll"||b.bounced||sim.contact.la<7)){
-          const fieldR=(userFielding()&&f.key===sim.selectedKey?7.5:f.key===sim.primaryKey?5:3.5)+(diving?3.5:0);
+          const fieldR=(userFielding()&&f.key===sim.selectedKey?7.5:f.key===sim.primaryKey?6.5:4.5)+(diving?3.5:0); /* fit59 站定位滾地要擋下 */
           const ballSp=Math.hypot(b.vx,b.vz);
-          if(d<fieldR&&now>f.reactionAt&&(ballSp<118||f.key===sim.primaryKey||(userFielding()&&f.key===sim.selectedKey))){
+          if(d<fieldR&&now>f.reactionAt&&(ballSp<135||d<4.2||f.key===sim.primaryKey||(userFielding()&&f.key===sim.selectedKey))){
             ballFielded(sim,f);break;
           }
         }
