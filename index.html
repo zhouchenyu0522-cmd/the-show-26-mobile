@@ -2234,7 +2234,7 @@ input[type=range]{height:30px}
 #scorebug .sbPitcherBar{background:linear-gradient(90deg,#6e0a18,#c8102e)}
 #scorebug .sbBar>span:first-child{overflow:hidden;text-overflow:ellipsis}
 #scorebug .sbBar>span:last-child{flex:none;font-size:11.5px}
-#sbPitchCt2 .sbVelo{color:#ffe45e;font-weight:900;margin-left:5px;display:inline-block}#sbPitchCt2 .sbVelo.fire{color:#ff2a1a;text-shadow:0 0 6px #ff6a00,0 0 12px #ff2a00;animation:sbFire .28s infinite alternate}@keyframes sbFire{from{transform:scale(1);filter:brightness(1)}to{transform:scale(1.12);filter:brightness(1.6)}}
+#sbPitchCt2 .sbVelo{color:#ffe45e;font-weight:900;margin-left:5px;display:inline-block;transition:opacity .45s ease}#sbPitchCt2 .sbVelo.fire{color:#ff2a1a;text-shadow:0 0 6px #ff6a00,0 0 12px #ff2a00;animation:sbFire .28s infinite alternate}@keyframes sbFire{from{transform:scale(1);filter:brightness(1)}to{transform:scale(1.12);filter:brightness(1.6)}}
 #scorebug .sbMain{display:grid!important;grid-template-columns:78px 78px 32px 36px 36px;height:58px}
 #scorebug .sbTeam{display:flex;min-width:0;background:#101c30}
 #scorebug .sbTeam.batting{background:#1d2c47;box-shadow:inset 0 -3px 0 var(--gold)}
@@ -2832,7 +2832,7 @@ html,body{height:100%;overflow:hidden;background:#040a17}
   <div class="inner">
     <div class="logo-mlb"><span class="bat"></span> MLB</div>
     <h1><span class="show">THE SHOW</span><br><span class="n26">26</span></h1>
-    <div class="tag">封面球星 <b>Aaron Judge</b> 回歸 · WBC 世界棒球經典賽 · Road to Cooperstown</div>
+    <div class="tag">封面球星 <b id="titleTagName">Aaron Judge</b> · WBC 世界棒球經典賽 · Road to Cooperstown</div>
     <div id="pressStart">PRESS ANYWHERE · 點任意位置開始</div><div id="titleDots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </div>
   <div class="foot">手機版 · 請把手機橫放，畫面會自動轉成橫向<br>2026 年 3 月 17 日發售 · PS5 / Xbox Series X|S / Nintendo Switch</div>
@@ -3923,10 +3923,84 @@ const STAR_LOOK={
   pitch:{kick:1.05,pause:.1,armSlot:.92,coil:1.08,stride:1.08,follow:1.12}}
 };
 function starLook(name){return DODGER_LOOK[name]||STAR_LOOK[name]||null}
+
+/* ===== fit62 動作原型:每個人動作不一樣 =====
+   打擊8原型/投球7原型,依名字種子固定分配,明星專屬覆寫。
+   參數只改視覺姿勢與節奏,出手/接觸判定時機不變。 */
+const BAT_ARCH={
+ tall:{crouch:.16,spread:.2,yaw:.8,batTilt:.62,batH:.3,batBack:.34,wagAmp:.035,wagSpd:360,kick:.55,stride:.7,loadYaw:.14,arc:.92,follow:.8,hipLead:1.15,shuffle:0},
+ compact:{crouch:.34,spread:.15,yaw:.9,batTilt:.95,batH:.02,batBack:.1,wagAmp:.05,wagSpd:300,kick:.45,stride:.55,loadYaw:.1,arc:.8,follow:.65,hipLead:1.35,shuffle:0},
+ open:{crouch:.3,spread:.24,yaw:.55,batTilt:.8,batH:.14,batBack:.2,wagAmp:.08,wagSpd:260,kick:.8,stride:.9,loadYaw:.2,arc:1.05,follow:1.05,hipLead:1.2,shuffle:0},
+ closed:{crouch:.36,spread:.14,yaw:1.12,batTilt:.86,batH:.08,batBack:.24,wagAmp:.06,wagSpd:290,kick:.7,stride:.8,loadYaw:.26,arc:.98,follow:.9,hipLead:1.42,shuffle:0},
+ lowHands:{crouch:.46,spread:.2,yaw:.92,batTilt:1.18,batH:-.16,batBack:.05,wagAmp:.11,wagSpd:215,kick:.6,stride:.75,loadYaw:.16,arc:1.12,follow:1.1,hipLead:1.18,shuffle:0},
+ toeTap:{crouch:.38,spread:.17,yaw:.88,batTilt:.9,batH:.06,batBack:.16,wagAmp:.09,wagSpd:235,kick:.38,stride:.6,loadYaw:.13,arc:.94,follow:.85,hipLead:1.3,shuffle:0,toeTap:1},
+ legKick:{crouch:.3,spread:.16,yaw:.86,batTilt:.78,batH:.16,batBack:.28,wagAmp:.07,wagSpd:270,kick:1.35,stride:1.05,loadYaw:.3,arc:1.08,follow:1.15,hipLead:1.22,shuffle:0},
+ crouchWaggle:{crouch:.55,spread:.23,yaw:.98,batTilt:.92,batH:-.02,batBack:.12,wagAmp:.15,wagSpd:185,kick:.5,stride:.65,loadYaw:.18,arc:1.0,follow:.95,hipLead:1.25,shuffle:0}
+};
+const BAT_ARCH_KEYS=Object.keys(BAT_ARCH);
+const PITCH_ARCH={
+ highKick:{kick:1.28,pause:.1,armSlot:1.02,coil:1.12,stride:1.1,follow:1.08,handHigh:0,slideStep:0,tempo:1},
+ slideStep:{kick:.42,pause:0,armSlot:.88,coil:.9,stride:.95,follow:1.02,handHigh:1,slideStep:1,tempo:1.15},
+ sidearm:{kick:.8,pause:.04,armSlot:.55,coil:1.05,stride:1.02,follow:1.18,handHigh:0,slideStep:0,tempo:1},
+ threeQuarter:{kick:1.0,pause:.06,armSlot:.82,coil:1.0,stride:1.05,follow:1.1,handHigh:0,slideStep:0,tempo:1},
+ quickTempo:{kick:.72,pause:0,armSlot:.9,coil:.85,stride:.92,follow:.95,handHigh:0,slideStep:0,tempo:1.35},
+ hesitation:{kick:1.05,pause:.42,armSlot:.94,coil:1.18,stride:1.0,follow:1.05,handHigh:0,slideStep:0,tempo:.9},
+ dropDrive:{kick:.95,pause:.08,armSlot:.86,coil:1.3,stride:1.16,follow:1.22,handHigh:0,slideStep:0,tempo:1}
+};
+const PITCH_ARCH_KEYS=Object.keys(PITCH_ARCH);
+/* 明星專屬(查證特徵):Judge高舉棒少晃/Soto shuffle+前腳內勾/Ohtani靜止寬站高肘/
+   Witt誇張抬腿/Harper toe-tap/Trout簡潔compact/Tatis大晃棒/Acuna開放大收尾 */
+const MOTION_STAR_BAT={
+ "Aaron Judge":{arch:"tall",crouch:.2,spread:.22,wagAmp:.025,wagSpd:380,batBack:.4,batH:.32,kick:.5,arc:.95},
+ "Juan Soto":{arch:"open",crouch:.4,spread:.26,yaw:.62,wagAmp:.13,wagSpd:205,batBack:.3,kick:.85,shuffle:1,arc:1.02},
+ "Shohei Ohtani":{arch:"tall",crouch:.28,spread:.27,yaw:.84,wagAmp:.012,wagSpd:420,batBack:.36,batH:.34,kick:.95,arc:1.05,follow:1.1},
+ "Bobby Witt Jr.":{arch:"legKick",kick:1.5,wagAmp:.1,wagSpd:225,batBack:.3,stride:1.1},
+ "Bryce Harper":{arch:"toeTap",wagAmp:.12,wagSpd:220,batBack:.26,kick:.55,arc:1.08,follow:1.15},
+ "Mike Trout":{arch:"compact",crouch:.42,wagAmp:.04,batBack:.14,kick:.6,arc:.9},
+ "Fernando Tatis Jr.":{arch:"legKick",wagAmp:.16,wagSpd:195,kick:1.25,arc:1.14,follow:1.25},
+ "Ronald Acuña Jr.":{arch:"open",yaw:.5,wagAmp:.12,wagSpd:215,kick:1.05,arc:1.12,follow:1.3},
+ "Mookie Betts":{arch:"compact",crouch:.48,wagAmp:.13,wagSpd:200,kick:.42,toeTap:1},
+ "Freddie Freeman":{arch:"tall",crouch:.24,wagAmp:.05,batBack:.3,kick:.65},
+ "Jose Altuve":{arch:"crouchWaggle",crouch:.56,wagAmp:.16,wagSpd:180,kick:.5,arc:1.05},
+ "Elly De La Cruz":{arch:"legKick",kick:1.4,wagAmp:.12,arc:1.15,follow:1.2}
+};
+const MOTION_STAR_PITCH={
+ "Yoshinobu Yamamoto":{arch:"slideStep",kick:.35,pause:.3,armSlot:.8,coil:1.05,stride:1.05,follow:1.12,handHigh:1,slideStep:1},
+ "Paul Skenes":{arch:"highKick",kick:1.22,armSlot:.74,coil:1.15,stride:1.14,follow:1.15},
+ "Tarik Skubal":{arch:"dropDrive",kick:1.08,armSlot:.88,coil:1.22,stride:1.12,follow:1.18},
+ "Shohei Ohtani":{arch:"highKick",kick:1.18,armSlot:.96,coil:1.1,stride:1.12,follow:1.12},
+ "Gerrit Cole":{arch:"threeQuarter",kick:1.05,armSlot:.9,coil:1.08,stride:1.1,follow:1.12,tempo:1.1},
+ "Zack Wheeler":{arch:"threeQuarter",kick:.95,armSlot:.78,coil:1.05,stride:1.08,follow:1.15},
+ "Roki Sasaki":{arch:"highKick",kick:1.35,armSlot:.94,coil:1.12,stride:1.08},
+ "Chris Sale":{arch:"sidearm",kick:.85,armSlot:.5,coil:1.15,follow:1.2},
+ "Clayton Kershaw":{arch:"hesitation",kick:1.1,pause:.38,armSlot:.88,coil:1.15},
+ "Max Scherzer":{arch:"quickTempo",kick:.78,armSlot:.84,tempo:1.4,coil:.95}
+};
+function motionFor(name){
+  const sb=MOTION_STAR_BAT[name],sp=MOTION_STAR_PITCH[name];
+  const bat=Object.assign({},BAT_ARCH[(sb&&sb.arch)||BAT_ARCH_KEYS[hash(name+"batArch")%BAT_ARCH_KEYS.length]],sb||{});
+  const pit=Object.assign({},PITCH_ARCH[(sp&&sp.arch)||PITCH_ARCH_KEYS[hash(name+"pitArch")%PITCH_ARCH_KEYS.length]],sp||{});
+  const lk=starLook(name);
+  if(lk&&lk.pitch)Object.assign(pit,lk.pitch); /* 道奇/明星既有投球參數保留 */
+  if(sp)Object.assign(pit,sp); /* fit62 明星動作專屬優先於舊look參數 */
+  if(sb)Object.assign(bat,sb);
+  return{bat,pit,seed:(hash(name+"motion")%1000)/100,
+    readyFreq:.8+(hash(name+"ready")%50)/100,readyAmp:.6+(hash(name+"readyA")%70)/100,
+    runCad:.88+(hash(name+"cad")%28)/100,runArm:.75+(hash(name+"rarm")%55)/100,
+    runLean:.2+(hash(name+"lean")%30)/100};
+}
+
 function heightText(h){return Math.floor(h/12)+"'"+(h%12)+'"'}
 /* 投球時間扭曲：Yamamoto 高抬腿後在平衡點停頓再啟動（出手點 t=.78 不變，
    球的飛行與判決時機完全不受影響，只有投手動作節奏不同） */
 function pitchTimeWarp(t,pitchLook){
+  if(pitchLook&&pitchLook.tempo&&pitchLook.tempo>1.2&&!pitchLook.pause){
+    /* 快速節奏:前段壓縮,出手點 t=.78 不變 */
+    const pts2=[[0,0],[.3,.46],[.55,.62],[.78,.78],[1,1]];
+    for(let i=0;i<pts2.length-1;i++){const A=pts2[i],B=pts2[i+1];
+      if(t<=B[0])return A[1]+(B[1]-A[1])*clamp((t-A[0])/Math.max(.0001,B[0]-A[0]),0,1);}
+    return 1;
+  }
   if(!pitchLook||!pitchLook.pause)return t;
   const pause=pitchLook.pause;
   const pts=[[0,0],[.2,.34],[.2+.3*pause,.38+.02*pause],[.78,.78],[1,1]];
@@ -4383,8 +4457,9 @@ document.addEventListener("click",e=>{
     if(a.length>1&&a[0]===excludeFirst)[a[0],a[1]]=[a[1],a[0]];
     return a;}
   let order=shuffled(-1),opos=0;cur=order[0];
-  function label(i){const nm=$("#titleStarName"),tm=$("#titleStarTeam");
+  function label(i){const nm=$("#titleStarName"),tm=$("#titleStarTeam"),tg=$("#titleTagName");
     if(nm)nm.textContent=PHOTOS[i].name; if(tm)tm.textContent=PHOTOS[i].team;
+    if(tg)tg.textContent=PHOTOS[i].name.replace(/^#\d+\s+/,"").toLowerCase().replace(/(^|\s|\.)\S/g,c=>c.toUpperCase()); /* fit62 封面文案跟照片同一個人 */
     dots.forEach((d,k)=>d.classList.toggle("on",k===i));}
   function preload(i){const im=new Image();im.decoding="async";im.src=PHOTOS[i].src;
     if(im.decode)im.decode().catch(()=>{});return im;}
@@ -5853,6 +5928,10 @@ function shadeHex(hex,f){const n=parseInt(String(hex||"#123456").slice(1),16);
 function teamTextOn(hex){const n=parseInt(String(hex||"#123456").slice(1),16);
   const lum=(.2126*((n>>16)&255)+.7152*((n>>8)&255)+.0722*(n&255))/255;
   return lum>.62?"#141414":"#fff"}
+/* fit62 轉播式球速:球到本壘閃現球種+mph約2.5秒淡出,守備畫面與下一球前不顯示 */
+function flashSbVelo(p){if(!p||!G)return;
+  G.sbVelo={abbr:(typeof PITCH_ABBR!=="undefined"&&PITCH_ABBR[p.key])||p.key||"",velo:p.velo,until:nowG()+2500};}
+function clearSbVelo(){if(G)G.sbVelo=null;}
 function syncHUD(){
   if(!G)return;
   const awayBatting=G.half==="top";
@@ -5893,8 +5972,10 @@ function syncHUD(){
   {const _ln=(G.batLine[battingSide()]||{})[curBatter().name];
    $("#sbBatterLine").textContent=_ln&&_ln.ab?(_ln.h+" FOR "+_ln.ab):"";}
   $("#sbPitcherRow").textContent="P  "+_p.name.toUpperCase();
-  {const _vm=String(G.lastPitchInfo||"").match(/(\d+)\s*mph/i);const _v=_vm?+_vm[1]:0;
-   $("#sbPitchCt2").innerHTML="P: "+_p.pitchCount+(_v?' <span class="sbVelo'+(_v>=96?' fire':'')+'">'+(_v>=96?'🔥':'')+_v+' MPH</span>':'');} /* fit59 球速上計分板,96+紅字火球 */
+  {const _sv=G.sbVelo,_rem=_sv?_sv.until-nowG():0;
+   const _show=_sv&&_rem>0&&G.phase!=="field"&&G.phase!=="pitchFlight"&&G.phase!=="cpuFlight";
+   const _op=_rem<450?Math.max(0,_rem/450):1;
+   $("#sbPitchCt2").innerHTML="P: "+_p.pitchCount+(_show?' <span class="sbVelo'+(_sv.velo>=96?' fire':'')+'" style="opacity:'+_op.toFixed(2)+'">'+(_sv.velo>=96?'🔥':'')+_sv.abbr+' '+_sv.velo+' MPH</span>':'');} /* fit62 球速閃現2.5秒淡出,96+紅字火球 */
   syncStageClasses();updatePcHints();
   const b=curBatter(),p=curPitcher();
   if(G.cfg.derby||G.cfg.cotw){
@@ -6198,7 +6279,7 @@ function launchCpuPitch(){
   G.swingLocked=false;G.swingPressCount=0;G.foulAnim=null;syncSwingLockUI();
   G.pitch=cpuChoosePitch();sfx.pitchRelease();
   G.phase="pitchFlight";
-  G.lastPitchInfo="";
+  G.lastPitchInfo="";clearSbVelo();
   updateControls();
 }
 let lastLoopNow=0;
@@ -6440,7 +6521,7 @@ function swing(type,forcedDt){
   let q=timingScore*.5+pciScore*.5;
   if(type==="power")q*=.94; if(type==="contact")q=Math.min(1,q*1.05);
   const timingTxt=Math.abs(dt)<55?"PERFECT":dt<0?(dt<-160?"TOO EARLY":"EARLY"):(dt>160?"TOO LATE":"LATE");
-  G.lastPitchInfo=G.pitch.zh+" "+G.pitch.velo+" mph"+(guessHit?" · 猜中球種":"");
+  G.lastPitchInfo=G.pitch.zh+" "+G.pitch.velo+" mph"+(guessHit?" · 猜中球種":"");flashSbVelo(G.pitch);
   /* 時機回饋進左下角面板，不再用大字擋畫面中央 */
   if(Math.abs(dt)>timingWin+120||dist>rad*2.45){
     setPanelFeed("SWING TIMING",timingTxt,"bad",{});
@@ -6565,7 +6646,7 @@ function buntFoul(){
 function resolveBunt(dt,opts){
   opts=opts||{};
   const p=G.pitch,b=curBatter();
-  G.lastPitchInfo=p.zh+" "+p.velo+" mph";
+  G.lastPitchInfo=p.zh+" "+p.velo+" mph";flashSbVelo(p);
   G.swingAt=G.swingAt||nowG();G.swingType="bunt";G.swingDur=340;
   const aim=opts.aim||G.buntAim||{x:p.fx,y:p.fy};
   G.lastSwing={pciX:aim.x,pciY:aim.y,fx:p.fx,fy:p.fy,dt,side:batterSideSign(b),mir:!userBatting(),text:""};
@@ -6666,7 +6747,7 @@ function swingingStrike(){
   pushPitchDot("X");
   sfx.glove(G.pitch?G.pitch.velo:92);sfx.umpStrike();
   G.strikes++;
-  G.lastPitchInfo=(G.pitch?G.pitch.zh+" "+G.pitch.velo+" mph":"");
+  G.lastPitchInfo=(G.pitch?G.pitch.zh+" "+G.pitch.velo+" mph":"");if(G.pitch)flashSbVelo(G.pitch);
   if(G.strikes>=3)return strikeout(true);
   if(!(G._stealCover&&nowG()<G._stealCover.until)){G.catcherThrowAt=nowG()+420;
   G.ballAnim={from:{x:0,y:3.1,z:5.2},to:{x:0,y:4.7,z:-59.2},t0:nowG()+780,dur:950};}
@@ -6713,7 +6794,7 @@ function takePitch(){
   const absStrike=zoneBallTouch(p.fx,p.fy,b);
   const close=Math.abs(umpireGapIn(p.fx,p.fy,b))<=2;
   let callStrike=umpireCall(absStrike,p.fx,p.fy,b);
-  G.lastPitchInfo=p.zh+" "+p.velo+" mph";
+  G.lastPitchInfo=p.zh+" "+p.velo+" mph";flashSbVelo(p);
   pushPitchDot(callStrike?"S":"B");
   G.pendingCall={callStrike,inZone,absStrike,close,fx:p.fx,fy:p.fy,bx:p.bx,by:p.by,zh:p.zh,velo:p.velo,samples:p.samples,byUser:true,challengeable:true,swung:false};
   setPanelFeed("TAKE",callStrike?"STRIKE":"BALL",callStrike?"bad":"good",
@@ -7657,7 +7738,7 @@ function launchUserPitch(power,acc,biasY){
   sfx.pitchRelease();vibrate(relGrade==="PERFECT"?[18,30,18]:16);
   if(G.cpuBuntIntent)G.cpuBunt={t0:nowG(),aim:{x:0,y:0}}; /* CPU 擺短棒追球 */
   G.phase="cpuFlight";
-  G.lastPitchInfo="";
+  G.lastPitchInfo="";clearSbVelo();
   syncHUD();updateControls();
 }
 function cpuSwingResolve(){
@@ -7674,7 +7755,7 @@ function cpuSwingResolve(){
     }
     G._cpuPulledBunt=true; /* 球太壞收棒,照看球處理 */
   }
-  G.lastPitchInfo=p.zh+" "+p.velo+" mph";
+  G.lastPitchInfo=p.zh+" "+p.velo+" mph";flashSbVelo(p);
   if(G._pendingPitchInfo){const pi=G._pendingPitchInfo;G._pendingPitchInfo=null;
     G._releaseShown={grade:pi.grade,cls:pi.acc>.72?"good":pi.acc>.5?"cyan":"bad",until:performance.now()+3000};
     setPanelFeed("PITCH RELEASE",pi.grade,pi.acc>.72?"good":pi.acc>.5?"cyan":"bad",
@@ -10638,7 +10719,7 @@ pinpointPadEl.addEventListener("pointercancel",pinpointEnd);
 </script>
 <script>
 /* ================= 3D 轉播畫面（Three.js） ================= */
-const STAR_NUM={"Aaron Judge":99,"Shohei Ohtani":17,"Bobby Witt Jr.":7,"Juan Soto":22,"Mookie Betts":50,"Freddie Freeman":5,"Bryce Harper":3,"Mike Trout":27,"Fernando Tatis Jr.":23,"Manny Machado":13,"José Ramírez":11,"Cal Raleigh":29,"Francisco Lindor":12,"Elly De La Cruz":44,"Vladimir Guerrero Jr.":27,"Ronald Acuña Jr.":13,"Julio Rodríguez":44,"Gunnar Henderson":2,"Corbin Carroll":7,"Ketel Marte":4,"Yordan Alvarez":44,"Jose Altuve":27,"Corey Seager":5,"Trea Turner":7,"Anthony Volpe":11,"Cody Bellinger":35,"Giancarlo Stanton":27,"Jazz Chisholm Jr.":13,"Paul Goldschmidt":48,"Austin Wells":28,"Jasson Domínguez":24,"Teoscar Hernández":37,"Will Smith":16,"Max Muncy":13,"Andy Pages":44,"Tommy Edman":25,"Michael Conforto":23};
+const STAR_NUM={"Aaron Judge":99,"Paul Skenes":30,"Yoshinobu Yamamoto":18,"Chris Sale":51,"Gerrit Cole":45,"Zack Wheeler":45,"Shohei Ohtani":17,"Bobby Witt Jr.":7,"Juan Soto":22,"Mookie Betts":50,"Freddie Freeman":5,"Bryce Harper":3,"Mike Trout":27,"Fernando Tatis Jr.":23,"Manny Machado":13,"José Ramírez":11,"Cal Raleigh":29,"Francisco Lindor":12,"Elly De La Cruz":44,"Vladimir Guerrero Jr.":27,"Ronald Acuña Jr.":13,"Julio Rodríguez":44,"Gunnar Henderson":2,"Corbin Carroll":7,"Ketel Marte":4,"Yordan Alvarez":44,"Jose Altuve":27,"Corey Seager":5,"Trea Turner":7,"Anthony Volpe":11,"Cody Bellinger":35,"Giancarlo Stanton":27,"Jazz Chisholm Jr.":13,"Paul Goldschmidt":48,"Austin Wells":28,"Jasson Domínguez":24,"Teoscar Hernández":37,"Will Smith":16,"Max Muncy":13,"Andy Pages":44,"Tommy Edman":25,"Michael Conforto":23};
 const SKIN_TONES=[0xf2c79b,0xe0aa7e,0xc98a5e,0xa96b42,0x7d4c2a,0x5d3820];
 let renderer=null,scene=null,camera=null,sceneReady=false,sceneError=null;
 let actors=null,ballMesh=null,ballTrail=null,zoneGroup=null,pciRing=null,
@@ -11789,15 +11870,16 @@ function recolorActor(actor,team,player,opts){
   const isDodger=team.abbr==="LAD"&&!!DODGER_LOOK[player.name];
   const inkCol=isDodger?DODGER_BLUE:c1.getHex();
   actor.look=look;
+  actor.motion=motionFor(player.name);actor.seed=actor.motion.seed; /* fit62 每人動作原型+相位錯開 */
   /* 先全部還原成共用模型預設，其他球隊維持原樣 */
   actor.detail.forEach(m=>m.visible=false);
   actor.torso.visible=false;actor.torsoBase.visible=true;
-  actor.torso.scale.set(1,1,.74);actor.torsoBase.scale.set(1,1,.74);
-  actor.pelvis.scale.set(.98,.55,.72);
-  actor.head.scale.set(.92,1.06,.98);actor.head.position.y=.56;
-  actor.jaw.scale.set(.85,.7,.85);actor.jaw.position.set(0,.28,.1);
-  actor.nose.scale.set(.8,1,1.3);actor.nose.position.set(0,.5,.43);
-  actor.neck.scale.set(1,1,1);
+  actor.torso.scale.set(1,1,.7);actor.torsoBase.scale.set(1,1,.7);
+  actor.pelvis.scale.set(.92,.55,.68);
+  actor.head.scale.set(.88,1.08,.94);actor.head.position.y=.58;
+  actor.jaw.scale.set(.78,.72,.8);actor.jaw.position.set(0,.28,.1);
+  actor.nose.scale.set(.75,1,1.3);actor.nose.position.set(0,.5,.43);
+  actor.neck.scale.set(.92,1.18,.92); /* fit62 頭小一點、脖子拉長、軀幹收窄 */
   actor.baseFace.forEach(m=>m.visible=true);
   actor.beardG.visible=false;actor.beardChin.visible=true;
   actor.beardSides.forEach(m=>m.visible=true);actor.mustache.visible=true;
@@ -11915,28 +11997,28 @@ function recolorActor(actor,team,player,opts){
       l.shoe.material=mat(look.shoe,.5);l.toe.material=mat(look.shoe,.45);
       l.sole.material=mat(0xf0f0ea,.65);
       l.shoeStripe.material=mat(inkCol,.45);
-      l.thigh.scale.set(look.leg,1,look.leg);
-      l.shin.scale.set(look.leg,1,look.leg);
-      l.quad.scale.set(.92*look.leg,1.55,.95*look.leg);
-      l.calf.scale.set(.9*look.leg,1.5,.95*look.leg);
+      l.thigh.scale.set(look.leg*.94,1,look.leg*.94);
+      l.shin.scale.set(look.leg*.86,1,look.leg*.86);
+      l.quad.scale.set(.88*look.leg,1.55,.9*look.leg);
+      l.calf.scale.set(.84*look.leg,1.5,.88*look.leg);
       l.crease.material=mat(opts.away?0x9aa0aa:0xc9ccd2,.9);
       l.shinGuard.visible=!!opts.catcher||(!!opts.bat&&look.shin&&l===leadLeg);
       l.shinGuard.material=mat(inkCol,.45,.08);
       l.shinStrap.visible=l.shinGuard.visible;
     });
-    actor.torso.scale.set(look.torso,1,.74*look.torso);
-    actor.pelvis.scale.set(.98*look.waist,.55,.72*look.waist);
+    actor.torso.scale.set(look.torso,1,.7*look.torso);
+    actor.pelvis.scale.set(.92*look.waist,.55,.68*look.waist);
     actor.traps.scale.set(1.35*look.shoulder,.55,.8);
     [actor.armL,actor.armR].forEach(a=>{
-      a.sh.position.x=a.side*.78*look.shoulder;
-      a.deltoid.scale.set(.95*look.arm,1.12,.95*look.arm);
-      a.sleeve.scale.set(look.arm,1,look.arm);
+      a.sh.position.x=a.side*.75*look.shoulder;
+      a.deltoid.scale.set(.9*look.arm,1.12,.9*look.arm);
+      a.sleeve.scale.set(look.arm*.92,1,look.arm*.92);
       a.cuff.material=mat(inkCol,.7);
-      a.cuff.scale.set(look.arm,1,look.arm);
-      a.upperArm.scale.set(look.arm,1,look.arm);
-      a.bicep.scale.set(.92*look.arm,1.5,.95*look.arm);
-      a.fore.scale.set(Math.sqrt(look.arm),1,Math.sqrt(look.arm));
-      a.foreMuscle.scale.set(.92*Math.sqrt(look.arm),1.55,.92*Math.sqrt(look.arm));
+      a.cuff.scale.set(look.arm*.92,1,look.arm*.92);
+      a.upperArm.scale.set(look.arm*.9,1,look.arm*.9);
+      a.bicep.scale.set(.86*look.arm,1.5,.88*look.arm);
+      a.fore.scale.set(Math.sqrt(look.arm)*.88,1,Math.sqrt(look.arm)*.88);
+      a.foreMuscle.scale.set(.84*Math.sqrt(look.arm),1.55,.86*Math.sqrt(look.arm));
       if(look.sleeve){a.compSleeve.visible=true;a.compSleeve.material=mat(look.sleeve,.72);
         a.compSleeve.scale.set(1,1.45,1)}
       else a.compSleeve.visible=false;
@@ -11947,9 +12029,9 @@ function recolorActor(actor,team,player,opts){
     if(opts.catcher)actor.chest.material=mat(inkCol,.55,.05);
     /* ---- 臉型 ---- */
     const f=look.face||{w:1,l:1,jaw:1,brow:1,eye:1,nose:1,lip:1,cheek:1,chin:1};
-    actor.head.scale.set(.92*f.w,1.06*f.l,.98);
-    actor.neck.scale.set(look.neck||1,1,look.neck||1);
-    actor.jaw.scale.set(.85*f.jaw,.7,.85);
+    actor.head.scale.set(.88*f.w,1.08*f.l,.94);
+    actor.neck.scale.set((look.neck||1)*.92,1.18,(look.neck||1)*.92);
+    actor.jaw.scale.set(.78*f.jaw,.72,.8);
     const F=actor.face;
     F.cheekL.position.x=-.24*f.w;F.cheekR.position.x=.24*f.w;
     F.cheekL.scale.set(f.cheek,.85*f.cheek,.8);F.cheekR.scale.set(f.cheek,.85*f.cheek,.8);
@@ -12114,8 +12196,8 @@ function recolorActor(actor,team,player,opts){
     drawFabric(jg,512,512,hexCss(c1.getHex()),"rgba(0,0,0,.20)");
     actor.jerseyTex2.needsUpdate=true;
     actor.torso.material.color.set(0xffffff);
-    actor.torso.scale.set(bulk,1,.74*bulk);
-    actor.pelvis.scale.set(.98*bulk,.55,.72*bulk);
+    actor.torso.scale.set(bulk,1,.7*bulk);
+    actor.pelvis.scale.set(.92*bulk,.55,.68*bulk);
     actor.traps.scale.set(1.35*bulk,.55,.8);
     actor.roles.jersey.forEach(m=>{if(m!==actor.torsoBase)m.material=mat(c1.getHex(),.82)});
     actor.collar.material=mat(c2.getHex(),.75);
@@ -12136,23 +12218,23 @@ function recolorActor(actor,team,player,opts){
       l.shoe.material=mat(shoeCol,.5);l.toe.material=mat(shoeCol,.45);
       l.sole.material=mat(0xf0f0ea,.65);
       l.shoeStripe.material=mat(c1.getHex(),.45);
-      l.thigh.scale.set(legBulk,1,legBulk);l.shin.scale.set(legBulk,1,legBulk);
-      l.quad.scale.set(.92*legBulk,1.55,.95*legBulk);
-      l.calf.scale.set(.9*legBulk,1.5,.95*legBulk);
+      l.thigh.scale.set(legBulk*.94,1,legBulk*.94);l.shin.scale.set(legBulk*.86,1,legBulk*.86);
+      l.quad.scale.set(.88*legBulk,1.55,.9*legBulk);
+      l.calf.scale.set(.84*legBulk,1.5,.88*legBulk);
       l.crease.material=mat(opts.away?0x9aa0aa:0xc9ccd2,.9);
       l.shinGuard.visible=!!opts.catcher||(!!opts.bat&&l===leadLeg);
       l.shinGuard.material=mat(c1.getHex(),.45,.08);
       l.shinStrap.visible=l.shinGuard.visible;
     });
     [actor.armL,actor.armR].forEach(a=>{
-      a.sh.position.x=a.side*.78*bulk;
-      a.deltoid.scale.set(.95*armBulk,1.12,.95*armBulk);
-      a.sleeve.scale.set(armBulk,1,armBulk);
-      a.cuff.material=mat(c2.getHex(),.7);a.cuff.scale.set(armBulk,1,armBulk);
-      a.upperArm.scale.set(armBulk,1,armBulk);
-      a.bicep.scale.set(.92*armBulk,1.5,.95*armBulk);
-      a.fore.scale.set(Math.sqrt(armBulk),1,Math.sqrt(armBulk));
-      a.foreMuscle.scale.set(.92*Math.sqrt(armBulk),1.55,.92*Math.sqrt(armBulk));
+      a.sh.position.x=a.side*.75*bulk;
+      a.deltoid.scale.set(.9*armBulk,1.12,.9*armBulk);
+      a.sleeve.scale.set(armBulk*.92,1,armBulk*.92);
+      a.cuff.material=mat(c2.getHex(),.7);a.cuff.scale.set(armBulk*.92,1,armBulk*.92);
+      a.upperArm.scale.set(armBulk*.9,1,armBulk*.9);
+      a.bicep.scale.set(.86*armBulk,1.5,.88*armBulk);
+      a.fore.scale.set(Math.sqrt(armBulk)*.88,1,Math.sqrt(armBulk)*.88);
+      a.foreMuscle.scale.set(.84*Math.sqrt(armBulk),1.55,.86*Math.sqrt(armBulk));
       const sleeveMode=hash(player.name+"sleeve"+a.side)%4;
       a.compSleeve.visible=sleeveMode!==0;
       a.compSleeve.material=mat(sleeveMode===1?0x1c2430:sleeveMode===2?0xf0f0ea:c1.getHex(),.72);
@@ -12265,7 +12347,8 @@ function poseTargets(actor,name,t,now){
   const ph=now/1000*9+actor.seed*7;
   if(name==="ready"){
     /* 守備預備：重心低、腳掌彈跳、手套在身前，隨時能啟動 */
-    p.bodyY=-.52+Math.abs(Math.sin(now/260+actor.seed))*.07;p.upperPitch=.44;p.headPitch=-.3;
+    const _mf=actor.motion||{readyFreq:1,readyAmp:1};
+    p.bodyY=-.52+Math.abs(Math.sin(now/(260/_mf.readyFreq)+actor.seed))*.07*_mf.readyAmp;p.upperPitch=.44;p.headPitch=-.3;
     p.hipLx=-.55;p.hipRx=-.55;p.kneeLx=.82;p.kneeRx=.82;
     p.shLx=-.72;p.elLx=-.35;p.shRx=-.34;p.elRx=-.6;
   }else if(name==="idle"){
@@ -12273,11 +12356,13 @@ function poseTargets(actor,name,t,now){
     p.shLx=-.2;p.shRx=-.2;p.elLx=-.4;p.elRx=-.4;
     p.headYaw=Math.sin(now/1400+actor.seed)*.22;
   }else if(name==="run"){
-    const s=Math.sin(ph),c=Math.cos(ph);
-    p.bodyY=-.18+Math.abs(c)*.15;p.upperPitch=.32;p.upperYaw=s*.1;
+    const _mr=actor.motion||{runCad:1,runArm:1,runLean:.32};
+    const ph2=now/1000*9*_mr.runCad+actor.seed*7;
+    const s=Math.sin(ph2),c=Math.cos(ph2);
+    p.bodyY=-.18+Math.abs(c)*.15;p.upperPitch=_mr.runLean;p.upperYaw=s*.1;
     p.hipLx=s*1.05;p.hipRx=-s*1.05;
     p.kneeLx=.55+Math.max(0,-c)*1.1;p.kneeRx=.55+Math.max(0,c)*1.1;
-    p.shLx=-s*.98-.15;p.shRx=s*.98-.15;p.elLx=-1.08;p.elRx=-1.08;
+    p.shLx=-s*.98*_mr.runArm-.15;p.shRx=s*.98*_mr.runArm-.15;p.elLx=-1.08;p.elRx=-1.08;
     p.headPitch=-.12;
   }else if(name==="batReady"||name==="swing"||name==="bunt"){
     const side=actor.batSide||-1;
@@ -12286,7 +12371,7 @@ function poseTargets(actor,name,t,now){
     if(name==="batReady"){
       /* 待打：晃棒找節奏、重心小幅前後移、頭盯投手。
          道奇原型逐人站姿：大谷/Freeman 挺直高舉棒、Betts/Edman 低蹲快晃棒 */
-      const st=actor.look&&actor.look.stance;
+      const st=actor.motion?actor.motion.bat:(actor.look&&actor.look.stance);
       const wagSpd=st?st.wagSpd:300,wagAmp=st?st.wagAmp:.07;
       const wag=Math.sin(now/wagSpd+actor.seed)*wagAmp;
       const sway=Math.sin(now/560+actor.seed)*.04;
@@ -12298,8 +12383,20 @@ function poseTargets(actor,name,t,now){
       p.bodyYaw=side*.12;p.upperYaw=side*((st?st.yaw:.86)+sway*.5);
       p.shLx=-1.22;p.shLz=side*.5;p.elLx=-.5;
       p.shRx=-1.12;p.shRz=side*-.1;p.elRx=-1.55;
-      p.batX=.22+wag;p.batY=side*-.38;p.batZ=-side*((st?st.batTilt:1.08)+wag*.5);
-      p.batPX=side*.04;p.batPY=(st?st.batH:.14)+Math.sin(now/wagSpd+actor.seed+1)*.04;p.batPZ=-.12;
+      p.batX=.22+wag;p.batY=side*(-.38-(st?st.batBack||0:0)*.55);p.batZ=-side*((st?st.batTilt:1.08)+wag*.5);
+      p.batPX=side*.04;p.batPY=(st?st.batH:.14)+Math.sin(now/wagSpd+actor.seed+1)*.04;p.batPZ=-.12-(st?st.batBack||0:0)*.5;
+      if(st&&st.shuffle){ /* Soto shuffle:小跳步+重心左右晃+前腳點地 */
+        const sh2=now/175+actor.seed;
+        p.bodyY+=Math.abs(Math.sin(sh2))*.075;
+        p.bodyX+=Math.sin(sh2*.5)*.14;p.bodyZ+=Math.cos(sh2)*.07;
+        p.upperYaw+=side*Math.sin(sh2*.5)*.09;
+        if(side<0){p.hipRx-=Math.max(0,Math.sin(sh2))*.5;p.kneeRx+=Math.max(0,Math.sin(sh2))*.55}
+        else{p.hipLx-=Math.max(0,Math.sin(sh2))*.5;p.kneeLx+=Math.max(0,Math.sin(sh2))*.55}
+      }
+      if(st&&st.toeTap){ /* toe-tap 待打前腳尖點地節奏 */
+        const tp=Math.max(0,Math.sin(now/240+actor.seed));
+        if(side<0){p.hipRx-=tp*.34;p.kneeRx+=tp*.4}else{p.hipLx-=tp*.34;p.kneeLx+=tp*.4}
+      }
       p.headYaw=-side*.92;p.headPitch=-.06;
     }else if(name==="bunt"){
       /* 短打：棒子橫放身前、雙手推棒迎球 */
@@ -12316,26 +12413,28 @@ function poseTargets(actor,name,t,now){
       /* 揮棒：抬腳跨步→轉腰→棒頭加速過好球帶→收棒繞背。
          t 0..1 是完整揮棒；t>1 是收棒定格後慢慢放鬆。 */
       const tt=clamp(t,0,1);
-      const kickF=actor.look&&actor.look.stance?actor.look.stance.kick:1;
+      const _mb=actor.motion?actor.motion.bat:null;
+      const kickF=_mb?_mb.kick:(actor.look&&actor.look.stance?actor.look.stance.kick:1);
       const load=(tt<.1?Math.sin(tt/.1*Math.PI):0)*kickF; /* 蓄力抬腳（Betts 點腳尖、大谷大抬腳） */
       const e=tt<.08?0:tt<.24?.58*Math.pow((tt-.08)/.16,1.35)
               :.58+.42*Math.pow((tt-.24)/.76,.72);        /* 掃過好球帶→跟隨 */
       const relax=clamp(t-1,0,1);
       /* fit60b 髖部先轉帶動肩膀(肩髖分離),棒頭滯後於手,收尾手腕翻轉繞背 */
-      const eHip=clamp(e*1.28,0,1);           /* 髖比肩早轉完 */
+      const eHip=clamp(e*(_mb?_mb.hipLead:1.28),0,1); /* 髖比肩早轉完(原型差異) */
       const eBat=Math.pow(e,1.18);            /* 棒頭 lag,接觸點時機不變(e=.58 附近差<.03) */
       const stride=clamp((tt-.06)/.16,0,1);   /* 前腳跨步落地 */
-      p.bodyYaw=side*(load*.16-eHip*.92)*(1-relax*.4);
-      p.bodyZ=-stride*.3+e*.08;               /* 重心往投手移,擊球後留在前腳 */
-      p.upperYaw=side*(.8+load*.22-e*2.05)*(1-relax*.35);
+      p.bodyYaw=side*(load*(_mb?_mb.loadYaw:.16)-eHip*.92)*(1-relax*.4);
+      p.bodyZ=-stride*.3*(_mb?_mb.stride:1)+e*.08; /* 重心往投手移,跨步幅度依原型 */
+      p.upperYaw=side*((_mb?_mb.yaw:.8)+load*.22-e*2.05)*(1-relax*.35);
       p.upperPitch=.16+e*.22;
       p.bodyY=-.34+load*.16-Math.sin(Math.min(1,e)*Math.PI)*.07+relax*.08;
       p.shLx=-1.22-e*.6;p.shLz=side*(.5-e*.75);p.elLx=-.5+e*.32;
       p.shRx=-1.12-e*.75;p.shRz=side*(-.1+e*.5);p.elRx=-1.55+e*1.15;
-      const roll=clamp((e-.62)/.38,0,1);      /* 擊球後手腕翻轉 */
-      p.batX=.22-load*.3-eBat*1.5-roll*.55+relax*.6;
-      p.batY=side*(-.38+load*.3-eBat*2.5)+relax*side*.8;
-      p.batZ=-side*(1.08+load*.14-eBat*1.7+roll*.5);
+      const roll=clamp((e-.62)/.38,0,1)*(_mb?_mb.follow:1); /* 收尾幅度依原型 */
+      const _arc=_mb?_mb.arc:1;
+      p.batX=.22-load*.3-eBat*1.5*_arc-roll*.55+relax*.6;
+      p.batY=side*(-.38-(_mb?(_mb.batBack||0)*.55:0)+load*.3-eBat*2.5*_arc)+relax*side*.8;
+      p.batZ=-side*((_mb?_mb.batTilt:1.08)+load*.14-eBat*1.7*_arc+roll*.5);
       p.batPX=side*(.06-e*.5);p.batPY=.08+load*.14-e*.34;p.batPZ=-.05+e*.75;
       /* 前腳跨步落地、後腳蹬轉（左右打鏡射） */
       const frontHip=-.28-load*.9+e*.42,frontKnee=.42+load*.75-e*.3;
@@ -12405,7 +12504,7 @@ function poseTargets(actor,name,t,now){
     }
     /* 道奇投手機制：Yamamoto 高抬腿＋平衡點停頓、Sasaki 高抬腿、
        Holmes 低出手點；stretch 時停頓縮短 */
-    const pl=actor.look&&actor.look.pitch;
+    const pl=actor.motion?actor.motion.pit:(actor.look&&actor.look.pitch);
     if(pl&&pl.handHigh&&(name==="pitchSet")){ /* 山本看暗號就合球貼胸、從手套上方看人，一眼可辨 */
       keys[0][6]=-1.28;keys[0][9]=-1.28;keys[0][8]=-1.72;keys[0][11]=-1.72;
       keys[0][5]=.02;keys[0][1]=-.03;keys[0][4]=.05;
@@ -12424,10 +12523,20 @@ function poseTargets(actor,name,t,now){
       if(pl.slideStep){keys[1][2]=.34;keys[2][2]=.72;keys[3][2]=.98;keys[3][12]=-.4;keys[3][13]=.45;keys[2][13]=.5;keys[4][2]=1.22;keys[3][1]=-.18;keys[2][1]=-.14} /* 山本 slide step:前腳貼地滑出不抬高、重心早往本壘 */
       if(pl.stride){keys[7][2]*=pl.stride;keys[8][2]*=pl.stride;keys[9][2]*=pl.stride;keys[10][2]*=pl.stride}
       if(pl.follow){keys[10][4]*=pl.follow;keys[10][5]*=pl.follow;keys[11][5]*=1.08}
-      if(pl.armSlot<.85){                   /* 低出手點（Holmes 伸卡） */
+      if(pl.armSlot<.65){                   /* sidearm 側投:手臂幾乎水平掃出 */
+        keys[6][6]=-1.5;keys[6][7]=1.25;
+        keys[7][6]=-1.72;keys[7][7]=1.18;
+        keys[9][6]=-1.95;keys[9][7]=.92;
+        keys[10][6]=-1.35;keys[10][7]=.15;
+        keys[9][5]=.34;keys[10][5]=.42;
+      }else if(pl.armSlot<.85){             /* 低3/4出手點（Skenes/Wheeler/Holmes） */
         keys[7][6]=-2.05;keys[7][7]=.85;
         keys[9][6]=-2.3;keys[9][7]=.62;
         keys[10][6]=-1.7;keys[10][7]=-.1;
+      }else if(pl.armSlot>.98){             /* overhand 高壓出手 */
+        keys[7][6]=-2.62;keys[7][7]=.5;
+        keys[9][6]=-3.02;keys[9][7]=.05;
+        keys[10][6]=-2.5;keys[10][7]=-.35;
       }
     }
     let tt=clamp(t,0,1);
@@ -12523,7 +12632,7 @@ function poseTargets(actor,name,t,now){
        t=球飛行進度；內角球身體微微後閃 */
     const side=actor.batSide||-1;
     const tt=clamp(t,0,1);
-    const load=Math.sin(clamp(tt*1.6,0,1)*Math.PI)*.8;
+    const load=Math.sin(clamp(tt*1.6,0,1)*Math.PI)*.8*(actor.motion?actor.motion.bat.kick:1);
     const flinch=actor.flinch?clamp((tt-.55)/.45,0,1)*actor.flinch:0;
     p.bodyY=-.3+load*.1-flinch*.06;p.bodyX=side*flinch*.35;
     p.upperPitch=.16-flinch*.18;p.upperYaw=side*(.86+load*.14+flinch*.3);
