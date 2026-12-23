@@ -3835,6 +3835,94 @@ Object.keys(DODGER_DETAIL).forEach(n=>{
   if(d.stance)lk.stance=Object.assign({},lk.stance,d.stance);
 });
 function dodgerLook(name){return DODGER_LOOK[name]||null}
+/* fit60b 明星專屬特徵(非道奇):體格/髮型/鬍型/配件/站姿投球機制,靠特徵認人非臉模 */
+const STAR_LOOK={
+"Aaron Judge":{h:79,w:282,skin:0xd9a678,hair:0x1c140c,hairStyle:"short",beard:"short",beardColor:0x1c140c,
+  torso:1.22,shoulder:1.24,leg:1.14,waist:1.08,arm:1.22,neck:1.18,shin:true,fringe:.2,
+  bat:0x2a2018,batBand:0x132448,gloves:[0x132448,0xf0f0ea],elbow:0x132448,sleeve:0x132448,
+  socks:"low",shoe:0x132448,glove:0x3a2c1c,
+  face:{w:1.02,l:1.05,jaw:1.08,brow:1.0,eye:.95,nose:1.0,lip:.95,cheek:1.05,chin:1.0},
+  stance:{crouch:.3,wagAmp:.05,wagSpd:330,batTilt:.72,batH:.24,yaw:.82,spread:.14,kick:.9}},
+"Juan Soto":{h:73,w:224,skin:0xa96b42,hair:0x100c08,hairStyle:"short",beard:"short",beardColor:0x100c08,
+  torso:1.14,shoulder:1.12,leg:1.12,waist:1.06,arm:1.12,neck:1.08,shin:true,fringe:.3,
+  bat:0xc9a06a,batBand:0x132448,gloves:[0xf0f0ea,0x132448],elbow:0x132448,sleeve:null,
+  socks:"high",shoe:0xf0f0ea,glove:0x5d3820,
+  face:{w:1.06,l:.96,jaw:1.05,brow:1.05,eye:1.0,nose:1.02,lip:1.1,cheek:1.1,chin:.98},
+  stance:{crouch:.42,wagAmp:.09,wagSpd:250,batTilt:.9,batH:.06,yaw:.95,spread:.2,kick:.8}},
+"Bobby Witt Jr.":{h:73,w:200,skin:0xe8b98a,hair:0x3a2814,hairStyle:"short",beard:"stubble",beardColor:0x3a2814,
+  torso:1.02,shoulder:1.08,leg:1.02,waist:.9,arm:1.05,neck:1.0,shin:true,fringe:.6,
+  bat:0x8a5a33,batBand:0x004687,gloves:[0x004687,0xf0f0ea],elbow:0x004687,sleeve:0x004687,
+  socks:"high",shoe:0xf0f0ea,glove:0x7a4a24,
+  face:{w:.94,l:1.02,jaw:.92,brow:.95,eye:1.0,nose:.95,lip:.92,cheek:.95,chin:.92},
+  stance:{crouch:.4,wagAmp:.08,wagSpd:240,batTilt:.88,batH:.08,yaw:.9,spread:.17,kick:.95}},
+"Paul Skenes":{h:78,w:260,skin:0xf0c8a0,hair:0x4a3220,hairStyle:"short",beard:"mustache",beardColor:0x4a3220,
+  torso:1.18,shoulder:1.2,leg:1.12,waist:1.02,arm:1.18,neck:1.14,shin:false,fringe:.4,
+  bat:0xc9a06a,batBand:0x111111,gloves:[0xf0f0ea,0xf0f0ea],elbow:null,sleeve:null,
+  socks:"low",shoe:0x1c2430,glove:0x3a2c1c,
+  face:{w:.98,l:1.04,jaw:1.02,brow:1.0,eye:.95,nose:1.0,lip:.92,cheek:.98,chin:.98},
+  pitch:{kick:1.12,pause:.18,armSlot:1.05,coil:1.1,stride:1.12,follow:1.1}},
+"Ronald Acuña Jr.":{h:72,w:205,skin:0x8a5a34,hair:0x100c08,hairStyle:"medium",beard:"full",beardColor:0x100c08,
+  torso:1.1,shoulder:1.16,leg:1.08,waist:.94,arm:1.16,neck:1.1,shin:true,fringe:.8,
+  bat:0x2a2018,batBand:0xce1148,gloves:[0xce1148,0xf0f0ea],elbow:0xce1148,sleeve:0x13274f,
+  socks:"high",shoe:0xce1148,glove:0x5d3820,
+  face:{w:1.0,l:.98,jaw:1.02,brow:1.1,eye:1.02,nose:1.05,lip:1.15,cheek:1.02,chin:.98},
+  stance:{crouch:.36,wagAmp:.1,wagSpd:230,batTilt:.85,batH:.1,yaw:.92,spread:.18,kick:1.05}},
+"Bryce Harper":{h:73,w:220,skin:0xf0c09a,hair:0x4a2f18,hairStyle:"medium",beard:"full",beardColor:0x4a2f18,
+  torso:1.16,shoulder:1.18,leg:1.1,waist:1.0,arm:1.2,neck:1.14,shin:true,fringe:.7,
+  bat:0xd8b47e,batBand:0xe81828,gloves:[0xe81828,0xf0f0ea],elbow:0xe81828,sleeve:0x002d72,
+  socks:"low",shoe:0xe81828,glove:0x6b4423,
+  face:{w:1.0,l:1.02,jaw:1.06,brow:1.05,eye:.95,nose:1.0,lip:.95,cheek:1.02,chin:1.02},
+  stance:{crouch:.38,wagAmp:.07,wagSpd:270,batTilt:.8,batH:.14,yaw:.9,spread:.19,kick:1.0}},
+"Mike Trout":{h:74,w:235,skin:0xf2c79b,hair:0x5a3a1e,hairStyle:"short",beard:"short",beardColor:0x5a3a1e,
+  torso:1.2,shoulder:1.2,leg:1.18,waist:1.04,arm:1.18,neck:1.22,shin:true,fringe:.3,
+  bat:0x8a5a33,batBand:0xba0021,gloves:[0xba0021,0xf0f0ea],elbow:0xba0021,sleeve:null,
+  socks:"low",shoe:0xba0021,glove:0x7a4a24,
+  face:{w:1.04,l:.98,jaw:1.08,brow:.95,eye:.95,nose:.98,lip:.92,cheek:1.08,chin:1.0},
+  stance:{crouch:.44,wagAmp:.06,wagSpd:290,batTilt:.9,batH:.04,yaw:.9,spread:.2,kick:.75}},
+"Fernando Tatis Jr.":{h:75,w:217,skin:0xa96b42,hair:0x100c08,hairStyle:"medium",beard:"short",beardColor:0x100c08,
+  torso:1.06,shoulder:1.12,leg:1.04,waist:.9,arm:1.12,neck:1.04,shin:true,fringe:1,
+  bat:0x2a2018,batBand:0xffc425,gloves:[0xffc425,0x2f241d],elbow:0xffc425,sleeve:0x2f241d,
+  socks:"high",shoe:0xffc425,glove:0x5d3820,
+  face:{w:.96,l:1.0,jaw:.96,brow:1.05,eye:1.02,nose:1.0,lip:1.1,cheek:.98,chin:.94},
+  stance:{crouch:.34,wagAmp:.11,wagSpd:220,batTilt:.82,batH:.12,yaw:.94,spread:.17,kick:1.1}},
+"Cal Raleigh":{h:74,w:235,skin:0xf0c8a0,hair:0x6b4a2a,hairStyle:"short",beard:"full",beardColor:0x6b4a2a,
+  torso:1.22,shoulder:1.14,leg:1.2,waist:1.14,arm:1.1,neck:1.1,shin:true,fringe:.3,
+  bat:0xc9a06a,batBand:0x0c2c56,gloves:[0x0c2c56,0xf0f0ea],elbow:0x0c2c56,sleeve:null,
+  socks:"low",shoe:0x0c2c56,glove:0x6b4423,
+  face:{w:1.08,l:.96,jaw:1.1,brow:.95,eye:.92,nose:.98,lip:.92,cheek:1.15,chin:1.02},
+  stance:{crouch:.46,wagAmp:.05,wagSpd:300,batTilt:.95,batH:0,yaw:.88,spread:.22,kick:.7}},
+"Jose Altuve":{h:66,w:166,skin:0xc98a5e,hair:0x14100c,hairStyle:"short",beard:"full",beardColor:0x14100c,
+  torso:1.08,shoulder:1.06,leg:1.1,waist:.96,arm:1.08,neck:1.02,shin:true,fringe:.2,
+  bat:0x8a5a33,batBand:0xeb6e1f,gloves:[0xeb6e1f,0x002d62],elbow:0xeb6e1f,sleeve:0x002d62,
+  socks:"low",shoe:0xeb6e1f,glove:0x5d3820,
+  face:{w:1.05,l:.92,jaw:1.05,brow:1.1,eye:1.05,nose:1.0,lip:1.05,cheek:1.12,chin:.98},
+  stance:{crouch:.5,wagAmp:.12,wagSpd:200,batTilt:.92,batH:-.04,yaw:.98,spread:.22,kick:.55}},
+"Giancarlo Stanton":{h:78,w:245,skin:0xc98a5e,hair:0x14100c,hairStyle:"short",beard:"short",beardColor:0x14100c,
+  torso:1.24,shoulder:1.28,leg:1.16,waist:1.0,arm:1.3,neck:1.2,shin:true,fringe:.2,
+  bat:0x2a2018,batBand:0x132448,gloves:[0x132448,0xf0f0ea],elbow:0x132448,sleeve:0x132448,
+  socks:"low",shoe:0x132448,glove:0x3a2c1c,
+  face:{w:1.0,l:1.02,jaw:1.1,brow:1.1,eye:.92,nose:1.02,lip:1.05,cheek:1.05,chin:1.05},
+  stance:{crouch:.4,wagAmp:.04,wagSpd:340,batTilt:.78,batH:.16,yaw:.86,spread:.18,kick:.8}},
+"Vladimir Guerrero Jr.":{h:72,w:245,skin:0xa96b42,hair:0x100c08,hairStyle:"medium",beard:"full",beardColor:0x100c08,
+  torso:1.26,shoulder:1.16,leg:1.24,waist:1.2,arm:1.14,neck:1.12,shin:true,fringe:.8,
+  bat:0xc9a06a,batBand:0x134a8e,gloves:[0x134a8e,0xe8291c],elbow:0xe8291c,sleeve:null,
+  socks:"low",shoe:0x134a8e,glove:0x5d3820,
+  face:{w:1.12,l:.94,jaw:1.12,brow:1.05,eye:.95,nose:1.02,lip:1.12,cheek:1.25,chin:1.02},
+  stance:{crouch:.42,wagAmp:.08,wagSpd:250,batTilt:.88,batH:.05,yaw:.92,spread:.21,kick:.85}},
+"Elly De La Cruz":{h:77,w:200,skin:0x7d4c2a,hair:0x100c08,hairStyle:"medium",beard:"short",beardColor:0x100c08,
+  torso:.98,shoulder:1.08,leg:.98,waist:.86,arm:1.08,neck:1.0,shin:true,fringe:1,
+  bat:0x2a2018,batBand:0xc6011f,gloves:[0xc6011f,0xf0f0ea],elbow:0xc6011f,sleeve:0x111111,
+  socks:"high",shoe:0xc6011f,glove:0x3a2c1c,
+  face:{w:.92,l:1.05,jaw:.9,brow:1.05,eye:1.02,nose:1.0,lip:1.12,cheek:.92,chin:.9},
+  stance:{crouch:.36,wagAmp:.1,wagSpd:230,batTilt:.8,batH:.12,yaw:.92,spread:.16,kick:1.05}},
+"Tarik Skubal":{h:75,w:215,skin:0xf0c8a0,hair:0x5a3a1e,hairStyle:"short",beard:"full",beardColor:0x5a3a1e,
+  torso:1.08,shoulder:1.12,leg:1.06,waist:.96,arm:1.12,neck:1.06,shin:false,fringe:.4,
+  bat:0xc9a06a,batBand:0x0c2340,gloves:[0xf0f0ea,0xf0f0ea],elbow:null,sleeve:0x0c2340,
+  socks:"low",shoe:0x0c2340,glove:0x6b4423,
+  face:{w:.98,l:1.02,jaw:1.02,brow:1.0,eye:.95,nose:.98,lip:.92,cheek:1.0,chin:.98},
+  pitch:{kick:1.05,pause:.1,armSlot:.92,coil:1.08,stride:1.08,follow:1.12}}
+};
+function starLook(name){return DODGER_LOOK[name]||STAR_LOOK[name]||null}
 function heightText(h){return Math.floor(h/12)+"'"+(h%12)+'"'}
 /* 投球時間扭曲：Yamamoto 高抬腿後在平衡點停頓再啟動（出手點 t=.78 不變，
    球的飛行與判決時機完全不受影響，只有投手動作節奏不同） */
@@ -5412,7 +5500,7 @@ function openLineupSetup(cfg,viewOnly){
 }
 function luMeta(pl){
   const a=playerAttrs(pl);
-  const lk=dodgerLook(pl.name);
+  const lk=starLook(pl.name);
   if(lk)return (pl.num!=null?"#"+pl.num+" ":"")+(pl.bats||batsOf(pl.name))+"打 "+
     heightText(lk.h)+"/"+lk.w+"lb";
   return (pl.num!=null?"#"+pl.num+" · ":"")+(pl.bats||batsOf(pl.name))+"打 · C"+a.con+" P"+a.pow+" V"+a.vis+" S"+a.spd+
@@ -6132,7 +6220,9 @@ function perfTick(now,dt){
   window.__perf.tier++;
   if(window.__perf.tier===1)renderer.setPixelRatio(1);
   else{renderer.setPixelRatio(.85);
-    if(typeof scene!=="undefined"&&scene&&scene.userData.sun)scene.userData.sun.castShadow=false;}
+    if(typeof scene!=="undefined"&&scene&&scene.userData.sun)scene.userData.sun.castShadow=false;
+    if(typeof scene!=="undefined"&&scene&&scene.userData.crowdMeshes)
+      scene.userData.crowdMeshes.forEach(m=>m.count=Math.floor(scene.userData.crowdCount/2));}
   if(typeof resizeCanvas==="function")resizeCanvas();
 }
 function gameLoop(){
@@ -8066,7 +8156,7 @@ function renderHitPanel(){
   panel.style.setProperty("border-color",shadeHex(batTeam.c1,.9),"important");
   const avatar=$("#hpAvatar");
   avatar.style.background="linear-gradient(180deg,"+(batTeam.c1||"#132448")+",#0a1830)";
-  const lk=dodgerLook(batter.name);
+  const lk=starLook(batter.name);
   $("#hpCap").style.background=lk?"#005a9c":(batTeam.c1||"#132448");
   $("#hpFace").style.background=lk?"#"+lk.skin.toString(16).padStart(6,"0"):HP_SKIN[hash(batter.name)%HP_SKIN.length];
   $("#hpFace").style.boxShadow=lk&&lk.beard!=="none"
@@ -10100,7 +10190,7 @@ function pitchBtnPress(e){
 function startUserDelivery(power,acc,biasY){
   /* 壘上有人用 stretch 簡化抬腿，動作也快一點 */
   const stretch=G.bases.some(Boolean);
-  const _lk=(typeof dodgerLook==="function")?dodgerLook(curPitcher().name):null;
+  const _lk=(typeof starLook==="function")?starLook(curPitcher().name):null;
   G.delivery={t0:nowG(),dur:(stretch?1060:1280)*((_lk&&_lk.pitch&&_lk.pitch.tempo)||1),power,acc,biasY:biasY||0,released:false};
   G.phase="delivery";
   updateControls();syncFieldControls();
@@ -10621,51 +10711,86 @@ function canvasTex(w,h,draw){
   return t;
 }
 function grassTexture(){
+  /* fit60b:寬條割草紋(沿外野方向)+細噪點,拿掉棋盤格,夜間壓深偏冷 */
   return canvasTex(512,512,(g,w,h)=>{
-    const s=w/8;
-    for(let i=0;i<8;i++){
-      g.fillStyle=i%2?"#2f9e4c":"#37ab55";
-      g.fillRect(i*s,0,s,h);
+    const bands=4,bw=w/bands;
+    for(let i=0;i<bands;i++){
+      g.fillStyle=i%2?"#1b6531":"#175c2b";
+      g.fillRect(i*bw,0,bw,h);
+      const gr=g.createLinearGradient(i*bw,0,(i+1)*bw,0);
+      gr.addColorStop(0,"rgba(0,30,8,.10)");
+      gr.addColorStop(.5,"rgba(235,255,220,.045)");
+      gr.addColorStop(1,"rgba(0,30,8,.10)");
+      g.fillStyle=gr;g.fillRect(i*bw,0,bw,h);
     }
-    for(let n=0;n<1800;n++){
-      g.fillStyle=Math.random()<.5?"rgba(255,255,220,.05)":"rgba(0,60,20,.07)";
-      g.fillRect(Math.random()*w,Math.random()*h,2,5);
+    for(let n=0;n<9000;n++){
+      g.fillStyle=Math.random()<.5?"rgba(225,255,205,.05)":"rgba(0,40,12,.09)";
+      g.fillRect(Math.random()*w,Math.random()*h,1.3,3.6);
+    }
+    for(let n=0;n<260;n++){ /* 大面積明暗斑,打破均勻感 */
+      const x=Math.random()*w,y=Math.random()*h,r=18+Math.random()*46;
+      const gr=g.createRadialGradient(x,y,0,x,y,r);
+      gr.addColorStop(0,Math.random()<.5?"rgba(240,255,215,.035)":"rgba(0,35,10,.05)");
+      gr.addColorStop(1,"rgba(0,0,0,0)");
+      g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();
     }
   });
 }
 function dirtTexture(base){
+  /* fit60b:細噪點+短耙痕+柔和土斑,拿掉長直條紋(木地板感來源) */
   return canvasTex(256,256,(g,w,h)=>{
     g.fillStyle=base;g.fillRect(0,0,w,h);
-    for(let n=0;n<3200;n++){
-      g.fillStyle=Math.random()<.5?"rgba(255,225,180,.10)":"rgba(70,35,10,.13)";
-      g.fillRect(Math.random()*w,Math.random()*h,2.4,2.4);
+    for(let n=0;n<130;n++){ /* 柔和明暗土斑 */
+      const x=Math.random()*w,y=Math.random()*h,r=14+Math.random()*42;
+      const gr=g.createRadialGradient(x,y,0,x,y,r);
+      gr.addColorStop(0,Math.random()<.5?"rgba(255,214,170,.06)":"rgba(52,26,8,.09)");
+      gr.addColorStop(1,"rgba(0,0,0,0)");
+      g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+    }
+    for(let n=0;n<9000;n++){ /* 細砂粒 */
+      g.fillStyle=Math.random()<.5?"rgba(255,224,182,.09)":"rgba(56,28,8,.13)";
+      g.fillRect(Math.random()*w,Math.random()*h,1.3,1.3);
+    }
+    g.lineCap="round";
+    for(let i=0;i<340;i++){ /* 短而斷的耙痕,方向微亂 */
+      const x=Math.random()*w,y=Math.random()*h;
+      const a=(Math.random()-.5)*.7,len=5+Math.random()*13;
+      g.strokeStyle=Math.random()<.5?"rgba(74,40,14,.13)":"rgba(255,216,172,.08)";
+      g.lineWidth=1+Math.random()*1.2;
+      g.beginPath();g.moveTo(x,y);
+      g.lineTo(x+Math.cos(a)*len,y+Math.sin(a)*len);g.stroke();
+    }
+    for(let i=0;i<36;i++){ /* 少量腳印壓痕,淡而小 */
+      const x=Math.random()*w,y=Math.random()*h,a=Math.random()*6.28;
+      g.save();g.translate(x,y);g.rotate(a);
+      g.fillStyle="rgba(66,34,12,.13)";
+      g.beginPath();g.ellipse(0,0,2.2,4.6,0,0,7);g.fill();
+      g.restore();
     }
   });
 }
 function crowdTexture(){
-  /* 乾淨清楚的看台：藍色座椅底、一排排看得出人形的觀眾（白/橘/淺藍為主），
-     不要糊成一片噪點。 */
+  /* fit60b:觀眾縮小+壓暗降飽和,夜間看台不再一排亮圓臉 */
   return canvasTex(1024,256,(g,w,h)=>{
-    g.fillStyle="#2b5ea6";g.fillRect(0,0,w,h);
-    const cols=["#f4f6fa","#f4f6fa","#f28c28","#f28c28","#bcd6f2","#31517e","#e8e2d2","#7fb0e0","#c04a56"];
-    const skins=["#f2c79b","#e0aa7e","#c98a5e","#a96b42","#7d4c2a"];
-    const rows=11,perRow=82;
+    g.fillStyle="#24497c";g.fillRect(0,0,w,h);
+    const cols=["#aeb8c6","#aeb8c6","#b06a34","#8fa8c4","#2a4266","#b8b0a0","#5f82a8","#8c3d46","#3d5a4a"];
+    const skins=["#c9a37e","#b98c64","#a1734e","#855636","#654026"];
+    const rows=11,perRow=132;
     for(let row=0;row<rows;row++){
       const y=(row+.5)/rows*h;
-      g.fillStyle=row%2?"rgba(10,30,70,.20)":"rgba(255,255,255,.06)";
+      g.fillStyle=row%2?"rgba(6,18,44,.30)":"rgba(255,255,255,.03)";
       g.fillRect(0,row/rows*h,w,h/rows);
       for(let i=0;i<perRow;i++){
-        if(Math.random()<.14)continue; /* 空座位 */
-        const x=(i+.5)/perRow*w+(Math.random()-.5)*3;
+        if(Math.random()<.16)continue; /* 空座位 */
+        const x=(i+.5)/perRow*w+(Math.random()-.5)*2;
         g.fillStyle=cols[(Math.random()*cols.length)|0];
-        g.fillRect(x-4.6,y+2,9.2,10); /* 身體 */
+        g.fillRect(x-2.9,y+1.4,5.8,7); /* 身體 */
         g.fillStyle=skins[(Math.random()*skins.length)|0];
-        g.beginPath();g.arc(x,y-3,3.9,0,7);g.fill(); /* 頭 */
-        if(Math.random()<.4){g.fillStyle="#1d3a68";g.fillRect(x-4,y-7.4,8,3.4)} /* 帽子 */
+        g.beginPath();g.arc(x,y-2.2,2.5,0,7);g.fill(); /* 頭 */
+        if(Math.random()<.4){g.fillStyle="#16294a";g.fillRect(x-2.6,y-5,5.2,2.4)} /* 帽子 */
       }
     }
-    /* 走道 */
-    for(let a=0;a<6;a++){g.fillStyle="rgba(16,34,64,.55)";g.fillRect(a/6*w,0,7,h)}
+    for(let a=0;a<6;a++){g.fillStyle="rgba(10,22,44,.6)";g.fillRect(a/6*w,0,7,h)}
   });
 }
 function adTexture(text,bg){
@@ -10696,34 +10821,61 @@ function box(w,h,d,material,x,y,z,ry){
 }
 function buildStadium(){
   const S3=scene;
-  /* sky + stars + skyline */
-  S3.background=new THREE.Color(0x8fc3e8);
-  S3.fog=new THREE.Fog(0xa8cdea,700,1400);
-  /* lights */
-  S3.add(new THREE.HemisphereLight(0xeaf4ff,0x3a7a44,1.25));
-  const sun=new THREE.DirectionalLight(0xfff2dd,2.5);
-  sun.position.set(190,300,150);sun.castShadow=true;
+  /* fit60 夜間球場:黃昏漸層天空穹頂+星點+泛光燈色溫 */
+  S3.background=new THREE.Color(0x0a1428);
+  S3.fog=new THREE.Fog(0x101e38,620,1500);
+  const skyDome=new THREE.Mesh(new THREE.SphereGeometry(1150,32,18),
+    new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
+      vertexShader:"varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+      fragmentShader:"varying vec3 vP;void main(){float t=clamp(normalize(vP).y*1.6+.12,0.,1.);"+
+        "vec3 hor=vec3(.30,.18,.16);vec3 mid=vec3(.07,.12,.28);vec3 top=vec3(.012,.025,.085);"+
+        "vec3 c=t<.35?mix(hor,mid,t/.35):mix(mid,top,(t-.35)/.65);"+
+        "gl_FragColor=vec4(c,1.);}"}));
+  S3.add(skyDome);
+  { /* 星點 */
+    const n=650,pos=new Float32Array(n*3);
+    for(let i=0;i<n;i++){
+      const a=Math.random()*Math.PI*2,e=.18+Math.random()*1.25,r=1080;
+      pos[i*3]=Math.cos(a)*Math.cos(e)*r;
+      pos[i*3+1]=Math.sin(e)*r;
+      pos[i*3+2]=Math.sin(a)*Math.cos(e)*r;
+    }
+    const sg=new THREE.BufferGeometry();
+    sg.setAttribute("position",new THREE.BufferAttribute(pos,3));
+    S3.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xcfe0ff,size:2.2,
+      sizeAttenuation:false,transparent:true,opacity:.75,fog:false,depthWrite:false})));
+    const moon=glowSprite("rgba(220,232,255,.9)",90);
+    moon.position.set(-620,520,-760);S3.add(moon);
+  }
+  /* lights:泛光燈主光(暖白,高角度)+冷色天空補光,打擊判讀亮度維持 */
+  S3.add(new THREE.HemisphereLight(0x7ea6dc,0x163d24,.84));
+  const sun=new THREE.DirectionalLight(0xfff1da,2.9);
+  sun.position.set(210,340,60);sun.castShadow=true;
   sun.shadow.mapSize.set(1024,1024);
   sun.shadow.camera.left=-240;sun.shadow.camera.right=240;
   sun.shadow.camera.top=240;sun.shadow.camera.bottom=-240;
-  sun.shadow.camera.near=40;sun.shadow.camera.far=800;
+  sun.shadow.camera.near=40;sun.shadow.camera.far=900;
   sun.shadow.bias=-0.0006;
   S3.add(sun);S3.add(sun.target);S3.userData.sun=sun;
-  const rim=new THREE.DirectionalLight(0x9fc8ff,.55);
-  rim.position.set(-140,170,-320);S3.add(rim);
-  const fill=new THREE.DirectionalLight(0xfff4e0,.5);
-  fill.position.set(60,140,280);S3.add(fill);
+  const rim=new THREE.DirectionalLight(0xa8ccff,1.0);
+  rim.position.set(-180,220,-340);S3.add(rim);
+  const fill=new THREE.DirectionalLight(0xffe8c8,.5);
+  fill.position.set(-80,180,320);S3.add(fill);
+  const homeGlow=new THREE.PointLight(0xfff3dd,.55,260,1.6);
+  homeGlow.position.set(0,70,30);S3.add(homeGlow);
   /* grass */
   const grassTex=grassTexture();
-  grassTex.wrapS=grassTex.wrapT=THREE.RepeatWrapping;grassTex.repeat.set(18,18);
+  grassTex.wrapS=grassTex.wrapT=THREE.RepeatWrapping;grassTex.repeat.set(14,14);
   const grass=new THREE.Mesh(new THREE.CircleGeometry(560,72),
     new THREE.MeshStandardMaterial({map:grassTex,roughness:.94}));
   grass.rotation.x=-Math.PI/2;grass.position.y=-.03;grass.receiveShadow=true;
   S3.add(grass);
-  const dirtTex=dirtTexture("#b5763f");
+  const dirtTex=dirtTexture("#7d4a2a");
   dirtTex.wrapS=dirtTex.wrapT=THREE.RepeatWrapping;dirtTex.repeat.set(7,7);
   const dirtMat=new THREE.MeshStandardMaterial({map:dirtTex,roughness:.96});
-  const dirtLight=new THREE.MeshStandardMaterial({map:dirtTexture("#c98a52"),roughness:.96});
+  const dirtLightTex=dirtTexture("#8a5630");
+  dirtLightTex.wrapS=dirtLightTex.wrapT=THREE.RepeatWrapping;dirtLightTex.repeat.set(1,7);
+  const dirtLight=new THREE.MeshStandardMaterial({map:dirtLightTex,roughness:.96});
   /* infield dirt diamond + inner grass */
   const diamondShape=(scale)=>{
     const sh=new THREE.Shape();
@@ -10731,7 +10883,7 @@ function buildStadium(){
     pts.forEach((p,i)=>{const x=p[0]*scale,y=p[1]*scale;i?sh.lineTo(x,y):sh.moveTo(x,y)});
     sh.closePath();return sh;
   };
-  const infGrassTex=grassTexture();infGrassTex.wrapS=infGrassTex.wrapT=THREE.RepeatWrapping;infGrassTex.repeat.set(4,4);
+  const infGrassTex=grassTexture();infGrassTex.wrapS=infGrassTex.wrapT=THREE.RepeatWrapping;infGrassTex.repeat.set(.016,.016); /* ShapeGeometry uv=呎 */
   const infGrass=new THREE.Mesh(new THREE.ShapeGeometry(diamondShape(1.06)),
     new THREE.MeshStandardMaterial({map:infGrassTex,roughness:.94}));
   infGrass.rotation.x=-Math.PI/2;infGrass.position.y=.03;infGrass.receiveShadow=true;S3.add(infGrass);
@@ -10748,9 +10900,29 @@ function buildStadium(){
     strip.castShadow=false;S3.add(strip);
   }
   /* home circle + mound */
+  { /* fit60b 紅土邊緣漸層過渡到草皮 */
+    const fadeTex=canvasTex(256,256,(g,w,h)=>{
+      const gr=g.createRadialGradient(128,128,58,128,128,128);
+      gr.addColorStop(0,"rgba(112,66,36,.55)");
+      gr.addColorStop(.72,"rgba(112,66,36,.28)");
+      gr.addColorStop(1,"rgba(112,66,36,0)");
+      g.fillStyle=gr;g.fillRect(0,0,w,h);
+    });
+    const fadeMat=new THREE.MeshBasicMaterial({map:fadeTex,transparent:true,depthWrite:false});
+    const halo=(x,z,size,y)=>{
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(size,size),fadeMat);
+      m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.renderOrder=1;S3.add(m);
+    };
+    halo(0,0,34,.045);
+    [1,2,3].forEach(i=>halo(BASE_XZ[i].x,BASE_XZ[i].z,25,.04));
+    halo(0,-60.5,30,.042);
+  }
   const homeCircle=new THREE.Mesh(new THREE.CircleGeometry(11.5,40),dirtMat);
   homeCircle.rotation.x=-Math.PI/2;homeCircle.position.y=.07;homeCircle.receiveShadow=true;S3.add(homeCircle);
-  const mound=new THREE.Mesh(new THREE.CylinderGeometry(7.5,10.5,1.5,36),dirtMat);
+  const moundTex=dirtTexture("#7d4a2a");
+  moundTex.wrapS=moundTex.wrapT=THREE.RepeatWrapping;moundTex.repeat.set(10,2);
+  const mound=new THREE.Mesh(new THREE.CylinderGeometry(7.5,10.5,1.5,36),
+    new THREE.MeshStandardMaterial({map:moundTex,roughness:.96}));
   mound.position.set(0,.72,-60.5);mound.castShadow=true;mound.receiveShadow=true;S3.add(mound);
   S3.add(box(2,.28,.7,mat(0xf4f4f0,.6),0,1.55,-60.5));
   /* bases + plate */
@@ -10775,63 +10947,324 @@ function buildStadium(){
     const line=box(.55,.07,len,lineMat,sd*len*.3535,.05,-len*.3535,Math.atan2(sd,-1));
     line.castShadow=false;S3.add(line);
   });
-  /* stands: outfield tiers + behind home */
-  const crowdTex=crowdTexture();
-  crowdTex.wrapS=THREE.RepeatWrapping;crowdTex.repeat.set(5,1);
-  const crowdMat=new THREE.MeshStandardMaterial({map:crowdTex,roughness:.95,side:THREE.DoubleSide});
+  /* ===== fit60 立體看台建築:階梯看台+包廂玻璃+屋頂棚架+欄杆+走道 =====
+     座標:a=0 本壘後(+z),a=PI 中外野;點=(sin a*r, y, cos a*r) */
+  const crowdPts=[];
   const concrete=mat(0x9fb4c8,.92);
-  const tier=(radius,y,height,thetaStart,thetaLen)=>{
-    const m=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,height,64,1,true,thetaStart,thetaLen),crowdMat);
-    m.position.y=y;S3.add(m);
-    const band=new THREE.Mesh(new THREE.CylinderGeometry(radius+1.5,radius+1.5,4,64,1,true,thetaStart,thetaLen),concrete);
-    band.position.y=y+height/2+2;S3.add(band);
+  const arcPt=(a,r,y)=>[Math.sin(a)*r,y,Math.cos(a)*r];
+  const quadCollector=()=>{
+    const pos=[],col=[];
+    const quad=(p1,p2,p3,p4,c)=>{
+      const cc=new THREE.Color(c);
+      [p1,p2,p3,p1,p3,p4].forEach(p=>{pos.push(p[0],p[1],p[2]);col.push(cc.r,cc.g,cc.b)});
+    };
+    const build=material=>{
+      const geo=new THREE.BufferGeometry();
+      geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+      geo.setAttribute("color",new THREE.Float32BufferAttribute(col,3));
+      geo.computeVertexNormals();
+      const m=new THREE.Mesh(geo,material);
+      m.receiveShadow=true;
+      return m;
+    };
+    return{quad,build};
   };
-  /* 外野看台直接在牆後：第一層貼著牆（牆最深約 410），層層往上退 */
-  /* 看台退到牆後一段距離、層層往上，不貼著外野牆疊成第二面牆 */
-  tier(468,24,26,Math.PI-1.18,2.36);
-  tier(518,52,30,Math.PI-1.18,2.36);
-  tier(572,84,34,Math.PI-1.18,2.36);
-  tier(108,15,26,-1.05,2.1);
-  tier(136,40,28,-1.05,2.1);
-  /* side stands */
-  [-1,1].forEach(sd=>{
-    const sideMats=[concrete,concrete,concrete,concrete,crowdMat,concrete];
-    const side=new THREE.Mesh(new THREE.BoxGeometry(330,27,22),sideMats);
-    side.position.set(sd*332,13.5,-108);side.rotation.y=sd*-.72;S3.add(side);
-    const sideTop=box(334,3,26,concrete,sd*332,28.5,-108,sd*-.72);
-    sideTop.castShadow=false;S3.add(sideTop);
+  const seatMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,side:THREE.DoubleSide});
+  /* 立面觀眾貼圖補密度:instanced 人形在前,貼圖排在後,不再稀疏像積木 */
+  const riserTex=crowdTexture();
+  riserTex.wrapS=riserTex.wrapT=THREE.RepeatWrapping;
+  const riserMat=new THREE.MeshStandardMaterial({map:riserTex,color:0xaeb8c8,roughness:.95,side:THREE.DoubleSide});
+  const stepStand=(a0,a1,r0,y0,rows,depth,rise,spacing)=>{
+    const qc=quadCollector();
+    const rPos=[],rUv=[];
+    const seg=Math.max(10,Math.round((a1-a0)*r0/13));
+    for(let row=0;row<rows;row++){
+      const r=r0+row*depth,y=y0+row*rise;
+      for(let i=0;i<seg;i++){
+        const aa=a0+(a1-a0)*i/seg,ab=a0+(a1-a0)*(i+1)/seg;
+        const aisle=Math.abs(((aa+.14)%0.28)-.14)<.018;
+        /* tread 座位平台(藍色座椅排,走道處水泥色) */
+        qc.quad(arcPt(aa,r,y),arcPt(ab,r,y),arcPt(ab,r+depth,y),arcPt(aa,r+depth,y),
+          aisle?0x6d7a8a:(row%2?0x1d4068:0x234a76));
+        /* riser 立面:觀眾貼圖一排(走道水泥) */
+        if(aisle){
+          qc.quad(arcPt(aa,r+depth,y),arcPt(ab,r+depth,y),
+            arcPt(ab,r+depth,y+rise),arcPt(aa,r+depth,y+rise),0x5d6876);
+        }else{
+          const p1=arcPt(aa,r+depth,y),p2=arcPt(ab,r+depth,y),
+            p3=arcPt(ab,r+depth,y+rise),p4=arcPt(aa,r+depth,y+rise);
+          const u0=(aa-a0)*r/150,u1=(ab-a0)*r/150;
+          const v0=(row%11)/11,v1=v0+1/11;
+          [p1,p2,p3,p1,p3,p4].forEach(pt=>rPos.push(pt[0],pt[1],pt[2]));
+          rUv.push(u0,v0,u1,v0,u1,v1,u0,v0,u1,v1,u0,v1);
+        }
+      }
+      /* 觀眾站位收集 */
+      const arcLen=(a1-a0)*(r+depth*.55),cnt=Math.floor(arcLen/spacing);
+      for(let i=0;i<cnt;i++){
+        if(Math.random()<.2)continue;
+        const a=a0+(a1-a0)*(i+.5)/cnt+(Math.random()-.5)*.006;
+        if(Math.abs(((a+.14)%0.28)-.14)<.02)continue; /* 走道不坐人 */
+        const rr=r+depth*.72,p=arcPt(a,rr,y);
+        crowdPts.push({x:p[0],y:y,z:p[2],a});
+      }
+    }
+    /* 前緣立面+頂部後牆 */
+    for(let i=0;i<seg;i++){
+      const aa=a0+(a1-a0)*i/seg,ab=a0+(a1-a0)*(i+1)/seg;
+      qc.quad(arcPt(aa,r0,Math.max(0,y0-7)),arcPt(ab,r0,Math.max(0,y0-7)),
+        arcPt(ab,r0,y0),arcPt(aa,r0,y0),0x22344c);
+      const rt=r0+rows*depth,yt=y0+rows*rise;
+      qc.quad(arcPt(aa,rt,yt),arcPt(ab,rt,yt),arcPt(ab,rt,yt+5),arcPt(aa,rt,yt+5),0x1a2a40);
+    }
+    S3.add(qc.build(seatMat));
+    const rGeo=new THREE.BufferGeometry();
+    rGeo.setAttribute("position",new THREE.Float32BufferAttribute(rPos,3));
+    rGeo.setAttribute("uv",new THREE.Float32BufferAttribute(rUv,2));
+    rGeo.computeVertexNormals();
+    const rMesh=new THREE.Mesh(rGeo,riserMat);
+    rMesh.receiveShadow=true;S3.add(rMesh);
+  };
+  const ribbon=(a0,a1,r,y0,y1,material,uvRep,uvRepY)=>{
+    const seg=Math.max(12,Math.round((a1-a0)*r/13));
+    const pos=[],uv=[],idx=[];
+    for(let i=0;i<=seg;i++){
+      const a=a0+(a1-a0)*i/seg;
+      pos.push(...arcPt(a,r,y0),...arcPt(a,r,y1));
+      uv.push(1-i/seg*(uvRep||1),0,1-i/seg*(uvRep||1),(uvRepY||1)); /* fit60 u翻向,場內看廣告字正向 */
+      if(i<seg){const b=i*2;idx.push(b,b+1,b+2,b+1,b+3,b+2)} /* fit60 正面朝場內,廣告字不鏡像 */
+    }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+    geo.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
+    geo.setIndex(idx);geo.computeVertexNormals();
+    const m=new THREE.Mesh(geo,material);S3.add(m);return m;
+  };
+  const slopeRoof=(a0,a1,rIn,yIn,rOut,yOut,material)=>{
+    const seg=Math.max(12,Math.round((a1-a0)*rIn/16));
+    const pos=[],idx=[];
+    for(let i=0;i<=seg;i++){
+      const a=a0+(a1-a0)*i/seg;
+      pos.push(...arcPt(a,rIn,yIn),...arcPt(a,rOut,yOut));
+      if(i<seg){const b=i*2;idx.push(b,b+2,b+1,b+1,b+2,b+3)}
+    }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+    geo.setIndex(idx);geo.computeVertexNormals();
+    const m=new THREE.Mesh(geo,material);S3.add(m);return m;
+  };
+  const railAt=(a0,a1,r,y)=>{
+    ribbon(a0,a1,r,y,y+.16,mat(0xb9c6d4,.45,.55));
+    const n=Math.floor((a1-a0)*r/9);
+    const posts=new THREE.InstancedMesh(new THREE.CylinderGeometry(.07,.07,2.6,5),
+      mat(0x93a5b8,.5,.5),n);
+    const mtx=new THREE.Matrix4();
+    for(let i=0;i<n;i++){
+      const a=a0+(a1-a0)*(i+.5)/n,p=arcPt(a,r,y-1.3);
+      mtx.makeTranslation(p[0],p[1],p[2]);posts.setMatrixAt(i,mtx);
+    }
+    S3.add(posts);
+  };
+  /* 本壘後+兩側下層(碗狀包到界外區)/上層 */
+  stepStand(-1.32,1.32,96,5,13,3.4,2.3,8.6);
+  stepStand(-1.18,1.18,150,44,11,3.6,2.6,9.2);
+  /* 外野三層 */
+  stepStand(Math.PI-1.16,Math.PI+1.16,452,15,9,4.2,2.9,18);
+  stepStand(Math.PI-1.10,Math.PI+1.10,502,50,9,4.4,3.1,19);
+  stepStand(Math.PI-1.02,Math.PI+1.02,556,88,7,4.6,3.3,20);
+  /* 包廂玻璃層(窗框+暖色室內光)+廣告帶 */
+  const suiteTex=canvasTex(1024,128,(g,w,h)=>{
+    g.fillStyle="#101c30";g.fillRect(0,0,w,h);
+    for(let i=0;i<16;i++){
+      const x=i*w/16;
+      const gr=g.createLinearGradient(x,0,x+w/16,h);
+      gr.addColorStop(0,"rgba(255,196,120,.95)");gr.addColorStop(.55,"rgba(120,160,210,.85)");
+      gr.addColorStop(1,"rgba(40,70,120,.95)");
+      g.fillStyle=gr;g.fillRect(x+5,12,w/16-10,h-24);
+      g.fillStyle="rgba(255,255,255,.35)";g.fillRect(x+9,16,7,h-32);
+      g.fillStyle="rgba(20,26,40,.55)";
+      for(let k=0;k<3;k++)g.fillRect(x+14+k*16,h-42,9,26); /* 包廂裡的人影 */
+    }
+    g.fillStyle="#0a1424";g.fillRect(0,0,w,9);g.fillRect(0,h-9,w,9);
   });
+  suiteTex.wrapS=THREE.RepeatWrapping;
+  const suiteMat=new THREE.MeshStandardMaterial({map:suiteTex,roughness:.25,metalness:.35,
+    emissive:0x664422,emissiveIntensity:.5});
+  ribbon(-1.22,1.22,144,33.5,43.5,suiteMat,3);
+  ribbon(Math.PI-1.08,Math.PI+1.08,494,39,49,suiteMat,4);
+  const fasciaTex=adTexture("THE SHOW 26","#0d2c52");
+  fasciaTex.wrapS=THREE.RepeatWrapping;
+  const fasciaMat=new THREE.MeshStandardMaterial({map:fasciaTex,roughness:.7,side:THREE.DoubleSide});
+  ribbon(-1.24,1.24,143,30.5,33.5,fasciaMat,5);
+  ribbon(Math.PI-1.10,Math.PI+1.10,493,36,39,fasciaMat,7);
+  ribbon(-1.32,1.32,95,1.2,5,fasciaMat,6); /* 界外低牆廣告 */
+  /* 屋頂棚架+柱子 */
+  const roofMat=new THREE.MeshStandardMaterial({color:0x22334c,roughness:.8,side:THREE.DoubleSide});
+  slopeRoof(-1.22,1.22,140,76,196,88,roofMat);
+  slopeRoof(Math.PI-1.04,Math.PI+1.04,548,116,600,126,roofMat);
+  ribbon(-1.22,1.22,140,72.5,76,fasciaMat,5);
+  { /* 屋頂支柱 instanced */
+    const cols=[];
+    for(let a=-1.18;a<=1.18;a+=.135)cols.push([a,188,44,88]);
+    for(let a=Math.PI-1.0;a<=Math.PI+1.0;a+=.16)cols.push([a,592,63,126]);
+    const inst=new THREE.InstancedMesh(new THREE.CylinderGeometry(.85,1.05,1,8),
+      mat(0x46586e,.65,.3),cols.length);
+    const mtx=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),pv=new THREE.Vector3();
+    cols.forEach((c,i)=>{
+      const p=arcPt(c[0],c[1],0);
+      pv.set(p[0],c[2],p[2]);sc.set(1,c[3],1);
+      mtx.compose(pv,q,sc);inst.setMatrixAt(i,mtx);
+    });
+    S3.add(inst);
+  }
+  railAt(-1.3,1.3,96.4,7.6);
+  railAt(-1.16,1.16,150.4,46.6);
+  railAt(Math.PI-1.14,Math.PI+1.14,452.4,17.6);
+  /* ===== instanced 立體觀眾(身體+頭,instance color) ===== */
+  {
+    const bodyGeo=new THREE.CylinderGeometry(.36,.5,1.35,7);bodyGeo.translate(0,.68,0);
+    const headGeo=new THREE.SphereGeometry(.31,8,6);headGeo.translate(0,1.66,0);
+    const capGeo=new THREE.CylinderGeometry(.36,.38,.16,8);capGeo.translate(0,1.92,0);
+    const n=crowdPts.length;
+    const bodies=new THREE.InstancedMesh(bodyGeo,
+      new THREE.MeshStandardMaterial({color:0xaeb6c2,roughness:.92}),n);
+    const heads=new THREE.InstancedMesh(headGeo,
+      new THREE.MeshStandardMaterial({color:0xb4b0aa,roughness:.75}),n);
+    const caps=new THREE.InstancedMesh(capGeo,
+      new THREE.MeshStandardMaterial({color:0xaeb6c2,roughness:.85}),n);
+    const palette=[0xb4bcc8,0xa8b4c4,0xa86834,0x86a0bc,0x2a3e62,0xbab2a0,0x5f82a4,0x843e46,0x2a5c42,0xa88c34,0x42506a,0x684256];
+    const skins=[0xc9a37e,0xb98c64,0xa1734e,0x855636,0x654026];
+    const mtx=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),
+      sc=new THREE.Vector3(),pv=new THREE.Vector3(),col=new THREE.Color();
+    crowdPts.forEach((pt,i)=>{
+      const s=.76+Math.random()*.18;
+      e.set(0,Math.atan2(-pt.x,-pt.z)+(Math.random()-.5)*.25,0);q.setFromEuler(e);
+      pv.set(pt.x,pt.y,pt.z);sc.set(s,s*(.92+Math.random()*.2),s);
+      mtx.compose(pv,q,sc);
+      bodies.setMatrixAt(i,mtx);heads.setMatrixAt(i,mtx);
+      if(Math.random()<.45){caps.setMatrixAt(i,mtx);
+        caps.setColorAt(i,col.setHex(palette[(Math.random()*palette.length)|0]));}
+      else{caps.setMatrixAt(i,new THREE.Matrix4().makeScale(0,0,0));
+        caps.setColorAt(i,col.setHex(0x000000));}
+      bodies.setColorAt(i,col.setHex(palette[(Math.random()*palette.length)|0]));
+      heads.setColorAt(i,col.setHex(skins[(Math.random()*skins.length)|0]));
+    });
+    bodies.instanceMatrix.needsUpdate=true;heads.instanceMatrix.needsUpdate=true;
+    caps.instanceMatrix.needsUpdate=true;
+    S3.add(bodies);S3.add(heads);S3.add(caps);
+    S3.userData.crowdMeshes=[bodies,heads,caps];
+    S3.userData.crowdCount=n;
+  }
+  /* ===== 圍網:本壘後弧形網+休息區前網(半透明,不擋判讀) ===== */
+  const netTex=canvasTex(256,256,(g,w,h)=>{
+    g.clearRect(0,0,w,h);
+    g.strokeStyle="rgba(210,225,240,.55)";g.lineWidth=1.1;
+    for(let i=0;i<=16;i++){
+      g.beginPath();g.moveTo(i*w/16,0);g.lineTo(i*w/16,h);g.stroke();
+      g.beginPath();g.moveTo(0,i*h/16);g.lineTo(w,i*h/16);g.stroke();
+    }
+  });
+  netTex.wrapS=netTex.wrapT=THREE.RepeatWrapping;
+  const netMat=new THREE.MeshBasicMaterial({map:netTex,transparent:true,opacity:.2,
+    side:THREE.DoubleSide,depthWrite:false});
+  ribbon(-.72,.72,80,1,36,netMat,44,14);
+  /* ===== 休息區:開口+長椅+欄杆+坐著的球員剪影 ===== */
+  [-1,1].forEach(sd=>{
+    const dg=new THREE.Group();
+    dg.position.set(sd*104,0,42);dg.rotation.y=sd*.5;S3.add(dg);
+    const wallM=mat(0x173d28,.9),darkM=mat(0x0a1f14,.95);
+    const back=box(66,10,1.6,wallM,0,5,6.4);dg.add(back);
+    const inner=box(64,9,.6,darkM,0,4.5,5.4);dg.add(inner);
+    [-1,1].forEach(e2=>dg.add(box(1.6,10,14,wallM,e2*32.5,5,0)));
+    const roof=box(68,1.1,17,mat(0x0f2c1c,.85),0,10.4,-.5);dg.add(roof);
+    const fascia=box(68,1.7,.7,mat(0x1d5c3a,.8),0,9.4,-8.6);dg.add(fascia);
+    const frontLow=box(66,2.3,1.2,wallM,0,1.15,-6.4);dg.add(frontLow);
+    const bench=box(58,.5,2.2,mat(0x8a6a42,.85),0,1.7,3.6);dg.add(bench);
+    const benchBack=box(58,1.6,.4,mat(0x75582f,.85),0,2.8,4.8);dg.add(benchBack);
+    const step1=box(62,.7,3,mat(0x5c6a76,.9),0,.35,-4.4);dg.add(step1);
+    /* 欄杆 */
+    const railTop=box(66,.18,.18,mat(0xb9c6d4,.45,.55),0,3.9,-6.6);dg.add(railTop);
+    const posts=new THREE.InstancedMesh(new THREE.CylinderGeometry(.07,.07,1.6,5),
+      mat(0x93a5b8,.5,.5),15);
+    const mtx=new THREE.Matrix4();
+    for(let i=0;i<15;i++){mtx.makeTranslation(-31+i*4.43,3.1,-6.6);posts.setMatrixAt(i,mtx)}
+    dg.add(posts);
+    /* 坐著的球員剪影 instanced */
+    const nb=9;
+    const bGeo=new THREE.BoxGeometry(1.25,1.7,.8);bGeo.translate(0,.85,0);
+    const hGeo=new THREE.SphereGeometry(.44,8,6);hGeo.translate(0,2.1,0);
+    const cGeo=new THREE.CylinderGeometry(.48,.5,.24,8);cGeo.translate(0,2.44,0);
+    const bb=new THREE.InstancedMesh(bGeo,mat(0xe8ecf2,.9),nb);
+    const hh=new THREE.InstancedMesh(hGeo,mat(0xd9a678,.75),nb);
+    const cc=new THREE.InstancedMesh(cGeo,mat(0x1d3a68,.85),nb);
+    const q=new THREE.Quaternion(),sc=new THREE.Vector3(1,1,1),pv=new THREE.Vector3();
+    for(let i=0;i<nb;i++){
+      pv.set(-26+i*6.4,1.95,3.5);
+      mtx.compose(pv,q,sc);
+      bb.setMatrixAt(i,mtx);hh.setMatrixAt(i,mtx);cc.setMatrixAt(i,mtx);
+    }
+    dg.add(bb);dg.add(hh);dg.add(cc);
+    /* 休息區前圍網 */
+    const net=new THREE.Mesh(new THREE.PlaneGeometry(66,6.5),netMat);
+    net.position.set(0,5.6,-7.4);dg.add(net);
+    dg.traverse(o=>{if(o.isMesh)o.castShadow=false});
+  });
+  /* ===== 泛光燈塔:桁架+格狀燈泡+光暈 ===== */
+  {
+    const lampPts=[];
+    [[-335,-320],[335,-320],[-300,95],[300,95]].forEach(p=>{
+      const tower=new THREE.Group();
+      tower.position.set(p[0],0,p[1]);
+      tower.lookAt(0,0,-60);
+      S3.add(tower);
+      const steel=mat(0x39465c,.6,.45);
+      [-1,1].forEach(sd=>{
+        const leg=new THREE.Mesh(new THREE.CylinderGeometry(.7,1.15,168,7),steel);
+        leg.position.set(sd*5.5,84,0);leg.rotation.z=sd*.045;tower.add(leg);
+      });
+      for(let i=0;i<7;i++){
+        const brace=box(11.5,.55,.55,steel,0,16+i*23,0);
+        brace.rotation.z=(i%2?1:-1)*.5;tower.add(brace);
+        const cross=box(11,.5,.5,steel,0,16+i*23,0);tower.add(cross);
+      }
+      const headFrame=box(46,24,2.6,mat(0x16263f,.6,.3),0,176,-1);tower.add(headFrame);
+      const glow=glowSprite("rgba(200,230,255,.55)",210);
+      const glowCore=glowSprite("rgba(240,250,255,.85)",84);
+      glowCore.position.set(0,176,5);tower.add(glowCore);
+      glow.position.set(0,176,4);tower.add(glow);
+      tower.updateMatrixWorld(true);
+      for(let r2=0;r2<4;r2++)for(let c2=0;c2<8;c2++){
+        const local=new THREE.Vector3(-19.25+c2*5.5,167.5+r2*5.6,.6);
+        lampPts.push({pos:local.applyMatrix4(tower.matrixWorld),
+          quat:tower.quaternion.clone()});
+      }
+      tower.traverse(o=>{if(o.isMesh)o.castShadow=false});
+    });
+    const lampGeo=new THREE.CircleGeometry(2.15,12);
+    const lamps=new THREE.InstancedMesh(lampGeo,
+      new THREE.MeshBasicMaterial({color:0xf4faff}),lampPts.length);
+    const mtx=new THREE.Matrix4(),sc=new THREE.Vector3(1,1,1);
+    lampPts.forEach((lp,i)=>{mtx.compose(lp.pos,lp.quat,sc);lamps.setMatrixAt(i,mtx)});
+    S3.add(lamps);
+  }
+  { /* fit60b 遠處泛光光暈:守備/close play 畫面也看得到夜間燈光 */
+    [[-270,128,-400],[270,128,-400],[0,150,-470]].forEach(pt=>{
+      const halo=glowSprite("rgba(190,222,255,.34)",300);
+      halo.position.set(pt[0],pt[1],pt[2]);S3.add(halo);
+    });
+  }
   /* scoreboard */
   scoreboardTex=canvasTex(1024,384,()=>{});
   const board=new THREE.Mesh(new THREE.BoxGeometry(160,58,7),
     [concrete,concrete,concrete,concrete,
      new THREE.MeshBasicMaterial({map:scoreboardTex}),concrete]);
-  board.position.set(0,186,-548);S3.add(board);
-  /* light towers */
-  const lampTex=canvasTex(256,128,(g,w,h)=>{
-    g.fillStyle="#16263f";g.fillRect(0,0,w,h);
-    for(let r=0;r<4;r++)for(let c=0;c<8;c++){
-      const gr=g.createRadialGradient(18+c*30,18+r*30,1,18+c*30,18+r*30,13);
-      gr.addColorStop(0,"#ffffff");gr.addColorStop(.5,"#d8ecff");gr.addColorStop(1,"rgba(160,200,255,0)");
-      g.fillStyle=gr;g.beginPath();g.arc(18+c*30,18+r*30,13,0,7);g.fill();
-    }
+  board.position.set(0,196,-552);S3.add(board);
+  [-52,52].forEach(x=>{
+    const sup=new THREE.Mesh(new THREE.CylinderGeometry(2.2,3,168,9),mat(0x39465c,.65,.35));
+    sup.position.set(x,84,-556);sup.castShadow=false;S3.add(sup);
   });
-  [[-335,-320],[335,-320],[-300,95],[300,95]].forEach(p=>{
-    const pole=new THREE.Mesh(new THREE.CylinderGeometry(1.6,2.4,165,10),mat(0x39465c,.7,.4));
-    pole.position.set(p[0],82,p[1]);S3.add(pole);
-    const head=new THREE.Mesh(new THREE.BoxGeometry(42,21,3),
-      new THREE.MeshBasicMaterial({map:lampTex}));
-    head.position.set(p[0],170,p[1]);
-    head.lookAt(0,0,-60);S3.add(head);
-    const glow=glowSprite("rgba(190,225,255,.55)",120);
-    glow.position.set(p[0],170,p[1]);S3.add(glow);
-  });
-  /* dugouts */
-  [-1,1].forEach(sd=>{
-    const dg=box(64,9,13,mat(0x14301f,.9),sd*104,4.5,42,sd*.5);
-    S3.add(dg);
-    S3.add(box(66,1.2,16,mat(0x0d2417,.9),sd*104,9.6,42,sd*.5));
-  });
+  const boardTrim=box(166,4,8,mat(0xe31837,.55),0,227,-552);
+  boardTrim.castShadow=false;S3.add(boardTrim);
   wallGroup=new THREE.Group();S3.add(wallGroup);
   S3.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.boundingSphere===null)o.geometry.computeBoundingSphere();
     if(o.isMesh&&o.geometry&&o.geometry.boundingSphere&&o.geometry.boundingSphere.radius>34)o.castShadow=false});
@@ -10889,7 +11322,7 @@ function buildWall(){
     return geo;
   };
   const front=new THREE.Mesh(ribbon(0,wallH,0),
-    new THREE.MeshStandardMaterial({map:adTex,roughness:.85,side:THREE.DoubleSide}));
+    new THREE.MeshStandardMaterial({map:adTex,color:0xb8c0ca,roughness:.85,side:THREE.DoubleSide}));
   front.receiveShadow=true;wallGroup.add(front);
   /* 黃色上緣：水平蓋住牆厚，連續一條 */
   const capPos=[],capIdx=[];
@@ -10902,7 +11335,7 @@ function buildWall(){
   capGeo.setAttribute("position",new THREE.Float32BufferAttribute(capPos,3));
   capGeo.setIndex(capIdx);capGeo.computeVertexNormals();
   const cap=new THREE.Mesh(capGeo,new THREE.MeshStandardMaterial(
-    {color:0xf5c542,roughness:.55,side:THREE.DoubleSide}));
+    {color:0xd8a83a,roughness:.55,side:THREE.DoubleSide}));
   wallGroup.add(cap);
   /* 警戒區：牆前一圈紅土，貼著牆走 */
   const trPos=[],trUv=[],trIdx=[];
@@ -10916,7 +11349,7 @@ function buildWall(){
   trGeo.setAttribute("position",new THREE.Float32BufferAttribute(trPos,3));
   trGeo.setAttribute("uv",new THREE.Float32BufferAttribute(trUv,2));
   trGeo.setIndex(trIdx);trGeo.computeVertexNormals();
-  const trackTex=dirtTexture("#8a5a33");trackTex.wrapS=trackTex.wrapT=THREE.RepeatWrapping;
+  const trackTex=dirtTexture("#74452a");trackTex.wrapS=trackTex.wrapT=THREE.RepeatWrapping;
   const track=new THREE.Mesh(trGeo,new THREE.MeshStandardMaterial(
     {map:trackTex,roughness:.97,side:THREE.DoubleSide}));
   track.receiveShadow=true;wallGroup.add(track);
@@ -10954,12 +11387,12 @@ function updateScoreboard(){
 <script>
 /* ---- 關節式 3D 球員 ---- */
 function limbMesh(r1,r2,len,material){
-  const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,12),material);
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,10),material);
   m.position.y=-len/2;m.castShadow=true;
   return m;
 }
 function ball3(r,material,sx,sy,sz){
-  const m=new THREE.Mesh(new THREE.SphereGeometry(r,18,14),material);
+  const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),material); /* fit60 降面數 */
   if(sx)m.scale.set(sx,sy,sz);
   m.castShadow=true;
   return m;
@@ -10982,7 +11415,7 @@ function makePlayerActor(){
     const thigh=reg(limbMesh(.30,.235,1.5,mat(0xf2f2ee,.85)),"pants");hip.add(thigh);
     const quad=det(reg(ball3(.30,mat(0xf2f2ee,.85),.92,1.55,.95),"pants"));
     quad.position.set(0,-.62,.05);hip.add(quad);
-    const crease=det(box(.035,1.34,.03,mat(0xc9ccd2,.9),0,-.74,.285));
+    const crease=det(box(.035,1.34,.03,mat(0xc9ccd2,.9),0,-.74,.285));crease.userData.noCore=true;
     crease.castShadow=false;hip.add(crease);
     const knee=new THREE.Group();knee.position.y=-1.5;hip.add(knee);
     const kneecap=det(reg(ball3(.21,mat(0xf2f2ee,.85),.95,.9,.9),"pants"));
@@ -10993,13 +11426,13 @@ function makePlayerActor(){
     const sock=reg(limbMesh(.2,.17,.52,mat(0x132448,.85)),"accent");
     sock.position.y=-1.24;knee.add(sock);
     const sockStripe=det(new THREE.Mesh(new THREE.CylinderGeometry(.205,.2,.09,14),mat(0xffffff,.8)));
-    sockStripe.position.y=-1.06;sockStripe.castShadow=true;knee.add(sockStripe);
+    sockStripe.position.y=-1.06;sockStripe.castShadow=true;sockStripe.userData.noCore=true;knee.add(sockStripe);
     const shoeG=new THREE.Group();shoeG.position.set(0,-1.44,.14);knee.add(shoeG);
     const shoe=box(.36,.22,.94,mat(0x181818,.6),0,0,.04);shoeG.add(shoe);
     const toe=det(ball3(.19,mat(0x181818,.55),.95,.62,1.25));
     toe.position.set(0,.01,.46);shoeG.add(toe);
-    const sole=det(box(.38,.07,1.0,mat(0xf0f0ea,.7),0,-.13,.05));shoeG.add(sole);
-    const shoeStripe=det(box(.375,.07,.5,mat(0x005a9c,.5),0,.03,.12));
+    const sole=det(box(.38,.07,1.0,mat(0xf0f0ea,.7),0,-.13,.05));sole.userData.noCore=true;shoeG.add(sole);
+    const shoeStripe=det(box(.375,.07,.5,mat(0x005a9c,.5),0,.03,.12));shoeStripe.userData.noCore=true;
     shoeStripe.rotation.x=-.18;shoeG.add(shoeStripe);
     const spikes=[];
     [[-.12,.42],[.12,.42],[-.12,-.3],[.12,-.3]].forEach(p=>{
@@ -11010,6 +11443,7 @@ function makePlayerActor(){
     const shinGuard=box(.44,1.08,.2,mat(0x005a9c,.5,.08),0,-.6,.25);
     shinGuard.visible=false;knee.add(shinGuard);
     const shinStrap=det(box(.46,.1,.22,mat(0x1c2430,.7),0,-.28,.24));
+    shinStrap.userData.cond=true;
     knee.add(shinStrap);
     return{hip,knee,thigh,shin,sock,shoe,shoeG,toe,sole,shoeStripe,quad,calf,kneecap,
       crease,sockStripe,shinGuard,shinStrap,side};
@@ -11239,6 +11673,7 @@ function makePlayerActor(){
     const elbowGuard=reg(ball3(.24,mat(0x132448,.4,.1),.85,1.25,.52),"cap");
     elbowGuard.position.set(0,-.05,-.2);elbowGuard.visible=false;el.add(elbowGuard);
     const elbowStrap=det(box(.3,.1,.3,mat(0x1c2430,.7),0,-.3,-.08));
+    elbowStrap.userData.cond=true;
     el.add(elbowStrap);
     const hand=reg(ball3(.165,mat(0xe0aa7e,.65),.9,1.1,.9),"skin");
     hand.position.y=-1.08;el.add(hand);
@@ -11301,6 +11736,14 @@ function makePlayerActor(){
     strap.position.y=gy-.2;strap.castShadow=true;gripHands.add(strap);
   });
   batPivot.visible=false;
+  /* fit60:細節件分級,core=通用細節(全隊),其餘微件只給道奇原型近景 */
+  fringe.forEach(m=>m.userData.cond=true);
+  sideburns.forEach(m=>m.userData.cond=true);
+  detail.forEach(m=>{
+    if(m.geometry&&!m.geometry.boundingSphere)m.geometry.computeBoundingSphere();
+    m.userData.core=!!(m.geometry&&m.geometry.boundingSphere&&
+      m.geometry.boundingSphere.radius>=.19&&!m.userData.noCore);
+  });
   const blob=new THREE.Mesh(new THREE.CircleGeometry(1.35,24),
     new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.3,depthWrite:false}));
   blob.rotation.x=-Math.PI/2;blob.position.y=.09;group.add(blob);
@@ -11342,7 +11785,9 @@ function recolorActor(actor,team,player,opts){
   opts=opts||{};
   actor.cur={};actor.pose="idle";actor.poseT=0;
   const c1=new THREE.Color(team.c1),c2=new THREE.Color(team.c2||"#ffffff");
-  const look=dodgerLook(player.name);
+  const look=starLook(player.name);
+  const isDodger=team.abbr==="LAD"&&!!DODGER_LOOK[player.name];
+  const inkCol=isDodger?DODGER_BLUE:c1.getHex();
   actor.look=look;
   /* 先全部還原成共用模型預設，其他球隊維持原樣 */
   actor.detail.forEach(m=>m.visible=false);
@@ -11354,7 +11799,8 @@ function recolorActor(actor,team,player,opts){
   actor.nose.scale.set(.8,1,1.3);actor.nose.position.set(0,.5,.43);
   actor.neck.scale.set(1,1,1);
   actor.baseFace.forEach(m=>m.visible=true);
-  actor.beardG.visible=false;
+  actor.beardG.visible=false;actor.beardChin.visible=true;
+  actor.beardSides.forEach(m=>m.visible=true);actor.mustache.visible=true;
   [actor.legL,actor.legR].forEach(l=>{
     l.thigh.scale.set(1,1,1);l.shin.scale.set(1,1,1);
     l.quad.scale.set(.92,1.55,.95);l.calf.scale.set(.9,1.5,.95);
@@ -11433,6 +11879,7 @@ function recolorActor(actor,team,player,opts){
   const g=actor.numCanvas.getContext("2d");
   g.clearRect(0,0,384,384);
   if(look){
+    actor._detailMode="full";
     /* ===== 道奇第二輪：布料球衣、臉、髮型鬍子、肌肉、裝備 ===== */
     actor.detail.forEach(m=>m.visible=true);
     actor.baseFace.forEach(m=>m.visible=false);
@@ -11446,9 +11893,9 @@ function recolorActor(actor,team,player,opts){
     actor.torso.material.color.set(0xffffff);
     actor.roles.jersey.forEach(m=>{if(m!==actor.torsoBase)m.material=mat(jerseyCol,.82)});
     actor.traps.material=mat(jerseyCol,.82);
-    actor.collar.material=mat(DODGER_BLUE,.75);
-    actor.roles.cap.forEach(m=>m.material=mat(DODGER_BLUE,opts.helmet?.32:.8,opts.helmet?.15:0));
-    actor.belt.material=mat(DODGER_BLUE,.7);
+    actor.collar.material=mat(inkCol,.75);
+    actor.roles.cap.forEach(m=>m.material=mat(inkCol,opts.helmet?.32:.8,opts.helmet?.15:0));
+    actor.belt.material=mat(inkCol,.7);
     /* 球褲布料 */
     const pg=actor.pantsCanvas.getContext("2d");
     drawFabric(pg,256,256,opts.away?"#c3c8d0":"#f4f4ef","rgba(20,40,80,.12)");
@@ -11459,7 +11906,7 @@ function recolorActor(actor,team,player,opts){
     const batsSide=player.bats||batsOf(player.name);
     const leadLeg=batsSide==="L"?actor.legL:actor.legR;
     [actor.legL,actor.legR].forEach(l=>{
-      l.sock.material=mat(DODGER_BLUE,.85);
+      l.sock.material=mat(inkCol,.85);
       l.sockStripe.material=mat(0xffffff,.8);
       if(look.socks==="high"){l.sock.scale.set(1.08,1.95,1.08);l.sock.position.y=-1.0;
         l.sockStripe.position.y=-.62;l.sockStripe.scale.set(1.08,1,1.08)}
@@ -11467,14 +11914,14 @@ function recolorActor(actor,team,player,opts){
         l.sockStripe.position.y=-1.3;l.sockStripe.scale.set(1,1,1)}
       l.shoe.material=mat(look.shoe,.5);l.toe.material=mat(look.shoe,.45);
       l.sole.material=mat(0xf0f0ea,.65);
-      l.shoeStripe.material=mat(DODGER_BLUE,.45);
+      l.shoeStripe.material=mat(inkCol,.45);
       l.thigh.scale.set(look.leg,1,look.leg);
       l.shin.scale.set(look.leg,1,look.leg);
       l.quad.scale.set(.92*look.leg,1.55,.95*look.leg);
       l.calf.scale.set(.9*look.leg,1.5,.95*look.leg);
       l.crease.material=mat(opts.away?0x9aa0aa:0xc9ccd2,.9);
       l.shinGuard.visible=!!opts.catcher||(!!opts.bat&&look.shin&&l===leadLeg);
-      l.shinGuard.material=mat(DODGER_BLUE,.45,.08);
+      l.shinGuard.material=mat(inkCol,.45,.08);
       l.shinStrap.visible=l.shinGuard.visible;
     });
     actor.torso.scale.set(look.torso,1,.74*look.torso);
@@ -11484,7 +11931,7 @@ function recolorActor(actor,team,player,opts){
       a.sh.position.x=a.side*.78*look.shoulder;
       a.deltoid.scale.set(.95*look.arm,1.12,.95*look.arm);
       a.sleeve.scale.set(look.arm,1,look.arm);
-      a.cuff.material=mat(DODGER_BLUE,.7);
+      a.cuff.material=mat(inkCol,.7);
       a.cuff.scale.set(look.arm,1,look.arm);
       a.upperArm.scale.set(look.arm,1,look.arm);
       a.bicep.scale.set(.92*look.arm,1.5,.95*look.arm);
@@ -11494,10 +11941,10 @@ function recolorActor(actor,team,player,opts){
         a.compSleeve.scale.set(1,1.45,1)}
       else a.compSleeve.visible=false;
       a.wristband.material=mat(0xf0f0ea,.8);
-      a.elbowGuard.material=mat(look.elbow||DODGER_BLUE,.38,.1);
+      a.elbowGuard.material=mat(look.elbow||inkCol,.38,.1);
       a.elbowStrap.visible=false; /* applyBatArmIK 決定前導手 */
     });
-    if(opts.catcher)actor.chest.material=mat(DODGER_BLUE,.55,.05);
+    if(opts.catcher)actor.chest.material=mat(inkCol,.55,.05);
     /* ---- 臉型 ---- */
     const f=look.face||{w:1,l:1,jaw:1,brow:1,eye:1,nose:1,lip:1,cheek:1,chin:1};
     actor.head.scale.set(.92*f.w,1.06*f.l,.98);
@@ -11553,7 +12000,7 @@ function recolorActor(actor,team,player,opts){
     /* ---- 鬍子 ---- */
     if(look.beard!=="none"){
       actor.beardG.visible=true;
-      const bs=look.beard==="full"?1:look.beard==="short"?.8:.56;
+      const bs=look.beard==="full"?1:look.beard==="short"?.8:look.beard==="mustache"?.7:.56;
       const bc=look.beard==="stubble"?0x4a3828:(look.beardColor||look.hair);
       actor.beardChin.material=mat(bc,.94);
       actor.beardSides.forEach(m=>m.material=mat(bc,.94));
@@ -11561,6 +12008,8 @@ function recolorActor(actor,team,player,opts){
       actor.beardG.scale.set(f.w*bs,bs,bs);
       actor.beardG.position.y=look.beard==="full"?0:.05;
       actor.mustache.visible=look.beard!=="stubble";
+      actor.beardChin.visible=look.beard!=="mustache";
+      actor.beardSides.forEach(m=>m.visible=look.beard!=="mustache");
     }
     /* ---- 球棒與手套 ---- */
     drawBat(hexCss(look.bat),player.name.split(" ").slice(-1)[0],hexCss(look.batBand));
@@ -11570,7 +12019,7 @@ function recolorActor(actor,team,player,opts){
       actor.gripHands.children.forEach((m,i)=>{
         const handIdx=Math.floor(i/4);
         m.material=mat(handIdx?look.gloves[1]:look.gloves[0],.65);
-        if(i%4===3)m.material=mat(DODGER_BLUE,.6); /* 手套腕帶 */
+        if(i%4===3)m.material=mat(inkCol,.6); /* 手套腕帶 */
       });
     }
     [actor.gloveL,actor.gloveR].forEach(gl=>{
@@ -11584,14 +12033,21 @@ function recolorActor(actor,team,player,opts){
     const fg=actor.frontCanvas.getContext("2d");
     fg.clearRect(0,0,512,512);
     fg.textAlign="center";fg.textBaseline="middle";
-    fg.strokeStyle="#005a9c";fg.lineWidth=7;fg.lineCap="round";
+    fg.strokeStyle=hexCss(inkCol);fg.lineWidth=7;fg.lineCap="round";
     fg.beginPath();fg.moveTo(196,26);fg.lineTo(256,96);fg.lineTo(316,26);fg.stroke(); /* V 領滾邊 */
-    fg.fillStyle="#005a9c";
-    fg.font="italic 800 118px 'Brush Script MT','Segoe Script',cursive";
-    fg.fillText(opts.away?"Los Angeles":"Dodgers",256,238);
+    fg.fillStyle=hexCss(inkCol);
+    if(isDodger){
+      fg.font="italic 800 118px 'Brush Script MT','Segoe Script',cursive";
+      fg.fillText(opts.away?"Los Angeles":"Dodgers",256,238);
+    }else{
+      let _ff=150;fg.font="italic 800 "+_ff+"px 'Barlow Condensed',sans-serif";
+      while(fg.measureText(team.abbr).width>400&&_ff>50){_ff-=10;
+        fg.font="italic 800 "+_ff+"px 'Barlow Condensed',sans-serif"}
+      fg.fillText(team.abbr,256,238);
+    }
     fg.lineWidth=10;
     fg.beginPath();fg.moveTo(66,300);fg.quadraticCurveTo(256,348,452,278);fg.stroke();
-    fg.fillStyle="#ef3e42";
+    fg.fillStyle=isDodger?"#ef3e42":hexCss(c2.getHex());
     fg.font="800 92px 'Barlow Condensed',sans-serif";
     fg.textAlign="left";fg.fillText(String(num),86,410);
     actor.frontTex.needsUpdate=true;
@@ -11601,14 +12057,21 @@ function recolorActor(actor,team,player,opts){
     const lg=actor.logoCanvas.getContext("2d");
     lg.clearRect(0,0,160,120);
     lg.fillStyle="#ffffff";lg.textAlign="center";lg.textBaseline="middle";
-    lg.font="800 76px 'Barlow Condensed',sans-serif";
-    lg.fillText("L",58,62);
-    lg.fillText("A",102,52);
+    if(isDodger){
+      lg.font="800 76px 'Barlow Condensed',sans-serif";
+      lg.fillText("L",58,62);
+      lg.fillText("A",102,52);
+    }else{
+      let _ll=72;lg.font="800 "+_ll+"px 'Barlow Condensed',sans-serif";
+      while(lg.measureText(team.abbr).width>140&&_ll>28){_ll-=6;
+        lg.font="800 "+_ll+"px 'Barlow Condensed',sans-serif"}
+      lg.fillText(team.abbr,80,62);
+    }
     actor.logoTex.needsUpdate=true;
     actor.capLogo.visible=!opts.helmet&&!opts.catcher;
     actor.helmetLogo.visible=!!opts.helmet||!!opts.catcher;
     /* ---- 背面：客場姓名弧排＋大號碼描邊（主場無姓名，道奇傳統） ---- */
-    g.fillStyle="#005a9c";g.textAlign="center";g.textBaseline="middle";
+    g.fillStyle=hexCss(inkCol);g.textAlign="center";g.textBaseline="middle";
     if(opts.away){
       const last=player.name.split(" ").slice(-1)[0].toUpperCase().replace("HERNÁNDEZ","HERNANDEZ");
       g.font="800 44px 'Barlow Condensed',sans-serif";
@@ -11633,17 +12096,168 @@ function recolorActor(actor,team,player,opts){
     }
     actor.numPlane.scale.set(look.torso,1,.76*look.torso);
   }else{
-    actor.numPlane.scale.set(1,1,.76);
-    const lum=c1.r*.3+c1.g*.59+c1.b*.11;
-    g.fillStyle=lum>.55?"rgba(10,16,28,.94)":"rgba(255,255,255,.96)";
-    g.font="800 200px 'Barlow Condensed',sans-serif";g.textAlign="center";g.textBaseline="middle";
-    g.fillText(String(num),192,196);
+    /* ===== fit60 通用細節推廣到所有球隊(肌肉/布料皺褶/襪條/鞋/帽縫/護具),
+       道奇專屬臉型髮型草寫仍只給道奇原型 ===== */
+    actor._detailMode="core";
+    actor.detail.forEach(m=>{if(!m.userData.cond)m.visible=!!m.userData.core});
+    actor.fringe.forEach(m=>m.visible=false);
+    actor.sideburns.forEach(m=>m.visible=false);
+    const powA=player.attrs?player.attrs.pow:70;
+    const bulk=clamp(.9+powA/100*.2+(hash(player.name+"bulk")%7-3)*.012,.9,1.16);
+    const legBulk=bulk*(.94+(hash(player.name+"leg")%9)*.015);
+    const armBulk=bulk*(.94+(hash(player.name+"arm")%9)*.015);
+    const sockHigh=hash(player.name+"socks")%3===0;
+    const shoeCols=[0x1a1d24,0xf0f0ea,c1.getHex(),0x8a2a1e];
+    const shoeCol=shoeCols[hash(player.name+"shoe")%shoeCols.length];
+    actor.torsoBase.visible=false;actor.torso.visible=true;
+    const jg=actor.jerseyCanvas.getContext("2d");
+    drawFabric(jg,512,512,hexCss(c1.getHex()),"rgba(0,0,0,.20)");
+    actor.jerseyTex2.needsUpdate=true;
+    actor.torso.material.color.set(0xffffff);
+    actor.torso.scale.set(bulk,1,.74*bulk);
+    actor.pelvis.scale.set(.98*bulk,.55,.72*bulk);
+    actor.traps.scale.set(1.35*bulk,.55,.8);
+    actor.roles.jersey.forEach(m=>{if(m!==actor.torsoBase)m.material=mat(c1.getHex(),.82)});
+    actor.collar.material=mat(c2.getHex(),.75);
+    const pg=actor.pantsCanvas.getContext("2d");
+    drawFabric(pg,256,256,opts.away?"#c3c8d0":"#f4f4ef","rgba(20,40,80,.12)");
+    pg.fillStyle="rgba(150,105,60,.10)";pg.fillRect(0,226,256,30);
+    actor.pantsTex.needsUpdate=true;
+    actor.roles.pants.forEach(m=>m.material=actor.pantsMat);
+    const batsSide=player.bats||batsOf(player.name);
+    const leadLeg=batsSide==="L"?actor.legL:actor.legR;
+    [actor.legL,actor.legR].forEach(l=>{
+      l.sock.material=mat(c2.getHex(),.85);
+      if(sockHigh){l.sock.scale.set(1.08,1.95,1.08);l.sock.position.y=-1.0;
+        l.sockStripe.position.y=-.62;l.sockStripe.scale.set(1.08,1,1.08)}
+      else{l.sock.scale.set(1,.55,1);l.sock.position.y=-1.38;
+        l.sockStripe.position.y=-1.3;l.sockStripe.scale.set(1,1,1)}
+      l.sockStripe.material=mat(0xffffff,.8);
+      l.shoe.material=mat(shoeCol,.5);l.toe.material=mat(shoeCol,.45);
+      l.sole.material=mat(0xf0f0ea,.65);
+      l.shoeStripe.material=mat(c1.getHex(),.45);
+      l.thigh.scale.set(legBulk,1,legBulk);l.shin.scale.set(legBulk,1,legBulk);
+      l.quad.scale.set(.92*legBulk,1.55,.95*legBulk);
+      l.calf.scale.set(.9*legBulk,1.5,.95*legBulk);
+      l.crease.material=mat(opts.away?0x9aa0aa:0xc9ccd2,.9);
+      l.shinGuard.visible=!!opts.catcher||(!!opts.bat&&l===leadLeg);
+      l.shinGuard.material=mat(c1.getHex(),.45,.08);
+      l.shinStrap.visible=l.shinGuard.visible;
+    });
+    [actor.armL,actor.armR].forEach(a=>{
+      a.sh.position.x=a.side*.78*bulk;
+      a.deltoid.scale.set(.95*armBulk,1.12,.95*armBulk);
+      a.sleeve.scale.set(armBulk,1,armBulk);
+      a.cuff.material=mat(c2.getHex(),.7);a.cuff.scale.set(armBulk,1,armBulk);
+      a.upperArm.scale.set(armBulk,1,armBulk);
+      a.bicep.scale.set(.92*armBulk,1.5,.95*armBulk);
+      a.fore.scale.set(Math.sqrt(armBulk),1,Math.sqrt(armBulk));
+      a.foreMuscle.scale.set(.92*Math.sqrt(armBulk),1.55,.92*Math.sqrt(armBulk));
+      const sleeveMode=hash(player.name+"sleeve"+a.side)%4;
+      a.compSleeve.visible=sleeveMode!==0;
+      a.compSleeve.material=mat(sleeveMode===1?0x1c2430:sleeveMode===2?0xf0f0ea:c1.getHex(),.72);
+      a.compSleeve.scale.set(1,1.2+(hash(player.name+"sleevelen"+a.side)%3)*.25,1);
+      a.wristband.visible=hash(player.name+"wrist"+a.side)%3!==0;
+      a.wristband.material=mat(hash(player.name+"wristc"+a.side)%2?0xf0f0ea:c2.getHex(),.8);
+      a.elbowGuard.material=mat(c1.getHex(),.38,.1);
+    });
+    if(opts.catcher)actor.chest.material=mat(c1.getHex(),.55,.05);
+    /* 通用髮型/鬍子(依名字固定,不逐人臉型) */
+    const hairCols=[0x14100c,0x2a1c10,0x4a3220,0x6b4a2a,0x3a3a3a];
+    const hairCol=hairCols[hash(player.name+"hair")%hairCols.length];
+    if(hash(player.name+"hairstyle")%3!==0){
+      actor.hairMesh.visible=true;
+      actor.hairMesh.material=mat(hairCol,.9);
+      actor.hairMesh.scale.set(.95,.8,1.0);
+      actor.hairMesh.position.set(0,.66,-.05);
+      actor.hairBack.visible=hash(player.name+"hairback")%5===0;
+      actor.hairBack.material=mat(hairCol,.9);
+    }
+    if(hash(player.name+"fringe")%3===0&&!opts.catcher){
+      actor.fringe.forEach((fr,i)=>{
+        fr.visible=i<3+(hash(player.name+"fringeN")%3);
+        fr.material=mat(hairCol,.9);
+      });
+    }
+    actor.sideburns.forEach(sb=>{
+      sb.visible=hash(player.name+"sideburn")%3!==0;
+      sb.material=mat(hairCol,.9);
+      sb.scale.y=.7+(hash(player.name+"sideburnL")%3)*.3;
+    });
+    const beardMode=hash(player.name+"beard")%5;
+    if(beardMode<2){
+      actor.beardG.visible=true;
+      actor.beardChin.material=mat(hairCol,.94);
+      actor.beardSides.forEach(m=>m.material=mat(hairCol,.94));
+      actor.mustache.material=mat(hairCol,.94);
+      const bs2=beardMode===0?1:.72;
+      actor.beardG.scale.set(bs2,bs2,bs2);actor.beardG.position.y=beardMode===0?0:.05;
+      actor.mustache.visible=true;
+    }
+    /* 手套色依人變化 */
+    const gloveCols=[0x7a4a24,0x5d3820,0x2a2a2e,0x8a5a30,0x4a2e18];
+    const gloveCol=gloveCols[hash(player.name+"glove")%gloveCols.length];
+    [actor.gloveL,actor.gloveR].forEach(gl=>{
+      gl.mitt.material=mat(gloveCol,.88);
+      gl.pocket.material=mat(0x3a2812,.92);
+      gl.web.material=mat(gloveCol,.9);
+      gl.lace.material=mat(0xd8b47e,.8);
+      gl.fingers.forEach(fg2=>fg2.material=mat(gloveCol,.88));
+    });
+    /* 正面隊名縮寫+V領滾邊 */
+    const lum2=c1.r*.3+c1.g*.59+c1.b*.11;
+    const ink=lum2>.55?"rgba(10,16,28,.95)":"rgba(255,255,255,.97)";
+    const fg=actor.frontCanvas.getContext("2d");
+    fg.clearRect(0,0,512,512);
+    fg.textAlign="center";fg.textBaseline="middle";
+    fg.strokeStyle=hexCss(c2.getHex());fg.lineWidth=7;fg.lineCap="round";
+    fg.beginPath();fg.moveTo(196,26);fg.lineTo(256,96);fg.lineTo(316,26);fg.stroke();
+    fg.fillStyle=ink;
+    let _fs=120;fg.font="italic 800 "+_fs+"px 'Barlow Condensed',sans-serif";
+    while(fg.measureText(team.abbr).width>380&&_fs>40){_fs-=8;
+      fg.font="italic 800 "+_fs+"px 'Barlow Condensed',sans-serif"}
+    fg.fillText(team.abbr,256,240);
+    fg.font="800 84px 'Barlow Condensed',sans-serif";
+    fg.textAlign="left";fg.fillText(String(num),86,410);
+    actor.frontTex.needsUpdate=true;
+    actor.frontPlane.visible=true;
+    actor.frontPlane.scale.set(bulk,1,.76*bulk);
+    /* 帽子/頭盔隊徽縮寫 */
+    const lg=actor.logoCanvas.getContext("2d");
+    lg.clearRect(0,0,160,120);
+    lg.fillStyle=lum2>.55?"#101828":"#ffffff";
+    lg.textAlign="center";lg.textBaseline="middle";
+    let _ls=72;lg.font="800 "+_ls+"px 'Barlow Condensed',sans-serif";
+    while(lg.measureText(team.abbr).width>140&&_ls>28){_ls-=6;
+      lg.font="800 "+_ls+"px 'Barlow Condensed',sans-serif"}
+    lg.fillText(team.abbr,80,62);
+    actor.logoTex.needsUpdate=true;
+    actor.capLogo.visible=!opts.helmet&&!opts.catcher;
+    actor.helmetLogo.visible=!!opts.helmet||!!opts.catcher;
+    /* 背面姓名(客場)+號碼 */
+    actor.numPlane.scale.set(bulk,1,.76*bulk);
+    g.fillStyle=ink;g.textAlign="center";g.textBaseline="middle";
+    if(opts.away){
+      const last=player.name.split(" ").slice(-1)[0].toUpperCase();
+      g.font="800 44px 'Barlow Condensed',sans-serif";
+      const spread=Math.min(2.6,last.length*.34);
+      for(let i=0;i<last.length;i++){
+        const t=last.length===1?0:(i/(last.length-1)-.5);
+        g.save();g.translate(192+t*spread*72,64+Math.abs(t)*34);g.rotate(t*.42);
+        g.fillText(last[i],0,0);g.restore();
+      }
+      g.font="800 196px 'Barlow Condensed',sans-serif";
+      g.fillText(String(num),192,238);
+    }else{
+      g.font="800 220px 'Barlow Condensed',sans-serif";
+      g.fillText(String(num),192,196);
+    }
   }
   actor.numTex.needsUpdate=true;
-  const scale=look?look.h/82:(opts.bat?batterHeightIn(player)/82:.96+(hash(player.name+"h")%9)*.012);
+  const scale=look?look.h/82:(opts.bat?batterHeightIn(player)/82:clamp(.96+(batterHeightIn(player)-72)*.012,.9,1.05));
   actor.group.scale.setScalar(scale);
 }
-const POSE_BASE={bodyY:0,bodyX:0,bodyZ:0,bodyPitch:0,upperYaw:0,upperPitch:.06,headPitch:0,headYaw:0,
+const POSE_BASE={bodyY:0,bodyX:0,bodyZ:0,bodyPitch:0,bodyYaw:0,upperYaw:0,upperPitch:.06,headPitch:0,headYaw:0,
   shLx:-.12,shLz:-.16,elLx:-.25,shRx:-.12,shRz:.16,elRx:-.25,
   hipLx:-.06,kneeLx:.1,hipLz:0,hipRx:.06,kneeRx:.1,hipRz:0,batX:0,batY:0,batZ:0,batPX:0,batPY:0,batPZ:0};
 function poseTargets(actor,name,t,now){
@@ -11680,7 +12294,8 @@ function poseTargets(actor,name,t,now){
         p.hipLx=-(.12+st.crouch*.45);p.hipRx=-(.12+st.crouch*.45);
         p.kneeLx=.18+st.crouch*.55;p.kneeRx=.18+st.crouch*.55;
         p.hipLz=-st.spread;p.hipRz=st.spread;}
-      p.bodyY+=st?0:sway;p.upperYaw=side*((st?st.yaw:.86)+sway*.5);
+      p.bodyY+=st?0:sway;p.bodyZ=Math.sin(now/560+actor.seed+1.4)*.06;
+      p.bodyYaw=side*.12;p.upperYaw=side*((st?st.yaw:.86)+sway*.5);
       p.shLx=-1.22;p.shLz=side*.5;p.elLx=-.5;
       p.shRx=-1.12;p.shRz=side*-.1;p.elRx=-1.55;
       p.batX=.22+wag;p.batY=side*-.38;p.batZ=-side*((st?st.batTilt:1.08)+wag*.5);
@@ -11706,14 +12321,21 @@ function poseTargets(actor,name,t,now){
       const e=tt<.08?0:tt<.24?.58*Math.pow((tt-.08)/.16,1.35)
               :.58+.42*Math.pow((tt-.24)/.76,.72);        /* 掃過好球帶→跟隨 */
       const relax=clamp(t-1,0,1);
+      /* fit60b 髖部先轉帶動肩膀(肩髖分離),棒頭滯後於手,收尾手腕翻轉繞背 */
+      const eHip=clamp(e*1.28,0,1);           /* 髖比肩早轉完 */
+      const eBat=Math.pow(e,1.18);            /* 棒頭 lag,接觸點時機不變(e=.58 附近差<.03) */
+      const stride=clamp((tt-.06)/.16,0,1);   /* 前腳跨步落地 */
+      p.bodyYaw=side*(load*.16-eHip*.92)*(1-relax*.4);
+      p.bodyZ=-stride*.3+e*.08;               /* 重心往投手移,擊球後留在前腳 */
       p.upperYaw=side*(.8+load*.22-e*2.05)*(1-relax*.35);
       p.upperPitch=.16+e*.22;
       p.bodyY=-.34+load*.16-Math.sin(Math.min(1,e)*Math.PI)*.07+relax*.08;
       p.shLx=-1.22-e*.6;p.shLz=side*(.5-e*.75);p.elLx=-.5+e*.32;
       p.shRx=-1.12-e*.75;p.shRz=side*(-.1+e*.5);p.elRx=-1.55+e*1.15;
-      p.batX=.22-load*.3-e*1.5+relax*.6;
-      p.batY=side*(-.38+load*.3-e*2.5)+relax*side*.8;
-      p.batZ=-side*(1.08+load*.14-e*1.7);
+      const roll=clamp((e-.62)/.38,0,1);      /* 擊球後手腕翻轉 */
+      p.batX=.22-load*.3-eBat*1.5-roll*.55+relax*.6;
+      p.batY=side*(-.38+load*.3-eBat*2.5)+relax*side*.8;
+      p.batZ=-side*(1.08+load*.14-eBat*1.7+roll*.5);
       p.batPX=side*(.06-e*.5);p.batPY=.08+load*.14-e*.34;p.batPZ=-.05+e*.75;
       /* 前腳跨步落地、後腳蹬轉（左右打鏡射） */
       const frontHip=-.28-load*.9+e*.42,frontKnee=.42+load*.75-e*.3;
@@ -11759,11 +12381,15 @@ function poseTargets(actor,name,t,now){
       keys=[
         [0,   -.18,0,   0,  .18,.14, -.62,-.38,-1.18, -.62,-.34,-1.18, -.14,.24, .10,.26, .18],
         [.14, -.07,-.16,.04,.36,.10, -.98,-.30,-1.38, -.98,-.27,-1.38, -.38,.48, .04,.30, .08],
-        [.34, -.01,-.08,.10,.88,.06,  .42,.44,-.42,  -1.04,.20,-.52,  -1.52,1.5, -.05,.36, .14],
+        [.24, -.03,-.14,.08,.68,.07, -.55,-.05,-1.05, -1.02,.16,-.62, -1.05,1.12, -.02,.34, .12],
+        [.34, -.01,-.08,.10,.92,.06,  .42,.44,-.42,  -1.04,.20,-.52,  -1.52,1.5, -.05,.36, .14],
+        [.44, -.12,.22, .09,.88,.09,  .18,.72,-.85,  -1.08,.26,-.58,  -1.34,1.22, .12,.46, .13],
         [.52, -.22,.58, .06,.74,.13, -1.18,.88,-1.28, -1.06,.24,-.56,  -1.06,.86, .28,.56, .12],
         [.64, -.38,1.30,.02,.40,.21, -1.94,1.04,-1.64, -.84,-.04,-1.36, -.93,.38, .53,.80, .10],
-        [.72, -.43,1.44,0,  -.04,.35, -2.46,.56,-.86,  -.73,-.22,-1.56, -.89,.34, .73,.97, .08],
+        [.70, -.42,1.42,0,   .10,.30, -2.38,.72,-1.52, -.78,-.14,-1.5,  -.90,.34, .66,.9,  .08],
+        [.74, -.44,1.48,0,  -.16,.40, -2.68,.42,-.78,  -.71,-.24,-1.58, -.88,.33, .78,1.0,  .07],
         [.78, -.45,1.52,0,  -.34,.47, -2.84,.17,-.16,  -.68,-.28,-1.62, -.87,.32, .86,1.06, .07],
+        [.83, -.47,1.60,0,  -.52,.53, -2.3,-.22,-.34,  -.63,-.3,-1.58,  -.85,.35, .83,1.05, .06],
         [.88, -.47,1.64,0,  -.60,.55, -1.86,-.44,-.56, -.60,-.30,-1.52, -.83,.37, .78,1.02, .06],
         [1,   -.40,1.72,0,  -.28,.38, -.96,.32,-.72,   -.96,.32,-.56,   -.60,.58, .30,.66, .1]
       ];
@@ -11771,9 +12397,10 @@ function poseTargets(actor,name,t,now){
         /* stretch：站姿看暗號、只小抬腿滑步、轉身少、跨步短 */
         keys[0][5]=.2;keys[0][6]=-.5;keys[0][9]=-.5;
         keys[1]=[.16,-.12,-.05,.03,.3,.14, -.8,-.32,-1.25, -.8,-.3,-1.25, -.3,.4, .05,.3, .07];
-        keys[2]=[.36,-.08,.02,.06,.52,.1, .3,.4,-.45, -1.0,.18,-.55, -.9,1.04, -.02,.38, .1];
-        keys[3][2]=.5;keys[3][4]=.5;
-        keys[4][2]=1.08;keys[6][2]=1.3;keys[7][2]=1.42;keys[8][2]=1.5;
+        keys[2]=[.26,-.09,-.02,.05,.46,.11, -.35,-.02,-.85, -1.0,.16,-.58, -.72,.88, -.01,.36, .09];
+        keys[3]=[.36,-.08,.02,.06,.52,.1, .3,.4,-.45, -1.0,.18,-.55, -.9,1.04, -.02,.38, .1];
+        keys[4][2]=.34;keys[5][2]=.5;keys[5][4]=.5;
+        keys[6][2]=1.08;keys[9][2]=1.3;keys[10][2]=1.42;keys[11][2]=1.5;keys[12][2]=1.58;
       }
     }
     /* 道奇投手機制：Yamamoto 高抬腿＋平衡點停頓、Sasaki 高抬腿、
@@ -11784,22 +12411,23 @@ function poseTargets(actor,name,t,now){
       keys[0][5]=.02;keys[0][1]=-.03;keys[0][4]=.05;
     }
     if(pl&&name==="pitch"){
-      keys[2][12]*=pl.kick;                 /* 跨步腳抬腿高度 */
-      keys[2][1]+=(pl.kick-1)*.22;          /* 重心跟著抬高 */
+      keys[3][12]*=pl.kick;                 /* 跨步腳抬腿高度(平衡點) */
+      keys[2][12]*=(0.55+0.45*pl.kick);
+      keys[3][1]+=(pl.kick-1)*.22;          /* 重心跟著抬高 */
       if(pl.handHigh){ /* 山本：合球在胸前（手套貼胸、從手套上方看打者），分手小、takeback短 */
         keys[0][6]=-.88;keys[0][9]=-.88;keys[0][8]=-1.42;keys[0][11]=-1.42;
         keys[1][6]=-.95;keys[1][9]=-.95;keys[1][8]=-1.5;keys[1][11]=-1.5;
-        keys[2][9]=-1.25;keys[2][11]=-1.0; /* 手套升到下巴高度 */
-        keys[6][7]=.42;keys[7][7]=-.2; /* 低3/4臂槽出手、收向左髖 */
+        keys[3][9]=-1.25;keys[3][11]=-1.0; /* 手套升到下巴高度 */
+        keys[9][7]=.42;keys[10][7]=-.2; /* 低3/4臂槽出手、收向左髖 */
       }
-      if(pl.coil)keys[2][4]*=pl.coil;       /* 平衡點閉合轉身更深 */
-      if(pl.slideStep){keys[1][2]=.30;keys[2][2]=.78;keys[2][13]=.55;keys[3][2]=1.18;keys[2][1]=-.16} /* 前腳貼地滑出、重心早往本壘 */
-      if(pl.stride){keys[5][2]*=pl.stride;keys[6][2]*=pl.stride;keys[7][2]*=pl.stride}
-      if(pl.follow){keys[7][4]*=pl.follow;keys[7][5]*=pl.follow;keys[8][5]*=1.08}
+      if(pl.coil){keys[3][4]*=pl.coil;keys[4][4]*=pl.coil} /* 平衡點肩髖分離更深 */
+      if(pl.slideStep){keys[1][2]=.34;keys[2][2]=.72;keys[3][2]=.98;keys[3][12]=-.4;keys[3][13]=.45;keys[2][13]=.5;keys[4][2]=1.22;keys[3][1]=-.18;keys[2][1]=-.14} /* 山本 slide step:前腳貼地滑出不抬高、重心早往本壘 */
+      if(pl.stride){keys[7][2]*=pl.stride;keys[8][2]*=pl.stride;keys[9][2]*=pl.stride;keys[10][2]*=pl.stride}
+      if(pl.follow){keys[10][4]*=pl.follow;keys[10][5]*=pl.follow;keys[11][5]*=1.08}
       if(pl.armSlot<.85){                   /* 低出手點（Holmes 伸卡） */
-        keys[5][6]=-2.05;keys[5][7]=.85;
-        keys[6][6]=-2.3;keys[6][7]=.62;
-        keys[7][6]=-1.7;keys[7][7]=-.1;
+        keys[7][6]=-2.05;keys[7][7]=.85;
+        keys[9][6]=-2.3;keys[9][7]=.62;
+        keys[10][6]=-1.7;keys[10][7]=-.1;
       }
     }
     let tt=clamp(t,0,1);
@@ -11809,8 +12437,12 @@ function poseTargets(actor,name,t,now){
     while(i<keys.length-2&&tt>keys[i+1][0])i++;
     const A=keys[i],B=keys[i+1];
     const f0=clamp((tt-A[0])/Math.max(.0001,B[0]-A[0]),0,1);
-    const f=f0*f0*(3-2*f0);
-    const V=j=>A[j]+(B[j]-A[j])*f;
+    const P0=keys[Math.max(0,i-1)],P3=keys[Math.min(keys.length-1,i+2)];
+    const V=j=>{ /* Catmull-Rom:關鍵幀之間速度連續,出手幀 t=.78 仍精確落在 key 值 */
+      const a=A[j],b=B[j],m1=(b-P0[j])*.5,m2=(P3[j]-a)*.5;
+      const f2=f0*f0,f3=f2*f0;
+      return (2*f3-3*f2+1)*a+(f3-2*f2+f0)*m1+(-2*f3+3*f2)*b+(f3-f2)*m2;
+    };
     p.bodyY=V(1);p.bodyZ=V(2);p.bodyX=-sd*V(3);
     const yawAmt=V(4);
     /* 閉合轉身：手套肩朝本壘、胸口朝側邊（右投朝三壘側、左投朝一壘側）。
@@ -12043,6 +12675,7 @@ function applyPose(actor,name,t,now,dt){
   const c=actor.cur;
   actor.body.position.set(c.bodyX||0,c.bodyY,c.bodyZ||0);
   actor.body.rotation.x=c.bodyPitch;
+  actor.body.rotation.y=c.bodyYaw||0;
   actor.upper.rotation.y=c.upperYaw;
   actor.upper.rotation.x=c.upperPitch;
   actor.headG.rotation.x=c.headPitch;
@@ -12085,7 +12718,7 @@ function ensureScene(){
     renderer.shadowMap.enabled=true;
     renderer.shadowMap.type=THREE.PCFShadowMap;
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure=1.08;
+    renderer.toneMappingExposure=1.16; /* fit60 夜間泛光 */
     if(THREE.SRGBColorSpace)renderer.outputColorSpace=THREE.SRGBColorSpace;
     scene=new THREE.Scene();
     camera=new THREE.PerspectiveCamera(42,16/9,.5,2400);
@@ -12327,7 +12960,7 @@ function pitchPathPos(fx,fy,bx,by,e){
 }
 /* 投球動作中球在投球手裡的位置（合球→後拉藏球→過頭出手） */
 function handBallPos(t){
-  try{const lk=dodgerLook(curPitcher().name);
+  try{const lk=starLook(curPitcher().name);
     if(lk&&lk.pitch)t=pitchTimeWarp(t,G&&G.bases.some(Boolean)?{pause:lk.pitch.pause*.4}:lk.pitch);
   }catch(_){}
   /* 球貼在投球手手掌實際位置(模型手部世界座標),出手瞬間從手離開 */
@@ -13123,10 +13756,21 @@ function desiredCamera(now){
     return{cat:"field",pos:[bp2.x*.72,38,bp2.z+82],look:[bp2.x,1,bp2.z-4],fov:46};
   }
   if((G.phase==="field"||G.replayCam)&&sim&&(sim.closeCamUntil>now||G.replayCam)){
-    const cb=BASE_XZ[(G.replayCam&&G.replayCam.base)||sim.closeCamBase||1];
+    /* fit60 close play 低角度:站在界外區沿壘線看,壘包/跑者/接球野手/球入鏡,
+       背景看得到看台建築與休息區(照使用者截圖構圖) */
+    const _base=(G.replayCam&&G.replayCam.base)||sim.closeCamBase||1;
+    const cb=BASE_XZ[_base];
     const ang=G.replayCam?G.replayCam.angle:0;
-    const _d=G.replayCam&&G.replayCam.dist?G.replayCam.dist:34,_h=G.replayCam&&G.replayCam.h?G.replayCam.h:16;
-    return{cat:"closePlay",pos:[cb.x+Math.sin(ang)*_d,_h,cb.z+_d*Math.cos(ang)],look:[cb.x,2,cb.z],fov:38}; /* fit54:重播兩角度近距離 */
+    const _d=G.replayCam&&G.replayCam.dist?G.replayCam.dist:31,
+      _h=G.replayCam&&G.replayCam.h?G.replayCam.h*.72:6.8;
+    const dirs={1:[.82,.58],2:[.55,.84],3:[-.82,.58],0:[.72,.7]};
+    const dv=dirs[_base]||dirs[1];
+    const ca=Math.cos(ang),sa=Math.sin(ang);
+    const dx=dv[0]*ca+dv[1]*sa,dz=-dv[0]*sa+dv[1]*ca;
+    const lookOff={1:[-4.5,3.2],2:[0,4],3:[4.5,3.2],0:[-2,-2]}[_base]||[0,0];
+    return{cat:"closePlay",
+      pos:[cb.x+dx*_d,_h,cb.z+dz*_d],
+      look:[cb.x+lookOff[0],2.3,cb.z+lookOff[1]],fov:40};
   }
   if(G.phase==="field"&&sim){
     /* 守備/跑壘：鏡頭拉近跟球與主角，不再是小小的人看全場 */
@@ -13140,13 +13784,13 @@ function desiredCamera(now){
     const radial=Math.hypot(b.x,b.z);
     if(b.state==="held"){
       const holder=sim.fielders.find(f=>f.key===sim.holderKey);
-      fx=holder?holder.x*.6:b.x;fz=holder?holder.z*.6-14:b.z;dist=76;hgt=48;
+      fx=holder?holder.x*.6:b.x;fz=holder?holder.z*.6-14:b.z;dist=76;hgt=40; /* fit60 略降角度 */
     }else{
       fx=b.x+(b.vx||0)*.16;fz=b.z+(b.vz||0)*.16;
       const _la=sim.contact.la;
       lookY=_la<8?0:_la<16?Math.min(b.y||0,14)*.4:Math.min(b.y||0,26)*.55;
       dist=clamp(44+radial*.20,44,84);
-      hgt=clamp(28+radial*.15,28,56)*(_la<8?.58:_la<16?.78:1); /* 滾地低鏡頭貼地追,高飛才拉高 */
+      hgt=clamp(24+radial*.13,24,50)*(_la<8?.58:_la<16?.78:1); /* fit60 略降角度,滾地低鏡頭貼地追 */
       if(sim.hr){dist=88;hgt=54}
     }
     return{cat:"field",
@@ -13183,7 +13827,7 @@ function desiredCamera(now){
     return{cat:"bat",pos:[0,3.4,15],look:[side*.8,1.95,-20],fov:18}; /* fit55:還原使用者認可的打擊構圖,不再動 */
   }
   if(G.phase==="intro"||G.phase==="over")
-    return{cat:"wide",pos:[0,68,98],look:[0,0,-92],fov:46};
+    return{cat:"wide",pos:[0,52,104],look:[0,2,-92],fov:46}; /* fit60 低角度看夜間球場 */
   /* 投球：中外野長焦轉播鏡頭（照 The Show 投球構圖）：鏡頭拉到
      本壘後方 220 呎、用 1.72° 長焦壓縮距離。上一版拉太近，
      zone 雖有 29% 但打者頭腳被裁出畫面；好球帶高只有打者
@@ -13215,6 +13859,21 @@ function drawScene(now){
     buildWall();
     updateScoreboard();
     syncActors(now,dt);
+    /* fit60 細節 LOD:遠處球員關細節件省 draw call,近景全開 */
+    if(actors){
+      const _all=[actors.batter,actors.umpire,...Object.values(actors.fielders),
+        ...actors.runners,...actors.greeters];
+      _all.forEach(a=>{
+        if(!a.group.visible)return;
+        const near=camPos.distanceTo(a.group.position)<175;
+        if(a._lodNear===near)return;
+        a._lodNear=near;
+        a.detail.forEach(m=>{
+          if(m.userData.cond)return;
+          m.visible=near&&(a._detailMode==="full"||!!m.userData.core);
+        });
+      });
+    }
     const dc=desiredCamera(now);
     const targetPos=new THREE.Vector3(dc.pos[0],dc.pos[1],dc.pos[2]);
     const targetLook=new THREE.Vector3(dc.look[0],dc.look[1],dc.look[2]);
