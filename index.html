@@ -10715,11 +10715,11 @@ function grassTexture(){
   return canvasTex(512,512,(g,w,h)=>{
     const bands=4,bw=w/bands;
     for(let i=0;i<bands;i++){
-      g.fillStyle=i%2?"#1b6531":"#175c2b";
+      g.fillStyle=i%2?"#14452a":"#113d25";
       g.fillRect(i*bw,0,bw,h);
       const gr=g.createLinearGradient(i*bw,0,(i+1)*bw,0);
       gr.addColorStop(0,"rgba(0,30,8,.10)");
-      gr.addColorStop(.5,"rgba(235,255,220,.045)");
+      gr.addColorStop(.5,"rgba(210,240,225,.028)");
       gr.addColorStop(1,"rgba(0,30,8,.10)");
       g.fillStyle=gr;g.fillRect(i*bw,0,bw,h);
     }
@@ -10772,8 +10772,8 @@ function dirtTexture(base){
 function crowdTexture(){
   /* fit60b:觀眾縮小+壓暗降飽和,夜間看台不再一排亮圓臉 */
   return canvasTex(1024,256,(g,w,h)=>{
-    g.fillStyle="#24497c";g.fillRect(0,0,w,h);
-    const cols=["#aeb8c6","#aeb8c6","#b06a34","#8fa8c4","#2a4266","#b8b0a0","#5f82a8","#8c3d46","#3d5a4a"];
+    g.fillStyle="#14263f";g.fillRect(0,0,w,h);
+    const cols=["#7e8a9c","#7e8a9c","#7d4c28","#647e9c","#1e304e","#857d6e","#425e7c","#5f2c34","#2a4234"];
     const skins=["#c9a37e","#b98c64","#a1734e","#855636","#654026"];
     const rows=11,perRow=132;
     for(let row=0;row<rows;row++){
@@ -10848,8 +10848,8 @@ function buildStadium(){
     moon.position.set(-620,520,-760);S3.add(moon);
   }
   /* lights:泛光燈主光(暖白,高角度)+冷色天空補光,打擊判讀亮度維持 */
-  S3.add(new THREE.HemisphereLight(0x7ea6dc,0x163d24,.84));
-  const sun=new THREE.DirectionalLight(0xfff1da,2.9);
+  S3.add(new THREE.HemisphereLight(0x6d92c8,0x0c2818,.58));
+  const sun=new THREE.DirectionalLight(0xfff1da,2.72);
   sun.position.set(210,340,60);sun.castShadow=true;
   sun.shadow.mapSize.set(1024,1024);
   sun.shadow.camera.left=-240;sun.shadow.camera.right=240;
@@ -10867,7 +10867,7 @@ function buildStadium(){
   const grassTex=grassTexture();
   grassTex.wrapS=grassTex.wrapT=THREE.RepeatWrapping;grassTex.repeat.set(14,14);
   const grass=new THREE.Mesh(new THREE.CircleGeometry(560,72),
-    new THREE.MeshStandardMaterial({map:grassTex,roughness:.94}));
+    new THREE.MeshStandardMaterial({map:grassTex,color:0x8fb0a0,roughness:.94}));
   grass.rotation.x=-Math.PI/2;grass.position.y=-.03;grass.receiveShadow=true;
   S3.add(grass);
   const dirtTex=dirtTexture("#7d4a2a");
@@ -10885,7 +10885,7 @@ function buildStadium(){
   };
   const infGrassTex=grassTexture();infGrassTex.wrapS=infGrassTex.wrapT=THREE.RepeatWrapping;infGrassTex.repeat.set(.016,.016); /* ShapeGeometry uv=呎 */
   const infGrass=new THREE.Mesh(new THREE.ShapeGeometry(diamondShape(1.06)),
-    new THREE.MeshStandardMaterial({map:infGrassTex,roughness:.94}));
+    new THREE.MeshStandardMaterial({map:infGrassTex,color:0x8fb0a0,roughness:.94}));
   infGrass.rotation.x=-Math.PI/2;infGrass.position.y=.03;infGrass.receiveShadow=true;S3.add(infGrass);
   [1,2,3].forEach(i=>{
     const dc=new THREE.Mesh(new THREE.CircleGeometry(8.5,32),dirtMat);
@@ -10973,7 +10973,7 @@ function buildStadium(){
   /* 立面觀眾貼圖補密度:instanced 人形在前,貼圖排在後,不再稀疏像積木 */
   const riserTex=crowdTexture();
   riserTex.wrapS=riserTex.wrapT=THREE.RepeatWrapping;
-  const riserMat=new THREE.MeshStandardMaterial({map:riserTex,color:0xaeb8c8,roughness:.95,side:THREE.DoubleSide});
+  const riserMat=new THREE.MeshStandardMaterial({map:riserTex,color:0x76859c,roughness:.95,side:THREE.DoubleSide});
   const stepStand=(a0,a1,r0,y0,rows,depth,rise,spacing)=>{
     const qc=quadCollector();
     const rPos=[],rUv=[];
@@ -10985,7 +10985,7 @@ function buildStadium(){
         const aisle=Math.abs(((aa+.14)%0.28)-.14)<.018;
         /* tread 座位平台(藍色座椅排,走道處水泥色) */
         qc.quad(arcPt(aa,r,y),arcPt(ab,r,y),arcPt(ab,r+depth,y),arcPt(aa,r+depth,y),
-          aisle?0x6d7a8a:(row%2?0x1d4068:0x234a76));
+          aisle?0x4d5866:(row%2?0x122a4a:0x163258));
         /* riser 立面:觀眾貼圖一排(走道水泥) */
         if(aisle){
           qc.quad(arcPt(aa,r+depth,y),arcPt(ab,r+depth,y),
@@ -11066,12 +11066,12 @@ function buildStadium(){
     S3.add(posts);
   };
   /* 本壘後+兩側下層(碗狀包到界外區)/上層 */
-  stepStand(-1.32,1.32,96,5,13,3.4,2.3,8.6);
-  stepStand(-1.18,1.18,150,44,11,3.6,2.6,9.2);
+  stepStand(-1.32,1.32,96,5,13,3.4,2.3,12.4);
+  stepStand(-1.18,1.18,150,44,11,3.6,2.6,13.2);
   /* 外野三層 */
-  stepStand(Math.PI-1.16,Math.PI+1.16,452,15,9,4.2,2.9,18);
-  stepStand(Math.PI-1.10,Math.PI+1.10,502,50,9,4.4,3.1,19);
-  stepStand(Math.PI-1.02,Math.PI+1.02,556,88,7,4.6,3.3,20);
+  stepStand(Math.PI-1.16,Math.PI+1.16,452,15,9,4.2,2.9,26);
+  stepStand(Math.PI-1.10,Math.PI+1.10,502,50,9,4.4,3.1,27);
+  stepStand(Math.PI-1.02,Math.PI+1.02,556,88,7,4.6,3.3,29);
   /* 包廂玻璃層(窗框+暖色室內光)+廣告帶 */
   const suiteTex=canvasTex(1024,128,(g,w,h)=>{
     g.fillStyle="#101c30";g.fillRect(0,0,w,h);
@@ -11089,7 +11089,7 @@ function buildStadium(){
   });
   suiteTex.wrapS=THREE.RepeatWrapping;
   const suiteMat=new THREE.MeshStandardMaterial({map:suiteTex,roughness:.25,metalness:.35,
-    emissive:0x664422,emissiveIntensity:.5});
+    emissive:0x7a5024,emissiveIntensity:.72});
   ribbon(-1.22,1.22,144,33.5,43.5,suiteMat,3);
   ribbon(Math.PI-1.08,Math.PI+1.08,494,39,49,suiteMat,4);
   const fasciaTex=adTexture("THE SHOW 26","#0d2c52");
@@ -11228,8 +11228,8 @@ function buildStadium(){
         const cross=box(11,.5,.5,steel,0,16+i*23,0);tower.add(cross);
       }
       const headFrame=box(46,24,2.6,mat(0x16263f,.6,.3),0,176,-1);tower.add(headFrame);
-      const glow=glowSprite("rgba(200,230,255,.55)",210);
-      const glowCore=glowSprite("rgba(240,250,255,.85)",84);
+      const glow=glowSprite("rgba(200,230,255,.62)",270);
+      const glowCore=glowSprite("rgba(240,250,255,.9)",104);
       glowCore.position.set(0,176,5);tower.add(glowCore);
       glow.position.set(0,176,4);tower.add(glow);
       tower.updateMatrixWorld(true);
@@ -11249,7 +11249,7 @@ function buildStadium(){
   }
   { /* fit60b 遠處泛光光暈:守備/close play 畫面也看得到夜間燈光 */
     [[-270,128,-400],[270,128,-400],[0,150,-470]].forEach(pt=>{
-      const halo=glowSprite("rgba(190,222,255,.34)",300);
+      const halo=glowSprite("rgba(190,222,255,.44)",350);
       halo.position.set(pt[0],pt[1],pt[2]);S3.add(halo);
     });
   }
@@ -11322,7 +11322,7 @@ function buildWall(){
     return geo;
   };
   const front=new THREE.Mesh(ribbon(0,wallH,0),
-    new THREE.MeshStandardMaterial({map:adTex,color:0xb8c0ca,roughness:.85,side:THREE.DoubleSide}));
+    new THREE.MeshStandardMaterial({map:adTex,color:0x8792a4,roughness:.85,side:THREE.DoubleSide}));
   front.receiveShadow=true;wallGroup.add(front);
   /* 黃色上緣：水平蓋住牆厚，連續一條 */
   const capPos=[],capIdx=[];
@@ -13744,16 +13744,16 @@ function desiredCamera(now){
   if(G.foulAnim&&now<G.foulAnim.t0+G.foulAnim.dur+650){
     /* 界外球鏡頭跟球飛向界外區,看得出是界外 */
     const bp=currentBallPos(now);
-    return{cat:"foul",pos:[bp.x*.45,38+Math.min(18,bp.y*.5),bp.z+92],
-      look:[bp.x,Math.max(1,bp.y*.72),bp.z-4],fov:46};
+    return{cat:"foul",pos:[bp.x*.5,29+Math.min(14,bp.y*.42),bp.z+74],
+      look:[bp.x,Math.max(1,bp.y*.72),bp.z-4],fov:42};
   }
   if(G.phase==="field"&&sim&&sim.hr){
     /* audit23:全壘打確認後鏡頭跟打者繞壘,回本壘拉全景看迎接 */
     const bat=sim.runners.find(r=>r.isBatter);
     const bp2=bat?basePosAt(clamp(bat.progress,0,4)):{x:0,z:0};
     if(bat&&(bat.state==="scored"||bat.progress>3.4))
-      return{cat:"field",pos:[0,40,74],look:[0,1,-6],fov:46};
-    return{cat:"field",pos:[bp2.x*.72,38,bp2.z+82],look:[bp2.x,1,bp2.z-4],fov:46};
+      return{cat:"field",pos:[0,29,62],look:[0,1,-8],fov:42};
+    return{cat:"field",pos:[bp2.x*.8,25,bp2.z+60],look:[bp2.x,1,bp2.z-5],fov:42};
   }
   if((G.phase==="field"||G.replayCam)&&sim&&(sim.closeCamUntil>now||G.replayCam)){
     /* fit60 close play 低角度:站在界外區沿壘線看,壘包/跑者/接球野手/球入鏡,
@@ -13784,21 +13784,21 @@ function desiredCamera(now){
     const radial=Math.hypot(b.x,b.z);
     if(b.state==="held"){
       const holder=sim.fielders.find(f=>f.key===sim.holderKey);
-      fx=holder?holder.x*.6:b.x;fz=holder?holder.z*.6-14:b.z;dist=76;hgt=40; /* fit60 略降角度 */
+      fx=holder?holder.x*.62:b.x;fz=holder?holder.z*.62-12:b.z;dist=56;hgt=26; /* fit61 持球中低角度拉近 */
     }else{
       fx=b.x+(b.vx||0)*.16;fz=b.z+(b.vz||0)*.16;
       const _la=sim.contact.la;
       lookY=_la<8?0:_la<16?Math.min(b.y||0,14)*.4:Math.min(b.y||0,26)*.55;
-      dist=clamp(44+radial*.20,44,84);
-      hgt=clamp(24+radial*.13,24,50)*(_la<8?.58:_la<16?.78:1); /* fit60 略降角度,滾地低鏡頭貼地追 */
-      if(sim.hr){dist=88;hgt=54}
+      dist=clamp(37+radial*.125,37,61);
+      hgt=clamp(16+radial*.072,16,33)*(_la<8?.6:_la<16?.8:1); /* fit61 中低角度跟球,人物明顯變大 */
+      if(sim.hr){dist=68;hgt=37}
     }
     return{cat:"field",
-      pos:[fx*.78,hgt,fz+dist],
-      look:[fx,lookY,fz-6],fov:46};
+      pos:[fx*.86,hgt,fz+dist],
+      look:[fx,lookY,fz-10],fov:41};
   }
   if(G.phase==="steal"||G.phase==="pickoff")
-    return{cat:"infield",pos:[0,44,62],look:[0,0,-52],fov:44};
+    return{cat:"infield",pos:[0,31,53],look:[0,0,-52],fov:42};
   if(userBatting()){
     const side=batterSideSign(curBatter());
     let zoom=0;
@@ -13865,7 +13865,7 @@ function drawScene(now){
         ...actors.runners,...actors.greeters];
       _all.forEach(a=>{
         if(!a.group.visible)return;
-        const near=camPos.distanceTo(a.group.position)<175;
+        const near=camPos.distanceTo(a.group.position)<360; /* fit61 守備視角人物細節全開 */
         if(a._lodNear===near)return;
         a._lodNear=near;
         a.detail.forEach(m=>{
