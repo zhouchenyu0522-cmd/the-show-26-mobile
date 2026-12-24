@@ -981,6 +981,16 @@ td{padding:6px 7px}
 /* ABS：3D 人物先演（拍頭盔→主審受理→原投球軌跡重播→主審宣布），
    板面只佔上下兩條，不蓋住場上動畫 */
 #absOverlay{position:absolute;inset:0;z-index:20;pointer-events:none}
+/* fit71 近球放大特寫:接觸點放大鏡,球邊與邊線間隙/重疊一眼看清 */
+#absZoom{position:absolute;right:16px;top:50%;transform:translateY(-50%) scale(.85);width:196px;
+  background:rgba(4,14,30,.92);border:2px solid rgba(245,197,66,.85);border-radius:14px;
+  padding:6px 6px 4px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;
+  box-shadow:0 14px 40px rgba(0,0,0,.65)}
+#absZoom.on{opacity:1;transform:translateY(-50%) scale(1)}
+#absZoom .azTitle{font-size:11px;font-weight:900;color:#ffe45e;text-align:center;letter-spacing:.08em}
+#absZoom svg{display:block;width:100%;height:168px}
+#absZoom .azLabel{font-size:13.5px;font-weight:900;color:#fff;text-align:center;line-height:1.25;padding:2px 0 3px}
+#absZoom .azLabel b{color:#ffe45e}
 #stage.absMode #swingBtns,#stage.absMode #guessRow,#stage.absMode #stickZone,#stage.absMode #matchup,#stage.absMode #pauseBtn,#stage.absMode #pitchPanel,#stage.absMode #pulsePad,#stage.absMode #pinpointPad,#stage.absMode #pitchLegend,#stage.absMode #pzSelectHint,#stage.absMode #playPrompt,#stage.absMode #scorebug,#stage.absMode #challengeBtn,#stage.absMode #stealBtn,#stage.absMode #batMenu,#stage.absMode #batMenuBtn{display:none!important}
 #absBoard{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:min(620px,94%);
   background:linear-gradient(180deg,rgba(10,28,54,.94),rgba(5,15,34,.92));
@@ -1099,7 +1109,7 @@ td{padding:6px 7px}
 #hitPanel .hpZone .pd.S{background:#e31837}#hitPanel .hpZone .pd.B{background:#1d9e57}
 #hitPanel .hpZone .pd.X{background:#e07f12}#hitPanel .hpZone .pd.F{background:#5b7ba3}
 #hitPanel .hpZone .pd.H{background:#f5c542;color:#2c1f02}
-#hitPanel .hpZone .pd.last{outline:2.5px solid #ffe45e;outline-offset:1px;z-index:2}
+#hitPanel .hpZone .pd.last{outline:none;box-shadow:inset 0 0 0 2px #ffe45e;z-index:2} /* fit71 黃圈內嵌不外擴,球不假黏線 */
 #hitPanel .hpZone .pdPci{position:absolute;width:18px;height:34px;z-index:3;pointer-events:none;
   filter:drop-shadow(0 1px 3px rgba(0,0,0,.65))}
 #hitPanel .hpZone .pdPci i{position:absolute;left:50%;display:block;transform:translate(-50%,-50%) rotate(45deg);
@@ -2426,7 +2436,7 @@ input[type=range]{height:30px}
 /* 左下直式面板照參考圖:寬118 高約200 (0.59:1),深藍底;
    上屬性條+球員小圖,守位左右打姓名,release/timing,九宮格,球種球速。
    上一球顯示矩陣不變(挑戰窗口藏落點)。 */
-#hitPanel{width:118px!important;left:6px!important;bottom:6px!important;padding:0;
+#hitPanel{width:118px!important;left:max(56px,calc(env(safe-area-inset-left,0px) + 8px))!important;bottom:6px!important;padding:0; /* fit71 避動態島 */
   background:linear-gradient(180deg,#0d2148,#081631); /* JS 依打者隊色覆寫 */
   border:1.5px solid rgba(126,180,255,.45);border-radius:4px;overflow:hidden}
 #hitPanel .hpTop{display:flex!important;flex-direction:row;gap:6px;padding:6px 7px 2px;align-items:flex-start}
@@ -3044,6 +3054,9 @@ html,body{height:100%;overflow:hidden;background:#040a17}
 #stage.transHud #scorebug,#stage.transHud #hitPanel{display:none!important}
 /* fit69 左下面板內容158px>固定高150px,停頓看落點時底部球種列被裁;九宮格收高 */
 #hitPanel .hpZone{height:50px!important}
+/* fit71 左下避動態島+九宮格真比例(62x72,球徑2.9/17,垂直不壓縮假黏線) */
+#hitPanel,#stage.modePitch.batL #hitPanel{left:max(56px,calc(env(safe-area-inset-left,0px) + 8px))!important}
+#hitPanel .hpZone{width:50px!important;height:58px!important;flex:none;border:none!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.9)} /* 50x58真比例,框線inset不吃座標 */
 </style>
 
 <div id="landscapeRoot">
@@ -3482,6 +3495,7 @@ html,body{height:100%;overflow:hidden;background:#040a17}
         </div>
       </div>
       <div id="absCard"><div class="absLogo">ABS <b>CHALLENGE</b></div><div class="absTeamBig" id="absCardTeam">NYY</div><div class="absCardSub" id="absCardSub">—</div></div>
+      <div id="absZoom"><div class="azTitle">🔍 接觸點放大</div><svg viewBox="0 0 200 180"><rect id="azZone" fill="rgba(27,106,201,.20)" stroke="#fff" stroke-width="3"/><circle id="azBall" r="26" fill="#f4f6f9" stroke="rgba(190,30,45,.9)" stroke-width="2.5"/><path id="azSeam" fill="none" stroke="rgba(190,30,45,.75)" stroke-width="2"/></svg><div class="azLabel" id="azLabel"></div></div>
       <div id="absCaption">—</div>
       <div id="absResultWrap"><div id="absResultCard"><div id="absResult"></div><div id="absCount"></div></div></div>
     </div>
@@ -7266,14 +7280,14 @@ function doChallenge(byUser){
    拍頭盔/面罩(0.9s) → 主審受理(0.7s) → 轉播圖卡(0.8s) →
    原球軌跡飛進好球帶矩形(2.9s) → 黏線暫停放大(1.2s) →
    CALL CONFIRMED/OVERTURNED + 新球數(1.5s)。 */
-const ABS_TOTAL_MS=5600;
+const ABS_TOTAL_MS=8000; /* fit71 ABS放慢總長8秒看得清截得到 */
 function absStageOf(a){
   /* v2 精簡四段（約 5.6 秒）：拍頭盔 → 好球帶重播 → 緩推停格 → 宣布 */
   const el=performance.now()-a.t0;
-  if(el<1000)return{stage:"tap",el,t:el/1000};
-  if(el<3000)return{stage:"replay",el,t:clamp((el-1000)/2000,0,1)};
-  if(el<4100)return{stage:"freeze",el,t:(el-3000)/1100};
-  return{stage:"announce",el,t:clamp((el-4100)/1500,0,1)};
+  if(el<1200)return{stage:"tap",el,t:el/1200};
+  if(el<3800)return{stage:"replay",el,t:clamp((el-1200)/2600,0,1)};
+  if(el<5800)return{stage:"freeze",el,t:(el-3800)/2000}; /* fit71 近球特寫停2秒 */
+  return{stage:"announce",el,t:clamp((el-5800)/2200,0,1)}; /* fit71 宣布停2.2秒 */
 }
 function updateAbsOverlay(){
   const a=G&&G.absAnim;if(!a)return;
@@ -7292,6 +7306,24 @@ function updateAbsOverlay(){
   else cap="";
   if(cap!==a.caption){a.caption=cap;$("#absCaption").innerHTML=cap;
     $("#absCaption").style.display=cap?"":"none"}
+  {const az=$("#absZoom");
+   const showAz=a.closeCall&&(st.stage==="freeze"||st.stage==="announce");
+   az.classList.toggle("on",!!showAz);
+   if(showAz){
+     const zg2=zoneGeom(curBatter()),hhIn=zg2.hh*12;
+     const xIn=pc.fx*8.5,yIn=pc.fy*hhIn;
+     const clx=clamp(xIn,-8.5,8.5),cly=clamp(yIn,-hhIn,hhIn),SC=18,CX=100,CY=90;
+     const zr=$("#azZone");
+     zr.setAttribute("x",CX+(-8.5-clx)*SC);zr.setAttribute("y",CY-(hhIn-cly)*SC);
+     zr.setAttribute("width",17*SC);zr.setAttribute("height",2*hhIn*SC);
+     const bx2=CX+(xIn-clx)*SC,by2=CY-(yIn-cly)*SC,bc=$("#azBall");
+     bc.setAttribute("cx",bx2);bc.setAttribute("cy",by2);bc.setAttribute("r",1.45*SC);
+     $("#azSeam").setAttribute("d","M"+(bx2-13)+" "+(by2-22)+" Q"+(bx2-4)+" "+by2+" "+(bx2-13)+" "+(by2+22)+
+       " M"+(bx2+13)+" "+(by2-22)+" Q"+(bx2+4)+" "+by2+" "+(bx2+13)+" "+(by2+22));
+     $("#azLabel").innerHTML=pc.absStrike
+       ?"球邊壓線 <b>"+Math.min(a.marginIn||0,2.9).toFixed(1)+" 吋</b> · 碰到 = 好球"
+       :"差 <b>"+(a.edgeIn||0).toFixed(1)+" 吋</b> · 沒碰到 = 壞球";
+   }}
   if(st.stage==="tap"&&!a._acceptSfx){a._acceptSfx=true;sfx.absSting()}
   if(st.stage==="replay"&&!a._replaySfx){a._replaySfx=true;sfx.crowdMurmur()}
   if(st.stage==="announce"){
@@ -8858,7 +8890,7 @@ function renderHitPanel(){
   const hist=(G.pitchHistory&&G.pitchHistory.length)?G.pitchHistory:(G.prevPitchDot?[G.prevPitchDot]:[]);
   panel.classList.toggle("absReveal",!!G.absRevealed); /* audit8:顯示矩陣,面板本身不空白 */
   const hpz=$("#hpZone"),zgMini=zoneGeom(batter);
-  hpz.style.aspectRatio="auto";hpz.style.height="72px"; /* audit10: 九宮格固定高,不依打者身高上下伸縮 */
+  hpz.style.aspectRatio="auto";hpz.style.width="50px";hpz.style.height="58px"; /* fit71 左下框50x58真比例,球徑2.9/17,黏線視覺=判定 */
   const dotPx=Math.max(7,(hpz.offsetWidth||54)*2.9/17);
   hpz.innerHTML=(hist.length?hist.map((d,i)=>{
     if(i===hist.length-1&&!G.absRevealed)return ""; /* 窗口/宣布前藏上一球落點 */
@@ -12785,9 +12817,9 @@ function recolorActor(actor,team,player,opts){
       fg.fillText(opts.away?"Los Angeles":"Dodgers",256,238);
     }else{
       let _ff=150;fg.font="italic 800 "+_ff+"px 'Barlow Condensed',sans-serif";
-      while(fg.measureText(team.abbr).width>400&&_ff>50){_ff-=10;
+      while(fg.measureText(team.abbr||"").width>400&&_ff>50){_ff-=10;
         fg.font="italic 800 "+_ff+"px 'Barlow Condensed',sans-serif"}
-      fg.fillText(team.abbr,256,238);
+      fg.fillText(team.abbr||"",256,238);
     }
     fg.lineWidth=10;
     fg.beginPath();fg.moveTo(66,300);fg.quadraticCurveTo(256,348,452,278);fg.stroke();
@@ -12807,9 +12839,9 @@ function recolorActor(actor,team,player,opts){
       lg.fillText("A",102,52);
     }else{
       let _ll=72;lg.font="800 "+_ll+"px 'Barlow Condensed',sans-serif";
-      while(lg.measureText(team.abbr).width>140&&_ll>28){_ll-=6;
+      while(lg.measureText(team.abbr||"").width>140&&_ll>28){_ll-=6;
         lg.font="800 "+_ll+"px 'Barlow Condensed',sans-serif"}
-      lg.fillText(team.abbr,80,62);
+      lg.fillText(team.abbr||"",80,62);
     }
     actor.logoTex.needsUpdate=true;
     actor.capLogo.visible=!opts.helmet&&!opts.catcher;
@@ -12958,9 +12990,9 @@ function recolorActor(actor,team,player,opts){
     fg.beginPath();fg.moveTo(196,26);fg.lineTo(256,96);fg.lineTo(316,26);fg.stroke();
     fg.fillStyle=ink;
     let _fs=120;fg.font="italic 800 "+_fs+"px 'Barlow Condensed',sans-serif";
-    while(fg.measureText(team.abbr).width>380&&_fs>40){_fs-=8;
+    while(fg.measureText(team.abbr||"").width>380&&_fs>40){_fs-=8;
       fg.font="italic 800 "+_fs+"px 'Barlow Condensed',sans-serif"}
-    fg.fillText(team.abbr,256,240);
+    fg.fillText(team.abbr||"",256,240);
     fg.font="800 84px 'Barlow Condensed',sans-serif";
     fg.textAlign="left";fg.fillText(String(num),86,410);
     actor.frontTex.needsUpdate=true;
@@ -12972,9 +13004,9 @@ function recolorActor(actor,team,player,opts){
     lg.fillStyle=lum2>.55?"#101828":"#ffffff";
     lg.textAlign="center";lg.textBaseline="middle";
     let _ls=72;lg.font="800 "+_ls+"px 'Barlow Condensed',sans-serif";
-    while(lg.measureText(team.abbr).width>140&&_ls>28){_ls-=6;
+    while(lg.measureText(team.abbr||"").width>140&&_ls>28){_ls-=6;
       lg.font="800 "+_ls+"px 'Barlow Condensed',sans-serif"}
-    lg.fillText(team.abbr,80,62);
+    lg.fillText(team.abbr||"",80,62);
     actor.logoTex.needsUpdate=true;
     actor.capLogo.visible=!opts.helmet&&!opts.catcher;
     actor.helmetLogo.visible=!!opts.helmet||!!opts.catcher;
@@ -13895,7 +13927,7 @@ function syncActors(now,dt){
     G.bases.forEach((r,i)=>{
       if(r)recolorActor(actors.runners[i],batTeam,r,{helmet:true,away:battingSide()==="away"});
     });
-    recolorActor(actors.umpire,{c1:"#141a24",c2:"#2a3444"},{name:"Umpire",ovr:80},{});
+    recolorActor(actors.umpire,{c1:"#141a24",c2:"#2a3444",abbr:"UMPIRE"},{name:"Umpire",ovr:80},{}); /* fit71 主審衣服不再undefined */
   }
   const sim=G.field,inField=sim&&(G.phase==="field"||G.closeReplay);
   /* fit63 打擊畫面打者/投手視覺放大12%(鏡頭不變),守備play回復原比例 */
@@ -14478,7 +14510,7 @@ function zoneOverlayGeom(){
           const _foot=proj(_bp.x,0,_bp.z),_head=proj(_bp.x,zg.heightIn/12,_bp.z);
           const _batterPx=Math.abs(_foot.y-_head.y);
           const _zh0=zh;
-          zh=clamp(_batterPx*.37,H*.18,H*.50);
+          zh=clamp(_batterPx*.37,userBatting()?H*.18:H*.30,H*.50); /* fit71 投球框保底30% */
           G._zoneVisMul=zh/Math.max(1,_zh0);
           G._zoneBatterPx=_batterPx; /* 量測:框高/打者投影身高 */
           zw=zh*_ratio;
@@ -14600,8 +14632,8 @@ function updateZoneOverlay(now){
     const pts=[];
     for(let i=0;i<=16;i++){
       const ee=i/16;
-      const fx=(fxAim-bxb*1.7)*ee+bxb*1.7*Math.pow(ee,3.4); /* audit13:預覽位移與飛行一致放大 */
-      const fy=1.9+(fyAim+pt.by*1.55-1.9)*ee-pt.by*1.55*Math.pow(ee,3.4);
+      const fx=(fxAim-bxb*1.15)*ee+bxb*1.15*Math.pow(ee,2.6); /* fit71 軌跡弧線收斂正常彎進框 */
+      const fy=1.45+(fyAim+pt.by*1.1-1.45)*ee-pt.by*1.1*Math.pow(ee,2.6);
       pts.push(X(fx).toFixed(1)+","+Y(fy).toFixed(1));
     }
     trailPts=pts.join(" ");
