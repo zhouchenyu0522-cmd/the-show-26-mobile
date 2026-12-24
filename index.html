@@ -147,6 +147,122 @@ html,body{background:#040a17;margin:0;padding:0;color-scheme:dark}
 body #stage #scorebug{left:14px!important;max-width:calc(100% - 28px)!important}
 body #stage #hitPanel{left:max(38px,calc(env(safe-area-inset-left,0px) - 18px))!important}
 </style>
+<style id="fit75">
+/* fit75 PC主選單:說明兩行完整、hero文字欄不溢出裁切、標籤與繼續按鈕完整 */
+#homeHero .txt{width:100%;max-width:100%;box-sizing:border-box}
+body.pcWide #homeHero .txt{width:100%!important;max-width:100%!important;box-sizing:border-box;padding:10px 16px!important}
+body.pcWide #homeHero h2{font-size:36px!important}
+body.pcWide #homeHero p{font-size:11.5px!important;line-height:1.4!important}
+body.pcWide .chiprow{margin-top:7px!important;gap:4px!important}
+body.pcWide .chip{font-size:10.5px!important;padding:3px 7px!important;white-space:nowrap}
+body.pcWide #continueGameBtn{width:auto!important;flex:1 1 280px;box-sizing:border-box;white-space:normal;min-height:34px}
+#continueGameBtn{width:auto;flex:1 1 260px;white-space:normal}
+body.pcWide .homeMain{grid-template-columns:minmax(300px,40%) 1fr!important}
+body.pcWide .mode{min-height:0!important;padding:25px 14px 7px!important}
+body.pcWide .mode>*{flex:none}
+body.pcWide .mode h3{white-space:normal!important;font-size:18px!important;line-height:1!important}
+body.pcWide .mode .zh{font-size:11.5px!important;margin-top:1px}
+body.pcWide .mode p{display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical;overflow:hidden;font-size:11.5px!important;line-height:1.35!important;margin-top:3px}
+/* fit75 Franchise v2 一頁式 */
+#frBody{gap:6px}
+.frHead{display:flex;align-items:center;gap:8px;flex:none;flex-wrap:wrap}
+.frHead .btn{min-height:34px;padding:6px 12px}
+.frTabs{flex:none;margin:0!important}
+.frTabs button{min-height:32px!important;padding:5px 12px!important}
+.frMain{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.frHomeGrid{display:grid;grid-template-columns:1.35fr .85fr;gap:10px;flex:1;min-height:0}
+.frDivGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.frDiv h4,.frCol h4,.frMain h4{margin:2px 0 4px;font-size:13.5px}
+.frTable{width:100%;border-collapse:collapse;font-size:11.5px}
+.frTable th,.frTable td{padding:2px 3px;text-align:right}
+.frTable th:first-child,.frTable td:first-child{text-align:left}
+.frTable tr.me{background:rgba(255,197,66,.16)}
+.frCol{display:flex;flex-direction:column;min-height:0;min-width:0}
+.frScroll{overflow-y:auto;min-height:0;flex:1}
+.frRow{display:flex;align-items:center;gap:7px;padding:3.5px 4px;border-bottom:1px solid rgba(255,255,255,.06)}
+.frOvr{font-family:var(--cond);font-weight:800;font-size:17px;color:var(--gold);min-width:26px;text-align:center}
+.frNm{flex:1;min-width:0;font-size:12.5px}
+.frSub{display:block;font-size:10.5px;color:var(--mut);line-height:1.35}
+.frSm{min-height:26px!important;padding:3px 9px!important;font-size:11.5px!important;flex:none}
+.frTradeGrid,.frFaGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;min-height:0}
+.frPick{display:flex;align-items:center;gap:7px;width:100%;text-align:left;background:rgba(255,255,255,.03);
+  border:1px solid transparent;border-bottom:1px solid rgba(255,255,255,.06);color:var(--txt);
+  padding:4px 6px;cursor:pointer;font:inherit}
+.frPick.on{background:rgba(80,200,255,.16);border-color:var(--cyan)}
+.frHub{flex:none;margin-bottom:6px}
+.frHubGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.frHubTeam{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--txt);
+  padding:4px 6px;text-align:left;cursor:pointer;font:inherit;font-size:12px;border-radius:6px}
+.frHubTeam.on{border-color:var(--gold);background:rgba(255,197,66,.14)}
+.frInbox{flex:none;margin-bottom:6px}
+.frMeter{flex:none;margin-top:6px}
+.frBar{height:9px;background:rgba(255,255,255,.1);border-radius:5px;overflow:hidden;margin-top:3px}
+.frBar>div{height:100%;transition:width .25s}
+.frBar.dual{height:6px}
+.frOffer{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;font-size:13px}
+body.pcWide #homeHero .chip{font-size:10px!important;padding:2px 6px!important}
+@media (max-height:500px){
+ .frHubGrid{display:none!important}
+ .frHead .small{display:none!important}
+ #panel-franchise .crumb h2{font-size:18px!important}
+ .frTabs button{min-height:26px!important}
+ #bpTabs button{min-height:29px!important}
+ .frMeter{font-size:10.5px!important;gap:6px!important}
+ .frMeter .btn{width:auto!important;min-height:30px!important;padding:3px 12px!important}
+ .frMeter .frBar{display:none!important}
+ .frFaGrid .small{font-size:11px!important}
+ .frOffer .btn{min-height:25px!important;padding:2px 8px!important}
+ .frPick{min-height:34px!important}
+  .frHead .cond{font-size:22px!important}
+  .frTable{font-size:10.5px}.frTable th,.frTable td{padding:1.5px 2px}
+  .frHubGrid{grid-template-columns:repeat(6,1fr)}
+  .frRow{padding:2.5px 3px}
+}
+body.pcWide .frTable{font-size:12.5px}
+body.pcWide .frNm{font-size:13.5px}
+.frHead{gap:6px!important;padding:7px 12px!important}
+.frHead .cond{font-size:24px!important}
+.frHead .btn{min-height:31px!important;padding:4px 10px!important;font-size:12.5px!important}
+.frDivGrid{grid-template-columns:1fr!important}
+.frHomeGrid{grid-template-columns:1.05fr .95fr!important}
+.frHomeGrid>.frCol:first-child{overflow-y:auto}
+.frTable td,.frTable th{white-space:nowrap}
+.frHubGrid{grid-template-columns:repeat(6,1fr)!important}
+#panel-franchise .crumb{margin:0 0 4px!important}
+#panel-franchise .crumb h2{font-size:23px!important}
+#panel-franchise .crumb .sub{display:none!important}
+.frHead{flex-wrap:nowrap!important}
+.frHead>div:first-child{min-width:0}
+.frHead .cond{font-size:21px!important;white-space:nowrap}
+.frHead .small{font-size:10.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frHead .btn{font-size:11.5px!important;padding:3px 8px!important;white-space:nowrap}
+.frTabs button{min-height:29px!important;font-size:12.5px}
+.frHub h4{display:inline-block;margin-right:8px}
+.frHub select{width:190px!important;display:inline-block;vertical-align:middle;margin:0 0 4px!important;padding:3px 6px!important;font-size:11.5px}
+.frMeter{font-size:11.5px}
+.frBar{height:5px!important;margin-top:2px!important}
+.frOffer{margin-top:4px!important}
+.frMeter .btn{min-height:32px;padding:4px 14px}
+@media (max-height:500px){
+ .frHead .cond{font-size:19px!important}
+ .frHead .small{font-size:10px!important}
+ .frHead .btn{min-height:28px!important;padding:3px 8px!important;font-size:11.5px!important}
+ .frTabs button{min-height:28px!important}
+ .frHubTeam{font-size:11px;padding:3px 5px}
+}
+/* fit75 牛棚分頁:第1頁後援全列、第2頁先發;列壓縮一頁看完 */
+#bpTabs{display:flex;gap:6px;flex:none;margin:0 0 6px}
+#bpTabs button{flex:1;min-height:34px;padding:5px 8px;border-radius:8px;font-weight:900;font-size:13px;
+ border:1px solid var(--line);background:#0d2140;color:var(--mut);cursor:pointer;white-space:nowrap}
+#bpTabs button.on{background:linear-gradient(180deg,#1d4d84,#143a66);color:#fff;border-color:var(--cyan)}
+#bullpenOverlay #bpList .bpRow{min-height:33px!important;padding:3px 8px!important}
+#bullpenOverlay #bpList{gap:3px!important}
+#bullpenOverlay #bpList .bpRow .nm{font-size:12.5px!important;line-height:1.1!important}
+#bullpenOverlay #bpList .bpRow .mt{font-size:9.5px!important;line-height:1.1!important}
+#bpList .bpRow .nm{font-size:13.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bpList .bpRow .mt{font-size:10.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-height:500px){#bpHint{display:none!important}}
+</style>
 </head>
 <body>
 <div id="bootLoad" aria-label="開機動畫">
@@ -451,6 +567,20 @@ body.retroMode #cv{filter:contrast(1.18) saturate(1.45) hue-rotate(-8deg) bright
 #banner .big{font-family:var(--cond);font-style:italic;font-weight:800;font-size:clamp(30px,9vw,84px);line-height:.92;text-transform:uppercase;text-shadow:0 4px 0 rgba(0,0,0,.45),0 10px 34px rgba(0,0,0,.8)}
 #banner .big.red{color:var(--red2)} #banner .big.gold{color:var(--gold)} #banner .big.cyan{color:var(--cyan)}
 #banner .sm{font-weight:800;font-size:clamp(13px,2.6vw,18px);color:#e8f2fd;text-shadow:0 2px 10px #000;margin-top:6px}
+/* fit75 教練上丘體力回復提示:ENG條上升+數字,短暫顯示 */
+#engBoostChip{position:absolute;left:50%;top:58px;transform:translate(-50%,-8px);z-index:9;pointer-events:none;
+  background:rgba(6,18,14,.88);border:1.5px solid #2fd67a;border-radius:10px;padding:6px 12px 8px;
+  color:#eafff2;font-weight:900;font-size:13px;text-align:center;opacity:0;transition:opacity .25s,transform .25s;
+  box-shadow:0 6px 22px rgba(0,0,0,.55);min-width:178px}
+#engBoostChip.on{opacity:1;transform:translate(-50%,0)}
+#engBoostChip .ebBar{height:8px;border-radius:5px;background:rgba(255,255,255,.18);margin-top:5px;overflow:hidden}
+#engBoostChip .ebFill{height:100%;border-radius:5px;background:linear-gradient(90deg,#1fae5c,#5dff9d);
+  transition:width .9s cubic-bezier(.2,.8,.3,1)}
+#engBoostChip .ebPlus{color:#5dff9d}
+#mvSkipHint{position:absolute;right:12px;bottom:12px;z-index:9;pointer-events:none;color:#dfeaf6;
+  background:rgba(8,14,24,.72);border:1px solid rgba(255,255,255,.35);border-radius:999px;
+  padding:4px 11px;font-size:11.5px;font-weight:800}
+#engFill{transition:width .9s cubic-bezier(.2,.8,.3,1)}
 #feedback{position:absolute;left:50%;transform:translateX(-50%);bottom:60px;z-index:5;background:rgba(4,12,26,.88);border:1px solid var(--line);padding:8px 18px;font-size:12.5px;font-weight:700;line-height:1.6;min-width:240px;text-align:center;backdrop-filter:blur(5px);border-radius:6px;pointer-events:none;box-shadow:0 10px 28px rgba(0,0,0,.45)}
 #feedback .fh{font-family:var(--cond);letter-spacing:.2em;color:var(--cyan);font-size:11px}
 #feedback b{color:var(--gold);font-family:var(--cond);font-size:15px}
@@ -3185,7 +3315,7 @@ body.pcWide #panel-wbc .btn{padding-left:16px!important;overflow-wrap:anywhere}
   </div>
 
   <div id="modeGrid">
-    <button class="mode red" data-go="dd"><span class="new">WBC 回歸</span><span class="ic">DD</span><h3>Diamond Dynasty</h3><div class="zh">鑽石王朝</div><p>開包、組夢幻隊、打 Ranked 與 WBC Mini-Seasons，收集 Red Diamond 99 卡。</p></button>
+    <button class="mode red" data-go="dd"><span class="new">WBC 回歸</span><span class="ic">DD</span><h3>Diamond Dynasty</h3><div class="zh">鑽石王朝</div><p>開包、組夢幻隊、打 Ranked 與 WBC，收集 Red Diamond 卡。</p></button>
     <button class="mode cyan" data-go="rtts"><span class="new">ROAD TO COOPERSTOWN</span><span class="ic">RTTS</span><h3>Road to the Show</h3><div class="zh">生涯模式</div><p>高中 → 19 所大學 → College World Series → 選秀 → 大聯盟 → 名人堂。</p></button>
     <button class="mode" data-go="franchise"><span class="new">TRADE HUB</span><span class="ic">GM</span><h3>Franchise</h3><div class="zh">經營模式</div><p>當總管帶隊打 162 場：交易中心、輪值、打線，打造你的王朝。</p></button>
     <button class="mode gold" data-go="story"><span class="new">SEASON 4</span><span class="ic">NL</span><h3>Storylines</h3><div class="zh">黑人聯盟第四季</div><p>重演 Negro Leagues 傳奇時刻：Campanella、Gibson、Paige。</p></button>
@@ -3492,6 +3622,8 @@ body.pcWide #panel-wbc .btn{padding-left:16px!important;overflow-wrap:anywhere}
     <div id="guessRow" class="hidden"><div class="gh">GUESS</div></div>
     <div id="rheBoard" class="hidden"></div>
 <div id="banner" class="hidden"><div class="big" id="bannerBig"></div><div class="sm" id="bannerSm"></div></div>
+<div id="engBoostChip"><span id="ebTxt">ENG</span><div class="ebBar"><div class="ebFill" id="ebFill"></div></div></div>
+<div id="mvSkipHint" class="hidden">點畫面跳過 ▸</div>
     <div id="feedback" class="hidden"><div class="fh">SWING FEEDBACK</div><div id="fbBody"></div></div>
     <button id="batterTimeoutBtn" class="hidden">Time</button>
     <div id="pitchPanel" class="hidden">
@@ -3638,7 +3770,7 @@ body.pcWide #panel-wbc .btn{padding-left:16px!important;overflow-wrap:anywhere}
       <div id="bpActionMenu"></div></div>
     <div id="bpSide">
       <div id="bpHint">點右邊投手：熱身 / 拉球 / 坐下 / 直接換上場。熱身跟比賽進度走（停在這畫面不會自己熱好），約兩到三個打席熱到 100% 準備就緒；拉球快但上限 85% 且耗體力；坐下進度緩慢消退。</div>
-      <div id="bpList"></div>
+      <div id="bpTabs"></div><div id="bpList"></div>
     </div>
   </div>
 </div></div>
@@ -4615,7 +4747,8 @@ function normalizeSave(d){
       signed:[...new Set((Array.isArray(f.signed)?f.signed:[]).filter(n=>legendByName(n)))],
       targets:(Array.isArray(f.targets)?f.targets:[]).slice(0,6).map(tg=>{tg=_obj(tg);return{
         name:_str(tg.name,"球員",40),team:teamByAbbr(tg.team)?tg.team:"NYY",
-        ovr:_int(tg.ovr,80,40,99),ask:_str(tg.ask,"新秀包",40),heat:_int(tg.heat,3,1,5),done:!!tg.done}})};
+        ovr:_int(tg.ovr,80,40,99),ask:_str(tg.ask,"新秀包",40),heat:_int(tg.heat,3,1,5),done:!!tg.done}}),
+      v2:(f.v2&&typeof f.v2==="object"&&f.v2.teams)?JSON.parse(JSON.stringify(f.v2)):null};
   }else out.franchise=null;
   const flagObj=v=>{const o={};Object.keys(_obj(v)).forEach(k=>{if(/^[a-z0-9_-]{1,32}$/i.test(k))o[k]=1});return o};
   out.storyDone=flagObj(d.storyDone);out.momentsDone=flagObj(d.momentsDone);
@@ -5641,170 +5774,1106 @@ function rtPlay(){
     }});
 }
 
-/* ================= FRANCHISE ================= */
+/* ================= FRANCHISE v2 (fit75 重做) =================
+   照 MLB The Show Franchise 實際功能:分區戰績/賽程逐日推進、26/40人名單升降、
+   IL 10/15/60、Trade HUB 多換多+興趣指示+還價+截止日、自由市場 Big Board/
+   動機/多隊競標/QO、合約薪資預算、20輪選秀+簽約金池、AAA/AA農場養成、
+   年齡成長衰退退休、春訓、季後賽實際賽制、休賽季流程、老闆目標。
+   現行 MLB:26人名單(9/1擴28)、40人名單、IL野手10天/投手15天/60天移出40人。 */
+const FR_DIV={"AL East":["NYY","BAL","BOS","TB","TOR"],"AL Central":["CWS","CLE","DET","KC","MIN"],
+ "AL West":["HOU","LAA","ATH","SEA","TEX"],"NL East":["ATL","MIA","NYM","PHI","WSH"],
+ "NL Central":["CHC","CIN","MIL","PIT","STL"],"NL West":["AZ","COL","LAD","SD","SF"]};
+const FR_DIV_OF={};Object.entries(FR_DIV).forEach(([d,ts])=>ts.forEach(t=>FR_DIV_OF[t]=d));
+const FR_FIRST=["Jake","Mason","Logan","Ethan","Noah","Lucas","Owen","Caleb","Ryan","Tyler","Dylan","Hunter","Cole","Blake","Trent","Garrett","Austin","Chase","Brett","Kyle","Sean","Adam","Luke","Nathan","Josh","Matt","Chris","Brandon","Justin","Kevin","Marcus","Andre","Victor","Hugo","Mateo","Diego","Rafael","Kenji","Hiro","Min-Jun"];
+const FR_LAST=["Miller","Johnson","Garcia","Smith","Brown","Davis","Wilson","Moore","Taylor","Anderson","Thomas","Jackson","White","Harris","Martin","Clark","Lewis","Walker","Hall","Allen","Young","King","Wright","Scott","Torres","Nguyen","Hill","Adams","Baker","Nelson","Carter","Mitchell","Perez","Roberts","Turner","Phillips","Campbell","Parker","Evans","Edwards"];
+const FR_POS=["C","1B","2B","3B","SS","LF","CF","RF","DH","SP","RP"];
+const frEsc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+const frMoney=v=>"$"+(Math.round(v*10)/10)+"M";
+let frView="home",frLeague="AL",frRosterView="MLB",frTradePartner=null,frTradeMine=new Set(),frTradeTheirs=new Set(),
+    frCounter=null,frFaSel=null,frOffer={yrs:3,aav:10},frFaQuery="",frDraftView=false;
+function frHash01(s){return (hash(s)%10000)/10000}
+function frGenContract(name,ovr,age){
+  const h=frHash01(name+"sal"),h2=frHash01(name+"yrs");
+  let sal=ovr>=95?32+h*13:ovr>=90?22+h*10:ovr>=86?14+h*8:ovr>=82?7+h*6:ovr>=78?3+h*4:ovr>=74?1.2+h*2:.76+h*.8;
+  let yrs=age>=34?1+Math.floor(h2*2):ovr>=90?3+Math.floor(h2*4):ovr>=84?2+Math.floor(h2*4):2+Math.floor(h2*3);
+  return{sal:Math.round(sal*10)/10,yrs};
+}
+function frMkPlayer(name,pos,ovr,lvl,extra){
+  extra=extra||{};
+  const age=extra.age||(lvl==="MLB"?23+Math.floor(frHash01(name+"age")*14):19+Math.floor(frHash01(name+"age")*7));
+  const pot=extra.pot||clamp(Math.round(ovr+(age<27?(27-age)*1.6+frHash01(name+"pot")*6:-frHash01(name+"pot")*4)),ovr>70?ovr-2:50,99);
+  const c=extra.sal!=null?{sal:extra.sal,yrs:extra.yrs||1}:frGenContract(name,ovr,age);
+  return{n:name,p:pos,o:ovr,a:age,pot,sal:c.sal,yrs:c.yrs,svc:extra.svc!=null?extra.svc:clamp(age-23,0,16),
+    opt:extra.opt!=null?extra.opt:(age<28?3:age<31?1:0),lvl,il:0,ilType:"",rehab:0,optDay:0,
+    legend:!!extra.legend,rule5:!!extra.rule5,qo:!!extra.qo,arb:!!extra.arb,teamOpt:!!extra.teamOpt};
+}
+function frFarmName(teamAbbr,i,seed){
+  const h=hash(teamAbbr+seed+i);
+  return FR_FIRST[h%FR_FIRST.length]+" "+FR_LAST[Math.floor(h/40)%FR_LAST.length];
+}
+function frCapFor(abbr){
+  if(["NYY","LAD","NYM"].includes(abbr))return 340;
+  if(["PHI","BOS","CHC","HOU","ATL","SD","TEX","SF"].includes(abbr))return 275;
+  if(["MIA","ATH","PIT","CWS","COL","TB"].includes(abbr))return 175;
+  return 225;
+}
+function frInitTeam(t){
+  const players=[];
+  t.lineup.concat(t.bench).forEach(x=>players.push(frMkPlayer(x.name,x.pos,x.ovr,"MLB")));
+  t.rotation.forEach(x=>players.push(frMkPlayer(x.name,"SP",x.ovr,"MLB")));
+  t.bullpen.forEach(x=>players.push(frMkPlayer(x.name,"RP",x.ovr,"MLB")));
+  /* AAA 14人=40人名單補滿;AA 12人農場(新秀為生成名,非真實球員) */
+  for(let i=0;i<14;i++){const pos=i<6?(i<3?"SP":"RP"):FR_POS[i%9];
+    players.push(frMkPlayer(frFarmName(t.abbr,i,"aaa"),pos,66+Math.floor(frHash01(t.abbr+"aaa"+i)*12),"AAA"))}
+  for(let i=0;i<12;i++){const pos=i<5?(i<3?"SP":"RP"):FR_POS[(i+2)%9];
+    players.push(frMkPlayer(frFarmName(t.abbr,i,"aa"),pos,58+Math.floor(frHash01(t.abbr+"aa"+i)*12),"AA"))}
+  /* 少數球隊選項合約 */
+  players.filter(p=>p.lvl==="MLB"&&p.a>=30&&p.o>=80).slice(0,2).forEach(p=>p.teamOpt=true);
+  return{abbr:t.abbr,players,w:0,l:0,hw:0,hl:0,aw:0,al:0,streak:0,rs:0,ra:0,cap:frCapFor(t.abbr)};
+}
+function frEnsure(){
+  const f=S.franchise;if(!f)return null;
+  if(f.v2&&f.v2.teams&&f.v2.teams[f.team])return f.v2;
+  /* 舊存檔遷移:保留隊伍/天數/戰績/已簽傳奇,擴充完整聯盟狀態 */
+  const teams={};TEAMS.forEach(t=>teams[t.abbr]=frInitTeam(t));
+  TEAMS.forEach(t=>{const r=(f.record||{})[t.abbr]||{w:0,l:0};
+    teams[t.abbr].w=r.w;teams[t.abbr].l=r.l;
+    teams[t.abbr].hw=Math.round(r.w/2);teams[t.abbr].hl=Math.round(r.l/2);
+    teams[t.abbr].aw=r.w-teams[t.abbr].hw;teams[t.abbr].al=r.l-teams[t.abbr].hl;});
+  const v={ver:2,year:2026,phase:(f.day>162?"post":"season"),day:clamp(f.day||1,1,163),
+    teams,fa:[],inbox:[],news:[],results:[],post:null,off:null,draft:null,goals:null,
+    spring:{g:0,w:0,l:0},started:(f.day>1),compPicks:0,deadlineDay:122,draftDay:100};
+  f.v2=v;
+  (f.signed||[]).forEach(name=>{const l=legendByName(name);if(l)frAddLegend(v,f.team,l,true)});
+  frAutoRoster(v.teams[f.team]);
+  frGenGoals(v);frSyncLegacy();
+  return v;
+}
+function frAddLegend(v,abbr,l,silent){
+  const tm=v.teams[abbr];
+  if(tm.players.some(p=>p.n===l.name&&p.legend))return;
+  tm.players=tm.players.filter(p=>p.n!==l.name); /* Trout巔峰版取代同名 */
+  frMakeRoom(tm);
+  tm.players.push(frMkPlayer(l.name,l.pos,l.ovr,"MLB",{age:l.age,sal:l.salary,yrs:5,legend:true,pot:l.ovr,svc:6}));
+  if(!silent)frNews(l.name+" 簽約加盟 "+abbr+"（"+frMoney(l.salary)+" AAV）");
+}
+function frNews(s){const v=S.franchise&&S.franchise.v2;if(!v)return;
+  v.news.unshift(s);v.news=v.news.slice(0,40)}
+function frSyncLegacy(){
+  const f=S.franchise,v=f&&f.v2;if(!v)return;
+  f.day=v.phase==="season"?v.day:163;
+  TEAMS.forEach(t=>{const tm=v.teams[t.abbr];f.record[t.abbr]={w:tm.w,l:tm.l}});
+  f.budget=Math.max(0,Math.round(frAvail(v.teams[f.team])));
+  f.signed=v.teams[f.team].players.filter(p=>p.legend).map(p=>p.n);
+}
+function frPayroll(tm){return tm.players.filter(p=>p.lvl!=="AA"&&p.ilType!=="60").reduce((s,p)=>s+p.sal,0)}
+function frAvail(tm){return tm.cap-frPayroll(tm)}
+function fr40(tm){return tm.players.filter(p=>p.lvl==="MLB"||p.lvl==="AAA"||(p.il>0&&p.ilType!=="60")).length}
+function frActive(tm){return tm.players.filter(p=>p.lvl==="MLB"&&!p.il)}
+function frMakeRoom(tm){ /* 40人滿時把最弱AAA outright到AA騰位 */
+  while(fr40(tm)>=40){const cand=tm.players.filter(p=>p.lvl==="AAA").sort((a,b)=>a.o-b.o)[0];
+    if(!cand)break;cand.lvl="AA"}
+}
+function frTeamOvr(tm){
+  const act=frActive(tm).sort((a,b)=>b.o-a.o).slice(0,26);
+  if(!act.length)return 75;
+  return act.reduce((s,p)=>s+p.o,0)/act.length;
+}
+function frNeeds(tm){
+  const act=frActive(tm),needs=[];
+  FR_POS.forEach(pos=>{const best=Math.max(0,...act.filter(p=>p.p===pos).map(p=>p.o));
+    if(best<80)needs.push(pos)});
+  return needs.slice(0,4);
+}
+function frBuyerSeller(tm,v){
+  if(v.phase!=="season")return"—";
+  const pct=tm.w+tm.l?tm.w/(tm.w+tm.l):.5;
+  if(v.day>80&&pct>=.52)return"買家 Buyer";
+  if(v.day>80&&pct<=.46)return"賣家 Seller";
+  return"觀望";
+}
+function frGenGoals(v){
+  const f=S.franchise,tm=v.teams[f.team],ovr=frTeamOvr(tm);
+  v.goals=[{id:"wins",txt:"例行賽至少 "+Math.round(72+(ovr-78)*2.2)+" 勝",target:Math.round(72+(ovr-78)*2.2),done:false,reward:3000},
+    {id:"payroll",txt:"總薪資不超過預算上限 "+frMoney(tm.cap),done:false,reward:1500},
+    {id:"playoff",txt:"打進季後賽",done:false,reward:5000}];
+}
+/* 賽程:29輪循環配對(每隊每天一場),主客交替 */
+function frPairings(day){
+  const order=TEAMS.map(t=>t.abbr),round=(day-1)%29,cycle=Math.floor((day-1)/29);
+  const arr=[order[0]].concat(order.slice(1).slice(round).concat(order.slice(1).slice(0,round)));
+  const pairs=[];
+  for(let i=0;i<15;i++){const a=arr[i],b=arr[29-i];
+    pairs.push((round+i+cycle)%2?{home:a,away:b}:{home:b,away:a})}
+  return pairs;
+}
+function frUserGame(day){
+  const f=S.franchise,p=frPairings(day).find(x=>x.home===f.team||x.away===f.team);
+  return p?{opp:p.home===f.team?p.away:p.home,home:p.home===f.team}:null;
+}
+function frSimGame(v,homeAbbr,awayAbbr){
+  const H=v.teams[homeAbbr],A=v.teams[awayAbbr];
+  const p=.5+(frTeamOvr(H)-frTeamOvr(A))*.016+.035+
+    ((homeAbbr===S.franchise.team||awayAbbr===S.franchise.team)?(S.franchise.boost||0)*(homeAbbr===S.franchise.team?1:-1):0);
+  const homeWin=Math.random()<clamp(p,.18,.82);
+  let hr=2+Math.floor(Math.random()*7),ar=2+Math.floor(Math.random()*7);
+  if(homeWin&&hr<=ar)hr=ar+1+Math.floor(Math.random()*3);
+  if(!homeWin&&ar<=hr)ar=hr+1+Math.floor(Math.random()*3);
+  if(v.phase==="season"){const W=homeWin?H:A,L=homeWin?A:H;
+  W.w++;L.l++;H.rs+=hr;H.ra+=ar;A.rs+=ar;A.ra+=hr;
+  if(homeWin){H.hw++;A.al++;}else{A.aw++;H.hl++;}
+  W.streak=W.streak>0?W.streak+1:1;L.streak=L.streak<0?L.streak-1:-1;}
+  return{home:homeAbbr,away:awayAbbr,hr,ar,homeWin};
+}
+function frInjuries(v){
+  TEAMS.forEach(t=>{const tm=v.teams[t.abbr];
+    tm.players.forEach(p=>{if(p.il>0){p.il--;if(p.il===0){p.rehab=3;
+      if(t.abbr===S.franchise.team)frNews(p.n+" 傷癒,進入復健賽(3天後可啟用)")}}
+      else if(p.rehab>0){p.rehab--;
+        if(p.rehab===0&&t.abbr!==S.franchise.team){p.lvl="MLB";frAutoRoster(tm)}}});
+    if(Math.random()<.16){const act=frActive(tm);if(act.length>20){
+      const p=act[Math.floor(Math.random()*act.length)];
+      const sev=Math.random(),days=sev<.55?ri(10,18):sev<.85?ri(20,45):ri(60,100);
+      p.il=days;p.ilType=days>=60?"60":(p.p==="SP"||p.p==="RP")?"15":"10";
+      if(days<(p.ilType==="15"?15:10)&&p.ilType!=="60")p.il=+p.ilType;
+      p.lvl="IL";
+      if(t.abbr===S.franchise.team)frNews(p.n+" 受傷,進 "+p.ilType+" 天傷兵名單(IL"+p.ilType+")");
+      frAutoRoster(tm);
+    }}
+  });
+}
+function frAutoRoster(tm){ /* CPU/自動補齊26人:從AAA升最佳,超額下放最弱 */
+  let act=frActive(tm);
+  const limit=(S.franchise.v2&&S.franchise.v2.day>=150)?28:26;
+  while(act.length<limit){const cand=tm.players.filter(p=>p.lvl==="AAA"&&!p.il).sort((a,b)=>b.o-a.o)[0];
+    if(!cand)break;cand.lvl="MLB";act=frActive(tm)}
+  while(act.length>limit){const cand=act.filter(p=>!p.legend&&!p.rule5).sort((a,b)=>a.o-b.o)[0];
+    if(!cand)break;cand.lvl="AAA";act=frActive(tm)}
+}
+function frDevelop(v){
+  TEAMS.forEach(t=>{v.teams[t.abbr].players.forEach(p=>{
+    if((p.lvl==="AAA"||p.lvl==="AA")&&p.o<p.pot&&Math.random()<.5)
+      p.o=Math.min(p.pot,p.o+(Math.random()<.3?2:1));
+  })});
+}
+function frSimDayV2(){
+  const f=S.franchise,v=frEnsure();
+  if(v.phase==="spring"){frSimSpring();return}
+  if(v.phase==="post"){frSimPostDay();return}
+  if(v.phase==="off"){frOffAdvance();return}
+  if(v.day>162){frStartPost();return}
+  const pairs=frPairings(v.day);
+  pairs.forEach(pr=>{const r=frSimGame(v,pr.home,pr.away);
+    if(pr.home===f.team||pr.away===f.team)
+      v.results.unshift({day:v.day,opp:pr.home===f.team?pr.away:pr.home,
+        home:pr.home===f.team,us:pr.home===f.team?r.hr:r.ar,them:pr.home===f.team?r.ar:r.hr,
+        win:(pr.home===f.team)===r.homeWin});});
+  v.results=v.results.slice(0,40);
+  frInjuries(v);
+  if(v.day%30===0)frDevelop(v);
+  if(v.day===v.draftDay&&!v.draft)frInitDraft();
+  if(v.day===v.deadlineDay)frNews("交易截止日到:40人名單球員不可再交易(waiver簡化:僅可釋出/簽自由球員)");
+  if(v.day<v.deadlineDay&&Math.random()<.10)frCpuProposal();
+  v.day++;
+  if(v.day>162)frStartPost();
+  frSyncLegacy();
+}
+function frSim(n){
+  const v=frEnsure();if(!v)return;
+  for(let i=0;i<n;i++){frSimDayV2();
+    if(v.phase==="off")break;} /* 休賽季一次一步,親自點 */
+  sfx.click();scheduleSave();renderFranchise();
+  const f=S.franchise,tm=v.teams[f.team];
+  toast(frPhaseLabel(v)+" · "+f.team+" "+tm.w+"-"+tm.l);
+}
+function frPhaseLabel(v){
+  if(v.phase==="spring")return v.year+" 春訓 "+v.spring.g+"/10";
+  if(v.phase==="season")return v.year+" 例行賽第 "+Math.min(v.day,162)+" 天";
+  if(v.phase==="post")return v.year+" 季後賽 "+(v.post?v.post.roundName:"");
+  if(v.phase==="off")return v.year+" 休賽季 · "+frOffStageName(v.off.stage);
+  return"";
+}
+
+
+/* ===== 交易價值/興趣(The Show 26:最多4換4、CPU回饋還價、買賣家/農場/市場考量) ===== */
+function frPlayerValue(p,forTeam,v){
+  let val=Math.pow(Math.max(0,p.o-62),1.55);
+  val*=p.a<=26?1.35:p.a<=29?1.15:p.a<=32?1:p.a<=35?.78:.55;
+  val*=1+Math.max(0,p.pot-p.o)*.045;              /* 潛力 */
+  val*=1+Math.min(p.yrs,5)*.07;                  /* 控制年數 */
+  val-=Math.max(0,p.sal-18)*.55;                 /* 大合約扣分 */
+  if(p.lvl==="AA")val*=.72;if(p.lvl==="AAA")val*=.88;
+  if(forTeam&&frNeeds(forTeam).includes(p.p))val*=1.22; /* 守位需求 */
+  return Math.max(1,Math.round(val));
+}
+function frTradeInterest(mine,theirs,partner,v){
+  const myVal=mine.reduce((s,p)=>s+frPlayerValue(p,partner,v),0);
+  const theirVal=theirs.reduce((s,p)=>s+frPlayerValue(p,v.teams[S.franchise.team],v),0);
+  if(!mine.length||!theirs.length)return{interest:0,myVal,theirVal};
+  let interest=50+(myVal-theirVal)/Math.max(20,theirVal)*55;
+  const bs=frBuyerSeller(partner,v);
+  if(bs.startsWith("賣家")&&theirs.some(p=>p.a>=30))interest+=8;
+  if(bs.startsWith("買家")&&mine.some(p=>p.o>=84&&p.lvl==="MLB"))interest+=7;
+  return{interest:clamp(Math.round(interest),2,98),myVal,theirVal};
+}
+function frTradeChecks(mine,theirs,partner){
+  const v=frEnsure(),me=v.teams[S.franchise.team];
+  const mySal=mine.reduce((s,p)=>s+p.sal,0),theirSal=theirs.reduce((s,p)=>s+p.sal,0);
+  const my40=fr40(me)-mine.filter(p=>p.lvl!=="AA").length+theirs.filter(p=>p.lvl!=="AA").length;
+  const pa40=fr40(partner)-theirs.filter(p=>p.lvl!=="AA").length+mine.filter(p=>p.lvl!=="AA").length;
+  const payrollAfter=frPayroll(me)-mySal+theirSal;
+  return{mySal,theirSal,salDiff:theirSal-mySal,my40,pa40,payrollAfter,
+    ok40:my40<=40&&pa40<=40,okPay:payrollAfter<=me.cap,
+    deadline:v.phase==="season"&&v.day>v.deadlineDay};
+}
+function frExecuteTrade(partnerAbbr,mineNames,theirNames){
+  const v=frEnsure(),me=v.teams[S.franchise.team],pa=v.teams[partnerAbbr];
+  const mine=me.players.filter(p=>mineNames.includes(p.n));
+  const theirs=pa.players.filter(p=>theirNames.includes(p.n));
+  me.players=me.players.filter(p=>!mine.includes(p));
+  pa.players=pa.players.filter(p=>!theirs.includes(p));
+  theirs.forEach(p=>{if(p.lvl==="IL")p.lvl="MLB";me.players.push(p)});
+  mine.forEach(p=>{if(p.lvl==="IL")p.lvl="MLB";pa.players.push(p)});
+  frAutoRoster(me);frAutoRoster(pa);
+  frNews("交易成立:"+S.franchise.team+" 送出 "+mineNames.join("、")+" ⇄ "+partnerAbbr+" 送出 "+theirNames.join("、"));
+  frTradeMine.clear();frTradeTheirs.clear();frCounter=null;
+  frSyncLegacy();scheduleSave();
+}
+function frProposeTrade(){
+  const v=frEnsure(),pa=v.teams[frTradePartner],me=v.teams[S.franchise.team];
+  const mine=me.players.filter(p=>frTradeMine.has(p.n));
+  const theirs=pa.players.filter(p=>frTradeTheirs.has(p.n));
+  if(!mine.length||!theirs.length){toast("雙方包裹都要放人(最多4換4)");return}
+  const chk=frTradeChecks(mine,theirs,pa);
+  if(chk.deadline){toast("已過交易截止日,40人名單球員不能交易");return}
+  if(!chk.ok40){toast("交易後40人名單超額(我方 "+chk.my40+"/40、對方 "+chk.pa40+"/40),加出人或先釋出");return}
+  if(!chk.okPay){toast("交易後總薪資 "+frMoney(chk.payrollAfter)+" 超過預算上限 "+frMoney(me.cap));return}
+  const {interest}=frTradeInterest(mine,theirs,pa,v);
+  const roll=interest+rnd(-6,6);
+  if(roll>=62){sfx.diamond();frExecuteTrade(frTradePartner,[...frTradeMine],[...frTradeTheirs]);
+    toast(frTradePartner+" 接受交易!");renderFranchise();return}
+  if(roll>=44){ /* 還價:要求再加一名新秀 */
+    const gap=frTradeInterest(mine,theirs,pa,v);
+    const cand=me.players.filter(p=>(p.lvl==="AAA"||p.lvl==="AA")&&!frTradeMine.has(p.n))
+      .sort((a,b)=>Math.abs(frPlayerValue(a,pa,v)-Math.max(6,gap.theirVal-gap.myVal))-
+                    Math.abs(frPlayerValue(b,pa,v)-Math.max(6,gap.theirVal-gap.myVal)))[0];
+    if(cand&&frTradeMine.size<4){frCounter={partner:frTradePartner,add:cand.n};
+      sfx.click();toast(frTradePartner+" 還價:再加 "+cand.n+"("+cand.p+" POT "+cand.pot+")就成交");
+      renderFranchise();return}
+  }
+  sfx.boo();toast(frTradePartner+" 拒絕:興趣不足("+interest+"),包裹價值不夠或不符合球隊需求");
+  renderFranchise();
+}
+function frAcceptCounter(){
+  if(!frCounter)return;
+  frTradeMine.add(frCounter.add);
+  const v=frEnsure(),pa=v.teams[frCounter.partner],me=v.teams[S.franchise.team];
+  const mine=me.players.filter(p=>frTradeMine.has(p.n));
+  const theirs=pa.players.filter(p=>frTradeTheirs.has(p.n));
+  const chk=frTradeChecks(mine,theirs,pa);
+  if(!chk.ok40||!chk.okPay){toast("還價包裹超限(40人 "+chk.my40+"/40、薪資 "+frMoney(chk.payrollAfter)+"),先調整");frCounter=null;renderFranchise();return}
+  sfx.diamond();frExecuteTrade(frCounter.partner,[...frTradeMine],[...frTradeTheirs]);
+  toast("接受還價,交易成立!");renderFranchise();
+}
+function frCpuProposal(){
+  const v=frEnsure(),f=S.franchise,me=v.teams[f.team];
+  const others=TEAMS.filter(t=>t.abbr!==f.team);
+  const pa=v.teams[pick(others).abbr];
+  const want=me.players.filter(p=>p.lvl==="MLB"&&p.o>=80&&!p.legend);
+  if(!want.length)return;
+  const target=pick(want);
+  const offerPool=pa.players.filter(p=>p.o>=target.o-7&&p.o<=target.o+3&&p.lvl!=="IL")
+    .sort((a,b)=>frPlayerValue(b,me,v)-frPlayerValue(a,me,v));
+  if(!offerPool.length)return;
+  const offer=[offerPool[0]];
+  if(frPlayerValue(offer[0],me,v)<frPlayerValue(target,pa,v)*.85&&offerPool[1])offer.push(offerPool[1]);
+  v.inbox.unshift({id:Date.now()+Math.random(),from:pa.abbr,want:[target.n],offer:offer.map(p=>p.n),
+    txt:pa.abbr+" 提交易:出 "+offer.map(p=>p.n+"("+p.p+" "+p.o+")").join("、")+" 換你的 "+target.n+"("+target.p+" "+target.o+")"});
+  v.inbox=v.inbox.slice(0,10);
+  frNews(pa.abbr+" 主動提交易,到 Trade HUB 收件匣查看");
+}
+function frInboxAct(id,act){
+  const v=frEnsure(),msg=v.inbox.find(m=>m.id===id);if(!msg)return;
+  if(act==="reject"){v.inbox=v.inbox.filter(m=>m.id!==id);toast("已拒絕 "+msg.from+" 的提案");scheduleSave();renderFranchise();return}
+  if(act==="counter"){frTradePartner=msg.from;frTradeMine=new Set(msg.want);frTradeTheirs=new Set(msg.offer);
+    v.inbox=v.inbox.filter(m=>m.id!==id);frView="trade";renderFranchise();toast("已帶入交易介面,調整包裹後提出還價");return}
+  const pa=v.teams[msg.from],me=v.teams[S.franchise.team];
+  const mine=me.players.filter(p=>msg.want.includes(p.n));
+  const theirs=pa.players.filter(p=>msg.offer.includes(p.n));
+  const chk=frTradeChecks(mine,theirs,pa);
+  if(chk.deadline){toast("已過交易截止日");return}
+  if(!chk.ok40||!chk.okPay){toast("接受後超限(40人 "+chk.my40+"/40、薪資 "+frMoney(chk.payrollAfter)+"),先釋出/調整");return}
+  v.inbox=v.inbox.filter(m=>m.id!==id);
+  frExecuteTrade(msg.from,msg.want,msg.offer);
+  sfx.diamond();toast("接受 "+msg.from+" 提案,交易成立!");renderFranchise();
+}
+
+/* ===== 自由市場(The Show 25/26:Big Board動機、多隊競標、還價、QO) ===== */
+function frFaAsk(p){
+  const base=p.legend?p.sal:Math.max(.8,(p.o-72)*1.15+(p.o>=90?8:0));
+  const yrs=p.a>=35?1:p.a>=32?2:p.o>=90?5:p.o>=85?4:3;
+  return{yrs,aav:Math.round(base*10)/10};
+}
+function frFaEntry(p,from){
+  const ask=frFaAsk(p);
+  return{n:p.n,p:p.p,o:p.o,a:p.a,pot:p.pot,legend:!!p.legend,from:from||"",qo:!!p.qo,
+    askYrs:ask.yrs,askAav:ask.aav,motivation:20,target:false,bids:{},leader:"",counter:null,signed:""};
+}
+function frFaPool(v){
+  /* 傳奇未簽者整合進同一市場 */
+  const signedNames=new Set();
+  TEAMS.forEach(t=>v.teams[t.abbr].players.forEach(p=>{if(p.legend)signedNames.add(p.n)}));
+  LEGEND_OF.forEach(l=>{if(!signedNames.has(l.name)&&!v.fa.some(x=>x.n===l.name))
+    v.fa.push(frFaEntry(frMkPlayer(l.name,l.pos,l.ovr,"MLB",{age:l.age,sal:l.salary,yrs:5,legend:true,pot:l.ovr}),"傳奇"))});
+  v.fa.sort((a,b)=>b.o-a.o);
+  return v.fa;
+}
+function frFaInterest(fa,abbr,v){
+  const tm=v.teams[abbr],pct=tm.w+tm.l?tm.w/(tm.w+tm.l):.5;
+  let s=40+(pct-.5)*60;                                   /* 想去贏球隊 */
+  if(frNeeds(tm).includes(fa.p))s+=18;                    /* 上場時間/守位需求 */
+  const bid=fa.bids[abbr];
+  if(bid)s+=(bid.aav-fa.askAav)*2.2+(bid.yrs-fa.askYrs)*4; /* 錢/年限 */
+  if(abbr===S.franchise.team)s+=fa.motivation*.25;        /* Big Board經營 */
+  return clamp(Math.round(s),0,99);
+}
+function frFaBidDay(v){
+  frFaPool(v);
+  v.fa.filter(fa=>!fa.signed).forEach(fa=>{
+    if(fa.target)fa.motivation=clamp(fa.motivation+18,0,100);
+    else fa.motivation=clamp(fa.motivation+4,0,100);
+    /* CPU多隊競標:需求隊+大市場隊出價,逐日加碼 */
+    TEAMS.filter(t=>t.abbr!==S.franchise.team).forEach(t=>{
+      const tm=v.teams[t.abbr];
+      if(frAvail(tm)<fa.askAav)return;
+      const want=frNeeds(tm).includes(fa.p)||fa.o>=90;
+      if(!want||Math.random()>.16)return;
+      const cur=fa.bids[t.abbr];
+      const aav=Math.round((fa.askAav*rnd(.88,1.08)+(cur?cur.aav-fa.askAav+.4:0))*10)/10;
+      fa.bids[t.abbr]={yrs:clamp(fa.askYrs+ri(-1,1),1,8),aav:Math.max(cur?cur.aav:0,aav)};
+    });
+    const entries=Object.entries(fa.bids);
+    fa.leader=entries.length?entries.sort((a,b)=>(b[1].yrs*b[1].aav)-(a[1].yrs*a[1].aav))[0][0]:"";
+  });
+}
+function frFaSignTo(fa,abbr,yrs,aav){
+  const v=frEnsure(),tm=v.teams[abbr];
+  frMakeRoom(tm);
+  const l=legendByName(fa.n);
+  if(l&&fa.legend){frAddLegend(v,abbr,l,true);
+    const pl=tm.players.find(p=>p.n===fa.n);if(pl){pl.sal=aav;pl.yrs=yrs}}
+  else tm.players.push(frMkPlayer(fa.n,fa.p,fa.o,"MLB",{age:fa.a,pot:fa.pot,sal:aav,yrs,svc:clamp(fa.a-23,0,16)}));
+  fa.signed=abbr;
+  if(fa.qo&&fa.from&&fa.from!==abbr&&fa.from===S.franchise.team){
+    v.compPicks++;frNews(fa.n+" 拒絕QO簽約 "+abbr+",我方獲得補償選秀權(共 "+v.compPicks+" 支)");}
+  frNews(fa.n+" 以 "+yrs+"年/"+frMoney(aav)+"AAV 簽約 "+abbr);
+  frAutoRoster(tm);frSyncLegacy();scheduleSave();
+}
+function frFaOffer(){
+  const v=frEnsure(),fa=v.fa.find(x=>x.n===frFaSel);if(!fa||fa.signed)return;
+  const me=v.teams[S.franchise.team];
+  if(v.phase==="off"&&fa.motivation<50){toast("動機 "+fa.motivation+"% 未達50%,先把他放進 Big Board 經營(推進天數累積)");return}
+  if(frAvail(me)<frOffer.aav){toast("預算空間不足:可用 "+frMoney(frAvail(me)));return}
+  fa.bids[S.franchise.team]={yrs:frOffer.yrs,aav:frOffer.aav};
+  const total=frOffer.yrs*frOffer.aav,askTotal=fa.askYrs*fa.askAav;
+  const interest=frFaInterest(fa,S.franchise.team,v);
+  if(total>=askTotal*.97||(v.phase!=="off"&&total>=askTotal*.92)){
+    sfx.diamond();frFaSignTo(fa,S.franchise.team,frOffer.yrs,frOffer.aav);
+    toast("簽約成立!"+fa.n+" 加盟 "+S.franchise.team);renderFranchise();return}
+  if(total>=askTotal*.82){fa.counter={yrs:fa.askYrs,aav:Math.round(fa.askAav*1.04*10)/10};
+    toast(fa.n+" 還價:"+fa.counter.yrs+"年 × "+frMoney(fa.counter.aav)+" AAV(興趣 "+interest+")");
+    renderFranchise();return}
+  fa.motivation=clamp(fa.motivation-14,0,100);
+  sfx.boo();toast("出價太低被拒,動機下降至 "+fa.motivation+"%(低報價傷感情)");
+  renderFranchise();
+}
+function frFaAcceptCounter(){
+  const v=frEnsure(),fa=v.fa.find(x=>x.n===frFaSel);
+  if(!fa||!fa.counter)return;
+  if(frAvail(v.teams[S.franchise.team])<fa.counter.aav){toast("預算空間不足");return}
+  sfx.diamond();frFaSignTo(fa,S.franchise.team,fa.counter.yrs,fa.counter.aav);
+  toast("接受還價,"+fa.n+" 簽約加盟!");renderFranchise();
+}
+function frFaToggleTarget(name){
+  const v=frEnsure(),fa=v.fa.find(x=>x.n===name);if(!fa)return;
+  if(!fa.target&&v.fa.filter(x=>x.target&&!x.signed).length>=3){toast("Big Board 最多同時經營 3 名目標");return}
+  fa.target=!fa.target;renderFranchise();
+}
+
+
+/* ===== 選秀(20輪、簽約金池、slot) ===== */
+function frInitDraft(){
+  const v=frEnsure();
+  const order=TEAMS.slice().sort((a,b)=>v.teams[a.abbr].w-v.teams[b.abbr].w).map(t=>t.abbr);
+  const pool=[];
+  for(let i=0;i<640;i++){const pot=clamp(84-Math.floor(i/9)+ri(-3,3),52,86);
+    pool.push({n:frFarmName("DR",i,"draft"+v.year),p:FR_POS[i%11],o:clamp(pot-ri(14,24),42,72),
+      a:ri(18,22),pot})}
+  v.draft={round:1,order,pool,poolMoney:16+(v.compPicks||0)*3,picks:[],done:false,compUsed:0};
+  frNews("MLB選秀開始(20輪):到選秀頁指名新秀,簽約金池 $12M");
+  toast("選秀日!到 Franchise 選秀頁指名");
+}
+function frDraftSlot(round,pickInRound){
+  if(round===1)return Math.round((11-pickInRound*.24)*10)/10;
+  if(round<=5)return Math.round((2.2-round*.32)*10)/10;
+  if(round<=10)return .25;
+  return .15;
+}
+function frDraftPick(name){
+  const v=frEnsure(),d=v.draft;if(!d||d.done)return;
+  const idx=d.pool.findIndex(p=>p.n===name);if(idx<0)return;
+  const prospect=d.pool.splice(idx,1)[0];
+  const myPick=d.order.indexOf(S.franchise.team)+1;
+  const slot=frDraftSlot(d.round,myPick);
+  if(d.round<=10&&d.poolMoney<slot){toast("簽約金池不足(slot "+frMoney(slot)+",剩 "+frMoney(d.poolMoney)+"),選便宜一點的新秀");d.pool.splice(idx,0,prospect);return}
+  if(d.round<=10)d.poolMoney=Math.round((d.poolMoney-slot)*10)/10;
+  const tm=v.teams[S.franchise.team];
+  tm.players.push(frMkPlayer(prospect.n,prospect.p,prospect.o,"AA",
+    {age:prospect.a,pot:prospect.pot,sal:.1,yrs:6,svc:0,opt:3}));
+  d.picks.push({round:d.round,n:prospect.n,p:prospect.p,pot:prospect.pot,slot});
+  frNews("選秀第"+d.round+"輪指名 "+prospect.n+"("+prospect.p+" POT "+prospect.pot+",簽約金 "+frMoney(slot)+")");
+  /* CPU把這一輪其他隊選完 */
+  for(let i=0;i<29&&d.pool.length;i++)d.pool.splice(ri(0,Math.min(8,d.pool.length-1)),1);
+  d.round++;
+  if(d.round>20){d.done=true;frNews("選秀結束,新秀進 AA 農場養成")}
+  scheduleSave();renderFranchise();
+}
+function frDraftAuto(){
+  const v=frEnsure(),d=v.draft;if(!d||d.done)return;
+  while(d&&!d.done){const best=d.pool.slice().sort((a,b)=>b.pot-a.pot)[0];
+    const before=d.round;frDraftPick(best.n);
+    if(d.round===before){d.round++;if(d.round>20)d.done=true;renderFranchise()}}
+  toast("自動選秀完成");renderFranchise();
+}
+
+/* ===== 季後賽(實際賽制:外卡3戰/分區5戰/聯盟7戰/世界大賽7戰,前二種子輪空) ===== */
+function frSeeds(v,league){
+  const divWinners=Object.keys(FR_DIV).filter(d=>d.startsWith(league))
+    .map(d=>FR_DIV[d].slice().sort((a,b)=>v.teams[b].w-v.teams[a].w)[0])
+    .sort((a,b)=>v.teams[b].w-v.teams[a].w);
+  const rest=TEAMS.filter(t=>t.league===league&&!divWinners.includes(t.abbr))
+    .map(t=>t.abbr).sort((a,b)=>v.teams[b].w-v.teams[a].w).slice(0,3);
+  return divWinners.concat(rest); /* 種子1-6 */
+}
+function frStartPost(){
+  const v=frEnsure();if(v.phase==="post"||v.phase==="off")return;
+  v.phase="post";
+  const al=frSeeds(v,"AL"),nl=frSeeds(v,"NL");
+  const mk=(a,b,need,roundName)=>({a,b,aw:0,bw:0,need,roundName,done:false,winner:""});
+  v.post={round:0,roundName:"外卡系列 Wild Card",al,nl,champion:"",
+    series:[mk(al[2],al[5],2,"ALWC"),mk(al[3],al[4],2,"ALWC"),
+            mk(nl[2],nl[5],2,"NLWC"),mk(nl[3],nl[4],2,"NLWC")]};
+  const mine=[...al,...nl].includes(S.franchise.team);
+  if(v.goals)v.goals.forEach(g=>{if(g.id==="playoff"&&mine)g.done=true;
+    if(g.id==="wins"&&v.teams[S.franchise.team].w>=g.target)g.done=true;
+    if(g.id==="payroll"&&frPayroll(v.teams[S.franchise.team])<=v.teams[S.franchise.team].cap)g.done=true});
+  frNews("季後賽開打!"+(mine?"我方晉級":"我方未晉級,可模擬看結果"));
+  frSyncLegacy();
+}
+function frPostAdvanceRound(v){
+  const p=v.post,mk=(a,b,need,rn)=>({a,b,aw:0,bw:0,need,roundName:rn,done:false,winner:""});
+  const win=rn=>p.series.filter(s=>s.roundName===rn).map(s=>s.winner);
+  if(p.round===0){const alw=win("ALWC"),nlw=win("NLWC");
+    p.series=[mk(p.al[0],alw[1],3,"ALDS"),mk(p.al[1],alw[0],3,"ALDS"),
+              mk(p.nl[0],nlw[1],3,"NLDS"),mk(p.nl[1],nlw[0],3,"NLDS")];
+    p.round=1;p.roundName="分區系列 Division Series";}
+  else if(p.round===1){const alw=win("ALDS"),nlw=win("NLDS");
+    p.series=[mk(alw[0],alw[1],4,"ALCS"),mk(nlw[0],nlw[1],4,"NLCS")];
+    p.round=2;p.roundName="聯盟冠軍 LCS";}
+  else if(p.round===2){const alw=win("ALCS")[0],nlw=win("NLCS")[0];
+    const home=v.teams[alw].w>=v.teams[nlw].w?alw:nlw;
+    p.series=[mk(home,home===alw?nlw:alw,4,"WS")];
+    p.round=3;p.roundName="世界大賽 World Series";}
+  else{p.champion=p.series[0].winner;
+    frNews(p.champion+" 奪下 "+v.year+" 世界大賽冠軍!");
+    if(p.champion===S.franchise.team){addStubs(10000,"世界大賽冠軍");sfx.diamond()}
+    frStartOffseason();}
+}
+function frSimPostDay(){
+  const v=frEnsure(),p=v.post;if(!p)return;
+  p.series.filter(s=>!s.done).forEach(s=>{
+    const home=(s.aw+s.bw)%2===0?s.a:s.b,away=home===s.a?s.b:s.a;
+    const r=frSimGame(v,home,away);
+    if(r.homeWin=== (home===s.a))s.aw++;else s.bw++;
+    if(s.aw>=s.need||s.bw>=s.need){s.done=true;s.winner=s.aw>=s.need?s.a:s.b;
+      frNews(s.roundName+":"+s.winner+" 晉級("+s.aw+"-"+s.bw+")")}
+  });
+  if(p.series.every(s=>s.done))frPostAdvanceRound(v);
+  frSyncLegacy();
+}
+
+/* ===== 休賽季流程(照實際順序) ===== */
+const FR_OFF_STAGES=["qo","fa","rule5","nontender","arb","fa2","spring"];
+function frOffStageName(s){return{qo:"選項/QO/獨家談判",fa:"自由市場競標",rule5:"Rule 5保護與選秀",
+  nontender:"Non-tender截止",arb:"仲裁",fa2:"春訓前最後簽約",spring:"春訓"}[s]||s}
+function frStartOffseason(){
+  const v=frEnsure();
+  /* 合約年數-1、到期進自由市場、年齡+1、成長衰退、退休 */
+  v.fa=v.fa.filter(fa=>!fa.signed);
+  TEAMS.forEach(t=>{const tm=v.teams[t.abbr];
+    tm.players=tm.players.filter(p=>{
+      p.a++;p.svc++;p.yrs--;
+      if(p.a<=27&&p.o<p.pot)p.o=Math.min(p.pot,p.o+ri(0,3));
+      else if(p.a>=33)p.o=Math.max(55,p.o-ri(0,3));
+      else if(p.a>=30)p.o=Math.max(58,p.o-ri(0,2));
+      if(!p.legend&&((p.a>=39)||(p.a>=36&&p.o<70))){frNews(p.n+" 宣布退休");return false}
+      if(p.yrs<=0&&p.svc>=6&&!p.arb){v.fa.push(frFaEntry(p,t.abbr));return false}
+      if(p.yrs<=0){p.yrs=1;p.arb=p.svc>=3&&p.svc<6;
+        if(!p.arb)p.sal=Math.max(.76,Math.round(p.sal*1.05*10)/10)}
+      return true});
+    frAutoRoster(tm);});
+  /* 一般自由球員補充市場 */
+  for(let i=0;i<14;i++){const ovr=ri(76,88);
+    v.fa.push(frFaEntry(frMkPlayer(frFarmName("FA",i,"fa"+v.year),FR_POS[i%11],ovr,"MLB",
+      {age:ri(27,35)}),""))}
+  v.phase="off";v.off={stage:"qo",faDay:0,qoOffered:{},protected:{}};
+  frFaPool(v);
+  frNews("休賽季開始:先處理球隊選項、合格報價(QO $23.2M)與獨家談判");
+  frSyncLegacy();
+}
+function frOffAdvance(){
+  const v=frEnsure(),off=v.off;if(!off)return;
+  if(off.stage==="qo"){
+    /* QO決定:接受留隊1年23.2M/拒絕進市場帶補償權 */
+    v.fa.filter(fa=>fa.qo&&!fa.signed).forEach(fa=>{
+      if(Math.random()<.3){fa.signed=fa.from;
+        const tm=v.teams[fa.from];frMakeRoom(tm);
+        tm.players.push(frMkPlayer(fa.n,fa.p,fa.o,"MLB",{age:fa.a,pot:fa.pot,sal:23.2,yrs:1,svc:6}));
+        frNews(fa.n+" 接受QO留隊 "+fa.from+"(1年 $23.2M)");}
+      else frNews(fa.n+" 拒絕QO進入自由市場(簽約他隊將給原隊補償選秀權)")});
+    v.fa=v.fa.filter(fa=>!fa.signed);
+    off.stage="fa";off.faDay=0;frNews("自由市場開市:Big Board經營動機、多隊競標逐日推進(共8天)");
+  }else if(off.stage==="fa"||off.stage==="fa2"){
+    const total=off.stage==="fa"?8:4;
+    off.faDay++;frFaBidDay(v);
+    /* CPU領先者在後段簽下 */
+    v.fa.filter(fa=>!fa.signed&&fa.leader&&fa.leader!==S.franchise.team).forEach(fa=>{
+      if(off.faDay>=total||Math.random()<.12){
+        const bid=fa.bids[fa.leader];frFaSignTo(fa,fa.leader,bid.yrs,bid.aav)}});
+    if(off.faDay>=total){
+      if(off.stage==="fa"){off.stage="rule5";
+        frNews("Rule 5:把AA高潛力新秀加進40人名單保護,否則可能被選走(選走須放26人一整季)");}
+      else{off.stage="spring";v.phase="spring";v.spring={g:0,w:0,l:0};
+        frNews("春訓開始:打10場熱身賽,決定開季26人名單")}}
+  }else if(off.stage==="rule5"){
+    /* CPU選走我方未保護高潛力(最多2),我方可先在頁面選人 */
+    const me=v.teams[S.franchise.team];
+    const exposed=me.players.filter(p=>p.lvl==="AA"&&p.pot>=74&&!off.protected[p.n])
+      .sort((a,b)=>b.pot-a.pot).slice(0,2);
+    exposed.forEach(p=>{const taker=pick(TEAMS.filter(t=>t.abbr!==S.franchise.team)).abbr;
+      me.players=me.players.filter(x=>x!==p);p.lvl="MLB";p.rule5=true;
+      frMakeRoom(v.teams[taker]);v.teams[taker].players.push(p);frAutoRoster(v.teams[taker]);
+      frNews("Rule 5:"+taker+" 選走我方新秀 "+p.n+"(POT "+p.pot+")")});
+    off.stage="nontender";frNews("Non-tender截止:不續約仲裁球員將成自由球員");
+  }else if(off.stage==="nontender"){
+    off.stage="arb";frNews("仲裁:與3-6年資球員談薪(和解或聽證賭一把)");
+  }else if(off.stage==="arb"){
+    TEAMS.forEach(t=>v.teams[t.abbr].players.forEach(p=>{if(p.arb&&!p.arbDone)frArbSettle(p,false)}));
+    v.fa.forEach(fa=>{if(!fa.signed){fa.askAav=Math.round(fa.askAav*.85*10)/10;
+      fa.motivation=clamp(fa.motivation+20,0,100)}});
+    off.stage="fa2";off.faDay=0;
+    frNews("春訓前最後簽約期:未簽球員降價15%,4天後進春訓");
+  }
+  frSyncLegacy();scheduleSave();renderFranchise();
+}
+function frArbEstimate(p){return Math.round(Math.max(.9,(p.o-70)*.55+p.svc*.7)*10)/10}
+function frArbSettle(p,hearing){
+  const est=frArbEstimate(p);
+  p.sal=hearing?Math.round(est*(Math.random()<.5?.82:1.22)*10)/10:est;
+  p.yrs=1;p.arbDone=true;
+  return p.sal;
+}
+function frQOToggle(name){
+  const v=frEnsure(),fa=v.fa.find(x=>x.n===name);if(!fa)return;
+  fa.qo=!fa.qo;renderFranchise();
+}
+function frOptionAct(name,exercise){
+  const v=frEnsure(),me=v.teams[S.franchise.team];
+  const p=me.players.find(x=>x.n===name);if(!p)return;
+  if(exercise){p.teamOpt=false;p.yrs=Math.max(p.yrs,1);toast("執行 "+name+" 球隊選項 "+frMoney(p.sal))}
+  else{me.players=me.players.filter(x=>x!==p);v.fa.push(frFaEntry(p,S.franchise.team));
+    toast("不執行選項,"+name+" 成自由球員");frAutoRoster(me)}
+  scheduleSave();renderFranchise();
+}
+function frRule5Protect(name){
+  const v=frEnsure(),me=v.teams[S.franchise.team];
+  const p=me.players.find(x=>x.n===name);if(!p)return;
+  frMakeRoom(me);p.lvl="AAA";v.off.protected[name]=1;
+  toast(name+" 加進40人名單保護");scheduleSave();renderFranchise();
+}
+function frRule5Pick(name,fromAbbr){
+  const v=frEnsure(),me=v.teams[S.franchise.team],pa=v.teams[fromAbbr];
+  const p=pa.players.find(x=>x.n===name);if(!p)return;
+  if(fr40(me)>=40)frMakeRoom(me);
+  pa.players=pa.players.filter(x=>x!==p);p.lvl="MLB";p.rule5=true;me.players.push(p);
+  frAutoRoster(me);frNews("Rule 5 我方選進 "+name+"(須放26人名單一整季,否則歸還)");
+  scheduleSave();renderFranchise();
+}
+function frNonTender(name){
+  const v=frEnsure(),me=v.teams[S.franchise.team];
+  const p=me.players.find(x=>x.n===name);if(!p)return;
+  me.players=me.players.filter(x=>x!==p);v.fa.push(frFaEntry(p,S.franchise.team));
+  frAutoRoster(me);toast("Non-tender "+name+",成自由球員");scheduleSave();renderFranchise();
+}
+function frArbAct(name,hearing){
+  const v=frEnsure(),p=v.teams[S.franchise.team].players.find(x=>x.n===name);
+  if(!p)return;const sal=frArbSettle(p,hearing);
+  toast(name+" 仲裁"+(hearing?"聽證":"和解")+":"+frMoney(sal));scheduleSave();renderFranchise();
+}
+/* ===== 春訓 ===== */
+function frSimSpring(){
+  const v=frEnsure();
+  if(v.spring.g>=10){frStartSeason();return}
+  const opp=pick(TEAMS.filter(t=>t.abbr!==S.franchise.team)).abbr;
+  const win=Math.random()<.5+(frTeamOvr(v.teams[S.franchise.team])-frTeamOvr(v.teams[opp]))*.014;
+  v.spring.g++;if(win)v.spring.w++;else v.spring.l++;
+  if(v.spring.g>=10)frNews("春訓結束 "+v.spring.w+"-"+v.spring.l+",確認26人名單後開季");
+  frSyncLegacy();
+}
+function frStartSeason(){
+  const v=frEnsure();
+  if(v.started)v.year++;v.started=true;v.phase="season";v.day=1;v.post=null;v.off=null;v.draft=null;v.results=[];
+  TEAMS.forEach(t=>{const tm=v.teams[t.abbr];
+    tm.w=tm.l=tm.hw=tm.hl=tm.aw=tm.al=tm.streak=tm.rs=tm.ra=0;
+    tm.players.forEach(p=>{p.arbDone=false;if(p.rule5)p.rule5=false});
+    frAutoRoster(tm)});
+  frGenGoals(v);frSyncLegacy();scheduleSave();
+  toast(v.year+" 例行賽開打!");renderFranchise();
+}
+/* ===== 名單升降 ===== */
+function frRosterAct(name,act){
+  const v=frEnsure(),me=v.teams[S.franchise.team];
+  const p=me.players.find(x=>x.n===name);if(!p)return;
+  const limit=v.day>=150?28:26,pitchLimit=v.day>=150?14:13;
+  if(act==="recall"||act==="promote"){
+    if(p.il){toast(p.n+" 在傷兵名單,先啟用");return}
+    if(p.rehab>0){toast(p.n+" 復健賽中,剩 "+p.rehab+" 天");return}
+    if(act==="recall"){
+      if(frActive(me).length>=limit){toast("26人名單已滿("+limit+"),先下放一人");return}
+      if((p.p==="SP"||p.p==="RP")&&frActive(me).filter(x=>x.p==="SP"||x.p==="RP").length>=pitchLimit){
+        toast("投手上限 "+pitchLimit+" 人");return}
+      const cd=(p.p==="SP"||p.p==="RP")?15:10;
+      if(p.optDay&&v.day-p.optDay<cd){toast("下放冷卻期:野手10天/投手15天才能再召回(剩 "+(cd-(v.day-p.optDay))+" 天)");return}
+      p.lvl="MLB";toast("召回 "+name+" 上大聯盟");
+    }else{ /* AA->AAA 進40人 */
+      if(fr40(me)>=40){toast("40人名單已滿,先釋出或 outright 一人");return}
+      p.lvl="AAA";toast(name+" 升 AAA 並進40人名單");
+    }
+  }else if(act==="option"){
+    if(p.rule5){toast("Rule 5 球員須留26人一整季,下放須歸還原隊");return}
+    if(p.opt<=0){toast(name+" 已無下放權(option),下放須過waiver");return}
+    p.opt--;p.optDay=v.day;p.lvl="AAA";toast("下放 "+name+" 到 AAA(剩 "+p.opt+" 次option)");
+  }else if(act==="demote"){p.lvl="AA";toast(name+" 降 AA(移出40人)")}
+  else if(act==="release"){me.players=me.players.filter(x=>x!==p);
+    v.fa.push(frFaEntry(p,S.franchise.team));toast("釋出 "+name);frAutoRoster(me)}
+  else if(act==="activate"){
+    if(p.il>0){toast(p.n+" IL 剩 "+p.il+" 天");return}
+    if(p.rehab>0){toast(p.n+" 復健剩 "+p.rehab+" 天");return}
+    if(frActive(me).length>=limit){toast("26人名單已滿,先下放一人再啟用");return}
+    p.lvl="MLB";p.ilType="";toast(name+" 傷癒啟用回26人名單");
+  }
+  frSyncLegacy();scheduleSave();renderFranchise();
+}
+
+
+/* ===== 打下一場(用現行名單組打線/輪值) ===== */
+function frAttrsFor(p){
+  const l=legendByName(p.n);if(l)return{...l.attrs};
+  for(const t of TEAMS){const x=t.lineup.concat(t.bench).find(y=>y.name===p.n);
+    if(x&&x.attrs)return{...x.attrs}}
+  const o=p.o;return{con:o,pow:o-2,vis:o-4,spd:clamp(o-8,45,95),fld:o-3,arm:o-2};
+}
+function frBuildTeamObj(abbr){
+  const v=frEnsure(),tm=v.teams[abbr],base=teamByAbbr(abbr);
+  const hitters=frActive(tm).filter(p=>p.p!=="SP"&&p.p!=="RP").sort((a,b)=>b.o-a.o);
+  const need=["C","1B","2B","3B","SS","LF","CF","RF"],lineup=[],used=new Set();
+  need.forEach(pos=>{let c=hitters.find(p=>p.p===pos&&!used.has(p.n))||
+      hitters.find(p=>!used.has(p.n)&&(["LF","CF","RF"].includes(pos)?["LF","CF","RF","DH"].includes(p.p):true));
+    if(c){used.add(c.n);lineup.push({name:c.n,pos,num:hash(c.n)%60+1,bats:batsOf(c.n),ovr:c.o,attrs:frAttrsFor(c),legend:c.legend})}});
+  const dh=hitters.find(p=>!used.has(p.n));
+  if(dh){used.add(dh.n);lineup.push({name:dh.n,pos:"DH",num:hash(dh.n)%60+1,bats:batsOf(dh.n),ovr:dh.o,attrs:frAttrsFor(dh),legend:dh.legend})}
+  const bench=hitters.filter(p=>!used.has(p.n)).slice(0,6)
+    .map(c=>({name:c.n,pos:c.p,num:hash(c.n)%60+1,bats:batsOf(c.n),ovr:c.o,attrs:frAttrsFor(c)}));
+  const sps=frActive(tm).filter(p=>p.p==="SP").sort((a,b)=>b.o-a.o);
+  const rps=frActive(tm).filter(p=>p.p==="RP").sort((a,b)=>b.o-a.o);
+  const rotation=sps.slice(0,5).map((c,i)=>({name:c.n,pos:"SP",num:hash(c.n)%60+1,throws:throwsOf(c.n),ovr:c.o,role:"SP"+(i+1)}));
+  const bullpen=rps.slice(0,8).map((c,i)=>({name:c.n,pos:"RP",num:hash(c.n)%60+1,throws:throwsOf(c.n),ovr:c.o,role:i===0?"CL":i<3?"SU":"MRP"}));
+  return{abbr,name:base.name,league:base.league,c1:base.c1,c2:base.c2,stadium:base.stadium,
+    ovr:Math.round(frTeamOvr(tm)),lineup,bench,rotation,bullpen,
+    pitcher:rotation[0]||base.pitcher};
+}
+function frPlayNext(){
+  const v=frEnsure(),f=S.franchise;
+  if(v.phase==="spring"){
+    if(v.spring.g>=10){frStartSeason();return}
+    const opp=pick(TEAMS.filter(t=>t.abbr!==f.team)).abbr;
+    frPlayGame(opp,v.spring.g%2===0,r=>{v.spring.g++;if(r.win)v.spring.w++;else v.spring.l++;
+      frSyncLegacy();scheduleSave();showPanel("franchise")});
+    return;
+  }
+  if(v.phase==="post"){
+    const s=v.post.series.find(x=>!x.done&&(x.a===f.team||x.b===f.team));
+    if(!s){toast("我方本輪無比賽,模擬推進");return}
+    const opp=s.a===f.team?s.b:s.a,home=(s.aw+s.bw)%2===0?(s.a===f.team):(s.b===f.team);
+    frPlayGame(opp,home,r=>{
+      if(r.win){if(s.a===f.team)s.aw++;else s.bw++}else{if(s.a===f.team)s.bw++;else s.aw++}
+      if(s.aw>=s.need||s.bw>=s.need){s.done=true;s.winner=s.aw>=s.need?s.a:s.b;
+        frNews(s.roundName+":"+s.winner+" 晉級")}
+      /* 其他系列各打一場 */
+      v.post.series.filter(x=>x!==s&&!x.done).forEach(x=>{
+        const h=(x.aw+x.bw)%2===0?x.a:x.b,a=h===x.a?x.b:x.a;
+        const rr=frSimGame(v,h,a);
+        if(rr.homeWin===(h===x.a))x.aw++;else x.bw++;
+        if(x.aw>=x.need||x.bw>=x.need){x.done=true;x.winner=x.aw>=x.need?x.a:x.b}});
+      if(v.post.series.every(x=>x.done))frPostAdvanceRound(v);
+      frSyncLegacy();scheduleSave();showPanel("franchise")});
+    return;
+  }
+  if(v.phase!=="season"){toast("休賽季階段,先推進流程");return}
+  const g=frUserGame(v.day);if(!g)return;
+  frPlayGame(g.opp,g.home,r=>{
+    const pairs=frPairings(v.day);
+    pairs.forEach(pr=>{
+      if(pr.home===f.team||pr.away===f.team){
+        const H=v.teams[pr.home],A=v.teams[pr.away];
+        const homeWin=pr.home===f.team?r.win:!r.win;
+        const W=homeWin?H:A,L=homeWin?A:H;
+        W.w++;L.l++;if(homeWin){H.hw++;A.al++}else{A.aw++;H.hl++}
+        H.rs+=pr.home===f.team?r.us:r.them;H.ra+=pr.home===f.team?r.them:r.us;
+        A.rs+=pr.away===f.team?r.us:r.them;A.ra+=pr.away===f.team?r.them:r.us;
+        W.streak=W.streak>0?W.streak+1:1;L.streak=L.streak<0?L.streak-1:-1;
+        v.results.unshift({day:v.day,opp:g.opp,home:g.home,us:r.us,them:r.them,win:r.win});
+      }else frSimGame(v,pr.home,pr.away);});
+    v.results=v.results.slice(0,40);
+    frInjuries(v);
+    if(v.day===v.draftDay&&!v.draft)frInitDraft();
+    v.day++;if(v.day>162)frStartPost();
+    addXP(150);frSyncLegacy();scheduleSave();showPanel("franchise")});
+}
+function frPlayGame(oppAbbr,home,onEnd){
+  const f=S.franchise,meObj=frBuildTeamObj(f.team),cpuObj=frBuildTeamObj(oppAbbr);
+  startGame({mode:"franchise",me:f.team,cpu:oppAbbr,home,innings:9,diff:S.settings.diff,
+    meObj,cpuObj,meLineup:meObj.lineup,meBench:meObj.bench,meRotation:meObj.rotation,meBullpen:meObj.bullpen,
+    stadium:teamByAbbr(home?f.team:oppAbbr).stadium,
+    title:"Franchise · "+frPhaseLabel(frEnsure()),onEnd});
+}
+function frStart(abbr){
+  const record={};TEAMS.forEach(t=>record[t.abbr]={w:0,l:0});
+  S.franchise={team:abbr,day:1,record,budget:180,boost:0,signed:[],targets:[],v2:null};
+  const v=frEnsure();v.phase="spring";v.spring={g:0,w:0,l:0};
+  frNews("接掌 "+teamByAbbr(abbr).name+",春訓開始:決定開季26人名單");
+  sfx.pack();scheduleSave();renderFranchise();toast("接掌 "+teamByAbbr(abbr).name+" · 春訓");
+}
+function frNewSeason(){ /* 舊按鈕相容:直接進休賽季/春訓流程 */
+  const v=frEnsure();
+  if(v.phase==="season"&&v.day>162)frStartPost();
+  renderFranchise();
+}
+function frLineupWithLegends(f){ /* 相容舊呼叫 */
+  const obj=frBuildTeamObj(f.team);return{lineup:obj.lineup,bench:obj.bench};
+}
+function frSign(i){ /* 相容:傳奇簽約走自由市場同一介面 */
+  const l=LEGEND_OF[i];if(!l)return;
+  frView="fa";frFaSel=l.name;renderFranchise();
+}
+
+/* ===== UI ===== */
+function frPlayerRow(p,opts){
+  opts=opts||{};
+  const tags=[p.lvl,p.a+"歲","POT "+p.pot,frMoney(p.sal)+"×"+p.yrs+"年",
+    p.il?"IL"+p.ilType+" 剩"+p.il+"天":p.rehab?"復健"+p.rehab+"天":"",
+    p.legend?"傳奇":"",p.rule5?"Rule5":""].filter(Boolean).join(" · ");
+  return '<div class="frRow"><span class="frOvr">'+p.o+'</span>'+
+    '<span class="frNm"><b>'+frEsc(p.n)+'</b> <span class="mut">'+p.p+'</span>'+
+    '<span class="frSub">'+tags+'</span></span>'+(opts.right||"")+'</div>';
+}
+function frStandingsHTML(v){
+  const divs=Object.keys(FR_DIV).filter(d=>d.startsWith(frLeague));
+  let h='<div class="frDivGrid">';
+  divs.forEach(d=>{
+    const rows=FR_DIV[d].slice().sort((a,b)=>v.teams[b].w-v.teams[a].w||v.teams[a].l-v.teams[b].l);
+    const first=v.teams[rows[0]];
+    h+='<div class="frDiv"><h4>'+d+'</h4><table class="frTable"><tr><th>隊</th><th>W</th><th>L</th><th>PCT</th><th>GB</th><th>主</th><th>客</th><th>連</th></tr>'+
+      rows.map(a=>{const tm=v.teams[a],pct=tm.w+tm.l?(tm.w/(tm.w+tm.l)).toFixed(3).replace(/^0/,""):".000";
+        const gb=a===rows[0]?"—":(((first.w-tm.w)+(tm.l-first.l))/2).toFixed(1);
+        return '<tr class="'+(a===S.franchise.team?"me":"")+'"><td><b>'+a+'</b></td><td>'+tm.w+'</td><td>'+tm.l+
+        '</td><td>'+pct+'</td><td>'+gb+'</td><td>'+tm.hw+"-"+tm.hl+'</td><td>'+tm.aw+"-"+tm.al+'</td><td>'+
+        (tm.streak>0?"W"+tm.streak:tm.streak<0?"L"+(-tm.streak):"-")+'</td></tr>'}).join("")+'</table></div>'});
+  h+='</div>';
+  const seeds=frSeeds(v,frLeague);
+  h+='<div class="small" style="margin-top:6px">季後賽種子(分區冠軍1-3+外卡4-6,前二輪空):'+
+    seeds.map((a,i)=>(i+1)+"."+a).join(" · ")+'</div>';
+  return h;
+}
+function frHomeHTML(v){
+  const f=S.franchise,tm=v.teams[f.team];
+  let sched="";
+  if(v.phase==="season"){
+    sched='<h4>接下來賽程</h4>'+Array.from({length:7},(_,i)=>v.day+i).filter(d=>d<=162).map(d=>{
+      const g=frUserGame(d);return '<div class="frRow"><span class="frNm">第'+d+'天 '+(g.home?"vs":"@")+
+        ' <b>'+g.opp+'</b> <span class="mut">'+FR_DIV_OF[g.opp]+'</span></span></div>'}).join("")+
+      '<h4 style="margin-top:8px">最近戰果</h4>'+(v.results.slice(0,5).map(r=>
+        '<div class="frRow"><span class="frNm">'+(r.win?"<b style=color:var(--green)>W</b>":"<b style=color:var(--red2)>L</b>")+
+        ' '+(r.home?"vs":"@")+' '+r.opp+' '+r.us+"-"+r.them+'</span></div>').join("")||'<div class="small mut">尚無</div>');
+  }else if(v.phase==="post"&&v.post){
+    sched='<h4>'+v.post.roundName+'</h4>'+v.post.series.map(s=>
+      '<div class="frRow"><span class="frNm"><b>'+s.a+'</b> '+s.aw+" - "+s.bw+' <b>'+s.b+'</b>'+
+      (s.done?' <span class="mut">'+s.winner+' 晉級</span>':"")+'</span></div>').join("")+
+      (v.post.champion?'<div class="small">冠軍:'+v.post.champion+'</div>':"");
+  }else if(v.phase==="spring"){
+    sched='<h4>春訓 '+v.spring.g+'/10 · '+v.spring.w+"-"+v.spring.l+'</h4>'+
+      '<p class="small mut">打/模擬10場熱身,到名單頁決定開季26人(投手上限13),完成後開季。</p>';
+  }else if(v.phase==="off"){
+    sched=frOffHTML(v);
+  }
+  const goals=v.goals?'<h4>老闆目標</h4>'+v.goals.map(g=>
+    '<div class="frRow"><span class="frNm">'+(g.done?"✓":"○")+" "+g.txt+
+    ' <span class="mut">獎勵 '+g.reward+' Stubs</span></span></div>').join(""):"";
+  const news='<h4 style="margin-top:8px">聯盟消息</h4><div class="frNews">'+
+    (v.news.slice(0,8).map(n=>'<div class="small">· '+frEsc(n)+'</div>').join("")||'<div class="small mut">尚無</div>')+'</div>';
+  return '<div class="frHomeGrid"><div class="frCol">'+
+    '<div class="seg" style="max-width:240px;margin-bottom:6px">'+
+    ["AL","NL"].map(lg=>'<button class="'+(frLeague===lg?"on":"")+'" onclick="frLeague=\''+lg+'\';renderFranchise()">'+(lg==="AL"?"美聯":"國聯")+'</button>').join("")+'</div>'+
+    frStandingsHTML(v)+'</div><div class="frCol frScroll">'+sched+goals+news+'</div></div>';
+}
+function frOffHTML(v){
+  const off=v.off,me=v.teams[S.franchise.team];
+  let h='<h4>休賽季 · '+frOffStageName(off.stage)+'</h4>';
+  if(off.stage==="qo"){
+    const opts=me.players.filter(p=>p.teamOpt);
+    h+='<p class="small mut">球隊選項與合格報價(QO 1年 $23.2M,拒絕簽他隊得補償選秀權)。</p>'+
+      opts.map(p=>frPlayerRow(p,{right:'<button class="btn frSm" onclick="frOptionAct(\''+frEsc(p.n)+'\',true)">執行選項</button>'+
+        '<button class="btn frSm" onclick="frOptionAct(\''+frEsc(p.n)+'\',false)">放棄</button>'})).join("")+
+      '<h4 style="margin-top:6px">我方到期球星(可開QO)</h4>'+
+      v.fa.filter(fa=>fa.from===S.franchise.team&&fa.o>=84).map(fa=>
+        '<div class="frRow"><span class="frOvr">'+fa.o+'</span><span class="frNm"><b>'+frEsc(fa.n)+'</b> '+fa.p+
+        '<span class="frSub">'+fa.a+'歲 · 市場價 '+fa.askYrs+'年×'+frMoney(fa.askAav)+'</span></span>'+
+        '<button class="btn frSm '+(fa.qo?"gold":"")+'" onclick="frQOToggle(\''+frEsc(fa.n)+'\')">'+(fa.qo?"已開QO ✓":"開QO")+'</button></div>').join("");
+  }else if(off.stage==="fa"||off.stage==="fa2"){
+    h+='<p class="small mut">競標第 '+off.faDay+'/'+(off.stage==="fa"?8:4)+' 天。到自由市場頁:Big Board最多3人經營動機(≥50%可出價),多隊同時競標、領先出價即時顯示。</p>';
+  }else if(off.stage==="rule5"){
+    const exposed=me.players.filter(p=>p.lvl==="AA"&&p.pot>=72);
+    const cpuExposed=TEAMS.filter(t=>t.abbr!==S.franchise.team)
+      .flatMap(t=>v.teams[t.abbr].players.filter(p=>p.lvl==="AA"&&p.pot>=76).map(p=>({p,from:t.abbr})))
+      .sort((a,b)=>b.p.pot-a.p.pot).slice(0,8);
+    h+='<p class="small mut">保護我方AA高潛力(加進40人),或選走他隊未保護新秀(須放26人一整季,$100k)。</p>'+
+      '<h4>我方未保護</h4>'+exposed.map(p=>frPlayerRow(p,{right:
+        '<button class="btn frSm" onclick="frRule5Protect(\''+frEsc(p.n)+'\')">保護</button>'})).join("")+
+      '<h4 style="margin-top:6px">可選他隊新秀</h4>'+cpuExposed.map(x=>frPlayerRow(x.p,{right:
+        '<span class="small mut">'+x.from+'</span><button class="btn frSm gold" onclick="frRule5Pick(\''+frEsc(x.p.n)+'\',\''+x.from+'\')">選進</button>'})).join("");
+  }else if(off.stage==="nontender"){
+    const arb=me.players.filter(p=>p.arb);
+    h+='<p class="small mut">Non-tender仲裁球員將成自由球員(省薪資但失去控制權)。</p>'+
+      (arb.map(p=>frPlayerRow(p,{right:'<span class="small mut">仲裁估 '+frMoney(frArbEstimate(p))+'</span>'+
+        '<button class="btn frSm" onclick="frNonTender(\''+frEsc(p.n)+'\')">Non-tender</button>'})).join("")||
+        '<div class="small mut">無仲裁球員</div>');
+  }else if(off.stage==="arb"){
+    const arb=me.players.filter(p=>p.arb&&!p.arbDone);
+    h+='<p class="small mut">仲裁和解照估價;聽證賭一把(可能-18%或+22%)。</p>'+
+      (arb.map(p=>frPlayerRow(p,{right:'<span class="small mut">估 '+frMoney(frArbEstimate(p))+'</span>'+
+        '<button class="btn frSm" onclick="frArbAct(\''+frEsc(p.n)+'\',false)">和解</button>'+
+        '<button class="btn frSm" onclick="frArbAct(\''+frEsc(p.n)+'\',true)">聽證</button>'})).join("")||
+        '<div class="small mut">仲裁處理完畢</div>');
+  }
+  return h;
+}
+function frRosterHTML(v){
+  const me=v.teams[S.franchise.team];
+  const views=[["MLB","26人名單"],["40","40人名單"],["AAA","AAA"],["AA","AA農場"],["IL","傷兵IL"]];
+  let list=me.players.slice();
+  if(frRosterView==="MLB")list=list.filter(p=>p.lvl==="MLB"&&!p.il);
+  else if(frRosterView==="40")list=list.filter(p=>p.lvl==="MLB"||p.lvl==="AAA"||(p.il>0&&p.ilType!=="60"));
+  else if(frRosterView==="IL")list=list.filter(p=>p.il>0||p.rehab>0);
+  else list=list.filter(p=>p.lvl===frRosterView);
+  list.sort((a,b)=>b.o-a.o);
+  const act=frActive(me),pit=act.filter(p=>p.p==="SP"||p.p==="RP").length;
+  const btn=(label,actName,p,cls)=>'<button class="btn frSm '+(cls||"")+'" onclick="frRosterAct(\''+frEsc(p.n)+'\',\''+actName+'\')">'+label+'</button>';
+  return '<div class="seg" style="margin-bottom:6px;flex-wrap:wrap">'+views.map(x=>
+    '<button class="'+(frRosterView===x[0]?"on":"")+'" onclick="frRosterView=\''+x[0]+'\';renderFranchise()">'+x[1]+'</button>').join("")+'</div>'+
+    '<div class="small mut" style="margin-bottom:4px">26人:'+act.length+'/'+(v.day>=150?28:26)+
+    ' · 投手 '+pit+'/'+(v.day>=150?14:13)+' · 40人:'+fr40(me)+'/40 · 總薪資 '+frMoney(frPayroll(me))+
+    ' / 上限 '+frMoney(me.cap)+' · 可用 '+frMoney(frAvail(me))+'</div>'+
+    '<div class="frScroll" style="flex:1">'+list.map(p=>{
+      let right="";
+      if(p.lvl==="MLB"&&!p.il)right=btn("下放AAA","option",p)+btn("釋出","release",p);
+      else if(p.lvl==="AAA")right=btn("召回","recall",p,"gold")+btn("降AA","demote",p)+btn("釋出","release",p);
+      else if(p.lvl==="AA")right=btn("升AAA/40人","promote",p,"gold")+btn("釋出","release",p);
+      else if(p.il>0||p.rehab>0)right=btn("啟用","activate",p,"gold");
+      return frPlayerRow(p,{right})}).join("")+'</div>';
+}
+
+
+function frTradeHTML(v){
+  const f=S.franchise,me=v.teams[f.team];
+  if(!frTradePartner||frTradePartner===f.team)
+    frTradePartner=TEAMS.find(t=>t.abbr!==f.team).abbr;
+  const pa=v.teams[frTradePartner];
+  const mine=me.players.filter(p=>frTradeMine.has(p.n));
+  const theirs=pa.players.filter(p=>frTradeTheirs.has(p.n));
+  const {interest,myVal,theirVal}=frTradeInterest(mine,theirs,pa,v);
+  const chk=frTradeChecks(mine,theirs,pa);
+  const col=(tm,sel,side)=>{
+    const list=tm.players.filter(p=>!p.il).sort((a,b)=>frPlayerValue(b,side==="mine"?pa:me,v)-frPlayerValue(a,side==="mine"?pa:me,v));
+    return '<div class="frCol"><h4>'+tm.abbr+' 出人('+(side==="mine"?frTradeMine.size:frTradeTheirs.size)+'/4)</h4>'+
+      '<div class="frScroll" style="flex:1">'+list.map(p=>{
+        const on=sel.has(p.n);
+        return '<button class="frPick'+(on?" on":"")+'" onclick="frTradeToggle(\''+side+'\',\''+frEsc(p.n)+'\')">'+
+          '<span class="frOvr">'+p.o+'</span><span class="frNm"><b>'+frEsc(p.n)+'</b> '+p.p+
+          '<span class="frSub">'+p.a+'歲 POT '+p.pot+' · '+frMoney(p.sal)+'×'+p.yrs+'年 · '+p.lvl+
+          ' · 價值 '+frPlayerValue(p,side==="mine"?pa:me,v)+'</span></span>'+(on?"✓":"")+'</button>'}).join("")+'</div></div>'};
+  const inbox=v.inbox.length?'<div class="frInbox"><h4>收件匣:CPU主動提案</h4>'+v.inbox.map(m=>
+    '<div class="frRow"><span class="frNm">'+frEsc(m.txt)+'</span>'+
+    '<button class="btn frSm gold" onclick="frInboxAct('+m.id+',\'accept\')">接受</button>'+
+    '<button class="btn frSm" onclick="frInboxAct('+m.id+',\'counter\')">還價</button>'+
+    '<button class="btn frSm" onclick="frInboxAct('+m.id+',\'reject\')">拒絕</button></div>').join("")+'</div>':"";
+  const hub='<div class="frHub"><h4>Trade HUB 需求清單</h4>'+
+    '<select onchange="frTradePartner=this.value;frTradeTheirs.clear();frCounter=null;renderFranchise()">'+
+    TEAMS.filter(t=>t.abbr!==f.team).map(t=>'<option value="'+t.abbr+'"'+(frTradePartner===t.abbr?" selected":"")+'>'+
+      t.abbr+" "+t.name+" ("+v.teams[t.abbr].w+"-"+v.teams[t.abbr].l+" · "+frBuyerSeller(v.teams[t.abbr],v)+")</option>").join("")+'</select>'+
+    '<div class="frHubGrid">'+
+    TEAMS.filter(t=>t.abbr!==f.team).slice(0,6).map(t=>{const tm=v.teams[t.abbr];
+      return '<button class="frHubTeam'+(frTradePartner===t.abbr?" on":"")+'" onclick="frTradePartner=\''+t.abbr+'\';frTradeTheirs.clear();frCounter=null;renderFranchise()">'+
+      '<b>'+t.abbr+'</b> '+tm.w+"-"+tm.l+'<span class="frSub">'+frBuyerSeller(tm,v)+' · 想補 '+(frNeeds(tm).join("/")||"—")+'</span></button>'}).join("")+
+    '</div></div>';
+  const meter='<div class="frMeter" style="display:flex;gap:10px;align-items:center"><div class="small" style="flex:1;min-width:0"><b>'+frTradePartner+' 興趣 Interest</b> '+
+    '<span style="color:'+(interest>=62?"var(--green)":interest>=44?"var(--gold)":"var(--red2)")+'">'+interest+'</span>'+
+    ' · 我方包裹價值 '+myVal+' ⇄ 對方 '+theirVal+
+    ' · 薪資差 '+(chk.salDiff>=0?"+":"")+frMoney(chk.salDiff)+
+    ' · 交易後40人 我'+chk.my40+'/40 對'+chk.pa40+'/40'+
+    ' · 總薪資 '+frMoney(chk.payrollAfter)+'/'+frMoney(me.cap)+
+    (chk.deadline?' · <b style="color:var(--red2)">已過交易截止日</b>':' · 截止日:第'+v.deadlineDay+'天')+
+    '<div class="frBar"><div style="width:'+interest+'%;background:'+(interest>=62?"var(--green)":interest>=44?"var(--gold)":"var(--red2)")+'"></div></div>'+
+    '<div class="frBar dual"><div style="width:'+clamp(myVal/Math.max(1,myVal+theirVal)*100,0,100)+'%;background:var(--cyan)"></div></div>'+
+    (frCounter?'<div class="small" style="margin-top:4px">對方還價:再加 <b>'+frEsc(frCounter.add)+'</b> 就成交 '+
+      '<button class="btn frSm gold" onclick="frAcceptCounter()">接受還價</button></div>':"")+
+    '</div><button class="btn primary" style="flex:0 0 auto!important;width:auto!important;min-height:32px;height:34px;padding:2px 14px;font-size:13px" onclick="frProposeTrade()" '+(chk.deadline?"disabled":"")+'>提出交易 Propose</button></div>';
+  return inbox+hub+'<div class="frTradeGrid">'+col(me,frTradeMine,"mine")+col(pa,frTradeTheirs,"theirs")+'</div>'+meter;
+}
+function frTradeToggle(side,name){
+  const set=side==="mine"?frTradeMine:frTradeTheirs;
+  if(set.has(name))set.delete(name);
+  else if(set.size>=4){toast("包裹最多 4 人(The Show 26 上限)");return}
+  else set.add(name);
+  frCounter=null;renderFranchise();
+}
+function frFaHTML2(v){
+  const f=S.franchise,me=v.teams[f.team];
+  frFaPool(v);
+  const q=frFaQuery.trim().toLowerCase();
+  const list=v.fa.filter(fa=>!q||fa.n.toLowerCase().includes(q)||fa.p.toLowerCase()===q);
+  const sel=v.fa.find(x=>x.n===frFaSel&&!x.signed)||list.find(x=>!x.signed);
+  if(sel)frFaSel=sel.n;
+  const rows=list.map(fa=>{
+    const bids=Object.entries(fa.bids).sort((a,b)=>b[1].yrs*b[1].aav-a[1].yrs*a[1].aav);
+    return '<button class="frPick'+(sel&&fa.n===sel.n?" on":"")+'" onclick="frFaSel=\''+frEsc(fa.n)+'\';frOffer={yrs:'+fa.askYrs+',aav:'+fa.askAav+'};renderFranchise()">'+
+    '<span class="frOvr">'+fa.o+'</span><span class="frNm"><b>'+frEsc(fa.n)+'</b> '+fa.p+
+    (fa.legend?' <span style="color:var(--gold)">傳奇</span>':"")+(fa.qo?' <span class="mut">QO</span>':"")+
+    '<span class="frSub">'+fa.a+'歲 · 要價 '+fa.askYrs+'年×'+frMoney(fa.askAav)+
+    (fa.signed?' · 已簽 '+fa.signed:fa.leader?' · 領先 '+fa.leader+' '+fa.bids[fa.leader].yrs+'年×'+frMoney(fa.bids[fa.leader].aav):' · 尚無出價')+
+    (bids.length>1?' · '+bids.length+'隊競標':"")+'</span></span>'+
+    (fa.target?'<span style="color:var(--gold)">★</span>':"")+'</button>'}).join("");
+  let detail='<div class="small mut">選一名自由球員談判</div>';
+  if(sel){
+    const interest=frFaInterest(sel,f.team,v);
+    const bids=Object.entries(sel.bids).sort((a,b)=>b[1].yrs*b[1].aav-a[1].yrs*a[1].aav);
+    detail='<h4>'+frEsc(sel.n)+' · '+sel.p+' · OVR '+sel.o+' · '+sel.a+'歲</h4>'+
+      '<div class="small">要價 '+sel.askYrs+'年 × '+frMoney(sel.askAav)+' AAV'+
+      (sel.from?' · 原隊 '+sel.from:"")+(sel.qo?' · 帶QO補償權':"")+'</div>'+
+      '<div class="small" style="margin-top:3px">Big Board 動機 '+sel.motivation+'%'+
+      (v.phase==="off"&&sel.motivation<50?' (達50%才能出價)':"")+' · 對我方興趣 Interest '+interest+
+      ' <span class="mut">(贏球隊/上場時間/出價)</span></div>'+
+      '<div class="frBar"><div style="width:'+sel.motivation+'%;background:var(--gold)"></div></div>'+
+      '<div class="frBar"><div style="width:'+interest+'%;background:'+(interest>=60?"var(--green)":interest>=45?"var(--gold)":"var(--red2)")+'"></div></div>'+
+      '<div class="small" style="margin-top:5px">各隊出價(前5):'+(bids.length?bids.slice(0,5).map(([a,b])=>
+        (a===sel.leader?"<b>":"")+a+" "+b.yrs+"年×"+frMoney(b.aav)+(a===sel.leader?" 領先</b>":"")).join(" · "):"尚無")+'</div>'+
+      '<div class="frOffer"><span>年限</span>'+
+      '<button class="btn frSm" onclick="frOffer.yrs=clamp(frOffer.yrs-1,1,10);renderFranchise()">−</button><b>'+frOffer.yrs+'年</b>'+
+      '<button class="btn frSm" onclick="frOffer.yrs=clamp(frOffer.yrs+1,1,10);renderFranchise()">＋</button>'+
+      '<span>AAV</span><button class="btn frSm" onclick="frOffer.aav=Math.max(.8,Math.round((frOffer.aav-1)*10)/10);renderFranchise()">−</button>'+
+      '<b>'+frMoney(frOffer.aav)+'</b>'+
+      '<button class="btn frSm" onclick="frOffer.aav=Math.round((frOffer.aav+1)*10)/10;renderFranchise()">＋</button>'+
+      '<span class="small mut">總值 '+frMoney(frOffer.yrs*frOffer.aav)+' · 可用預算 '+frMoney(frAvail(me))+'</span></div>'+
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px">'+
+      '<button class="btn gold" onclick="frFaOffer()">出價 Offer</button>'+
+      (sel.counter?'<button class="btn primary" onclick="frFaAcceptCounter()">接受還價 '+sel.counter.yrs+'年×'+frMoney(sel.counter.aav)+'</button>':"")+
+      '<button class="btn" onclick="frFaToggleTarget(\''+frEsc(sel.n)+'\')">'+(sel.target?"移出 Big Board":"★ 加入 Big Board(最多3)")+'</button></div>';
+  }
+  return '<div class="frFaGrid"><div class="frCol">'+
+    '<input type="text" placeholder="搜尋姓名/守位(Ruth/CF/SP)" value="'+frEsc(frFaQuery)+
+    '" oninput="frFaQuery=this.value;renderFranchise();const el=document.querySelector(\'.frFaGrid input\');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}" style="margin-bottom:5px">'+
+    '<div class="frScroll" style="flex:1">'+rows+'</div></div>'+
+    '<div class="frCol frScroll">'+detail+
+    '<p class="small mut" style="margin-top:8px;line-height:1.55">傳奇十人與一般自由球員同一市場。休賽季多隊逐日競標、領先出價即時顯示;低報價傷動機,球員會還價。春訓前未簽者降價。</p></div></div>';
+}
+function frDraftHTML(v){
+  const d=v.draft;
+  if(!d)return '<p class="small mut">選秀在例行賽第 '+v.draftDay+' 天(7月)舉行:20輪、簽約金池、slot價值。新秀進AA農場養成。'+
+    (v.compPicks?' 我方有 '+v.compPicks+' 支QO補償選秀權(首輪後加選,簡化為簽約金池+$3M)。':"")+'</p>';
+  if(d.done)return '<h4>選秀完成</h4><div class="frScroll">'+d.picks.map(p=>
+    '<div class="frRow"><span class="frNm">第'+p.round+'輪 <b>'+frEsc(p.n)+'</b> '+p.p+' POT '+p.pot+
+    ' <span class="mut">簽約金 '+frMoney(p.slot)+'</span></span></div>').join("")+'</div>';
+  const myPick=d.order.indexOf(S.franchise.team)+1;
+  const slot=frDraftSlot(d.round,myPick);
+  const top=d.pool.slice().sort((a,b)=>b.pot-a.pot).slice(0,24);
+  return '<div class="small">第 <b>'+d.round+'</b>/20 輪 · 我方順位 #'+myPick+
+    ' · slot '+frMoney(slot)+' · 簽約金池剩 '+frMoney(d.poolMoney)+
+    ' <button class="btn frSm" onclick="frDraftAuto()">自動選完</button></div>'+
+    '<div class="frScroll" style="flex:1;margin-top:5px">'+top.map(p=>
+      '<button class="frPick" onclick="frDraftPick(\''+frEsc(p.n)+'\')"><span class="frOvr">'+p.pot+'</span>'+
+      '<span class="frNm"><b>'+frEsc(p.n)+'</b> '+p.p+'<span class="frSub">'+p.a+'歲 · 目前OVR '+p.o+' · 潛力POT '+p.pot+'</span></span>指名</button>').join("")+'</div>'+
+    (d.picks.length?'<div class="small mut">已選:'+d.picks.map(p=>"R"+p.round+" "+p.n).join("、")+'</div>':"");
+}
 function renderFranchise(){
   const el=$("#frBody");
   if(!S.franchise){
     el.innerHTML='<div class="card" style="flex:1;display:flex;flex-direction:column"><h3>Choose Your Club 選擇你的球隊</h3>'+
-     '<p class="small mut" style="line-height:1.65">162 場賽季、完整排名、Trade HUB 交易中心。選一隊當總管，帶他們打進季後賽。</p>'+
-     '<div class="seg" id="frLeague" style="max-width:360px;margin-bottom:12px"><button data-v="AL" class="on">美聯 AL</button><button data-v="NL">國聯 NL</button></div>'+
+     '<p class="small mut" style="line-height:1.6">完整 Franchise:春訓→162場→季後賽→休賽季(QO/自由市場競標/Rule 5/仲裁)→再戰。26/40人名單、IL、Trade HUB多換多、20輪選秀、農場養成。</p>'+
+     '<div class="seg" id="frLeague" style="max-width:360px;margin-bottom:10px"><button data-v="AL" class="on">美聯 AL</button><button data-v="NL">國聯 NL</button></div>'+
      '<div id="frTeams"></div></div>';
     const draw=lg=>{$("#frTeams").innerHTML=TEAMS.filter(t=>t.league===lg).map(t=>
       '<button class="teamBtn" onclick="frStart(\''+t.abbr+'\')"><span class="stripe" style="background:'+t.c1+'"></span><span class="ov">'+t.ovr+'</span><div class="abbr">'+t.abbr+'</div><div class="nm">'+t.name+'</div></button>').join("")};
     draw("AL");segWire("#frLeague",d=>draw(d.v));
     return;
   }
-  const f=S.franchise,me=teamByAbbr(f.team);
-  const standings=lg=>TEAMS.filter(t=>t.league===lg).map(t=>({t,w:f.record[t.abbr].w,l:f.record[t.abbr].l}))
-    .sort((a,b)=>b.w-a.w||a.l-b.l);
-  const tableHalf=(rows,off,first)=>'<table><tr><th>#</th><th>球隊</th><th>W</th><th>L</th><th>PCT</th><th>GB</th></tr>'+
-    rows.map((r,i)=>'<tr class="'+(r.t.abbr===f.team?"me":"")+'"><td>'+(off+i+1)+'</td><td><b>'+r.t.abbr+'</b> <span class="mut small">'+r.t.name.split(" ").slice(-1)[0]+'</span></td><td>'+r.w+'</td><td>'+r.l+'</td><td>'+(r.w+r.l?(r.w/(r.w+r.l)).toFixed(3).replace(/^0/,""):".000")+'</td><td>'+((off+i)===0?"—":(((first.w-r.w)+(r.l-first.l))/2).toFixed(1))+'</td></tr>').join("")+'</table>';
-  const table=lg=>{const rows=standings(lg);
-    return '<div class="standWrap"><div>'+tableHalf(rows.slice(0,8),0,rows[0])+'</div><div>'+tableHalf(rows.slice(8),8,rows[0])+'</div></div>'};
-  const opp=TEAMS[(hash(f.team)+f.day)%30].abbr===f.team?TEAMS[(hash(f.team)+f.day+1)%30]:TEAMS[(hash(f.team)+f.day)%30];
-  if(typeof frView==="undefined")window.frView="AL";
-  el.innerHTML=
-   '<div class="card frHead">'+
-   '<div><div class="cond" style="font-size:36px;font-weight:800;line-height:.9">'+me.abbr+' <span style="color:var(--gold)">'+f.record[f.team].w+'-'+f.record[f.team].l+'</span></div>'+
-   '<div class="small mut">'+me.name+' · 第 '+f.day+' 天 / 162 · 預算 $'+f.budget+'M · 球隊 OVR '+me.ovr+
-   ((f.signed&&f.signed.length)?" · 已簽傳奇："+f.signed.join("、"):"")+
-   (f.day>162?(f.record[f.team].w>=88?" · <b style=\"color:var(--gold)\">賽季結束，打進季後賽！</b>":" · 賽季結束，明年再拚"):"")+'</div></div>'+
-   '<div style="flex:1"></div>'+
-   (f.day>162
-     ?'<button class="btn gold" onclick="frNewSeason()">開新賽季（保留 '+me.abbr+'，戰績重置）</button>'
-     :'<button class="btn primary" onclick="frPlay(\''+opp.abbr+'\')">打下一場 vs '+opp.abbr+'</button>'+
-      '<button class="btn blue" onclick="frSim(1)">模擬 1 天</button>'+
-      '<button class="btn" onclick="frSim(7)">模擬 1 週</button>')+
-   '<button class="btn" onclick="armDelete(this,\'franchise\')">重來</button></div>'+
-   '<div class="tabs">'+[["AL","美聯排名"],["NL","國聯排名"],["trade","Trade HUB 交易中心"],["fa","自由球員市場"]].map(x=>
-     '<button class="'+(frView===x[0]?"on":"")+'" onclick="frView=\''+x[0]+'\';renderFranchise()">'+x[1]+'</button>').join("")+'</div>'+
-   (frView==="fa"?frFaHTML(f)
-     :frView==="trade"
-     ?'<div class="card" style="flex:1"><h3>Trade HUB 交易中心</h3>'+
-      '<p class="small mut" style="line-height:1.6;margin:6px 0 2px">26 代全新交易邏輯：對手會依戰績與籌碼還價。提出你的新秀包，換即戰力；交易完成提升模擬勝率，預算隨之減少。</p>'+
-      f.targets.map((tg,i)=>{
-        const t=teamByAbbr(tg.team);
-        return '<div class="progRow">'+
-        '<div style="flex:1;min-width:190px"><b>'+tg.name+'</b> <span class="mut small">'+t.abbr+' · OVR '+tg.ovr+'</span>'+
-        '<div class="tiny mut">對方開價：'+tg.ask+' · 傳聞熱度 '+'●'.repeat(tg.heat)+'○'.repeat(5-tg.heat)+'</div></div>'+
-        '<button class="btn gold" onclick="frTrade('+i+')" '+(tg.done?"disabled":"")+'>'+(tg.done?"已交易":"提出交易")+'</button></div>'}).join("")+'</div>'
-     :'<div class="card" style="flex:1"><h3>'+(frView==="AL"?"美聯排名 AL Standings":"國聯排名 NL Standings")+'</h3>'+table(frView)+'</div>');
-}
-let frView="AL";
-function frStart(abbr){
-  const record={};TEAMS.forEach(t=>record[t.abbr]={w:0,l:0});
-  const stars=CARD_POOL.filter(c=>c.ovr>=84&&c.team!==abbr&&!/Legends|Negro/.test(c.series));
-  S.franchise={team:abbr,day:1,record,budget:180,boost:0,signed:[],
-    targets:[pick(stars),pick(stars),pick(stars)].map(c=>({name:c.name,team:c.team,ovr:c.ovr,
-      ask:pick(["2 名新秀","1 名百大新秀 + 現金","即戰力投手 + 新秀","3 名新秀包"]),heat:ri(2,5),done:false}))};
-  sfx.pack();renderFranchise();toast("接掌 "+teamByAbbr(abbr).name);
-}
-function frSimDay(){
-  const f=S.franchise;if(f.day>162)return;
-  TEAMS.forEach(t=>{
-    const opp=pick(TEAMS.filter(x=>x.abbr!==t.abbr));
-    let p=.5+(t.ovr-opp.ovr)*.012+(t.abbr===f.team?f.boost:0);
-    if(Math.random()<p)f.record[t.abbr].w++;else f.record[t.abbr].l++;
-  });
-  f.day++;
-}
-function frNewSeason(){
-  const f=S.franchise;if(!f)return;
-  const team=f.team,final=f.record[team].w+"-"+f.record[team].l,keepSigned=(f.signed||[]).slice();
-  frStart(team); /* audit21: 保留隊伍，day/戰績/預算重置 */
-  S.franchise.signed=keepSigned; /* audit30: 已簽傳奇跨季保留 */
-  toast("新賽季開始！"+team+" 上季戰績 "+final+"，第 1 天重新出發");scheduleSave();
-}
-function frSim(n){
-  if(S.franchise&&S.franchise.day>162){toast("賽季已結束，開新賽季或重來");renderFranchise();return}
-  for(let i=0;i<n;i++)frSimDay();sfx.click();renderFranchise();scheduleSave();
-  const f=S.franchise;toast("第 "+f.day+" 天 · "+f.team+" "+f.record[f.team].w+"-"+f.record[f.team].l)}
-function frPlay(oppAbbr){
-  const f=S.franchise;
-  if(!f||f.day>162){toast("賽季已結束（第 "+(f?f.day:"?")+" 天），開新賽季再打");renderFranchise();return}
-  const frLu=frLineupWithLegends(f);
-  startGame({mode:"franchise",me:f.team,cpu:oppAbbr,home:f.day%2===0,innings:9,diff:S.settings.diff,
-    meLineup:frLu.lineup,meBench:frLu.bench,
-    stadium:teamByAbbr(f.day%2===0?f.team:oppAbbr).stadium,title:"Franchise · 第 "+f.day+" 天",
-    onEnd:r=>{
-      if(r.win)f.record[f.team].w++;else f.record[f.team].l++;
-      const opp=oppAbbr; if(r.win)f.record[opp].l++;else f.record[opp].w++;
-      TEAMS.filter(t=>t.abbr!==f.team&&t.abbr!==opp).forEach(t=>{
-        if(Math.random()<.5+(t.ovr-85)*.01)f.record[t.abbr].w++;else f.record[t.abbr].l++});
-      f.day++;addXP(150);showPanel("franchise");
-    }});
-}
-function frTrade(i){
-  const f=S.franchise,tg=f.targets[i];
-  const cost=Math.round((tg.ovr-75)*4);
-  if(f.budget<cost){toast("預算不足，對方要 $"+cost+"M 等值籌碼");return}
-  const acceptP=.35+(f.budget-cost)/300+ (tg.heat>=4?.15:0);
-  if(Math.random()<acceptP){
-    tg.done=true;f.budget-=cost;f.boost+=.02;
-    sfx.diamond();toast("交易成立！"+tg.name+" 加盟，球隊戰力提升");
-  }else{
-    tg.heat=clamp(tg.heat+1,1,5);
-    toast(teamByAbbr(tg.team).abbr+" 拒絕了，還價要求更多籌碼（熱度上升）");sfx.boo();
+  const v=frEnsure(),f=S.franchise,me=teamByAbbr(f.team),tm=v.teams[f.team];
+  frSyncLegacy();
+  const tabs=[["home","主頁/戰績"],["roster","名單"],["trade","Trade HUB"+(v.inbox.length?" ("+v.inbox.length+")":"")],
+    ["fa","自由市場"],["draft","選秀"+(v.draft&&!v.draft.done?" ●":"")]];
+  if(!tabs.some(t=>t[0]===frView))frView="home";
+  let actions="";
+  if(v.phase==="season"){
+    const g=frUserGame(Math.min(v.day,162));
+    actions='<button class="btn primary" onclick="frPlayNext()">打下一場 '+(g.home?"vs":"@")+" "+g.opp+'</button>'+
+      '<button class="btn blue" onclick="frSim(1)">模擬1天</button>'+
+      '<button class="btn blue" onclick="frSim(7)">模擬1週</button>'+
+      '<button class="btn blue" onclick="frSim(30)">模擬1月</button>';
+  }else if(v.phase==="spring"){
+    actions=v.spring.g>=10?'<button class="btn gold" onclick="frStartSeason()">確認26人 · 開季</button>'
+      :'<button class="btn primary" onclick="frPlayNext()">打春訓賽</button><button class="btn blue" onclick="frSim(1)">模擬1場</button><button class="btn blue" onclick="frSim(10)">模擬完春訓</button>';
+  }else if(v.phase==="post"){
+    const s=v.post.series.find(x=>!x.done&&(x.a===f.team||x.b===f.team));
+    actions=(s?'<button class="btn primary" onclick="frPlayNext()">打季後賽 vs '+(s.a===f.team?s.b:s.a)+'</button>':"")+
+      '<button class="btn blue" onclick="frSim(1)">模擬1天</button><button class="btn blue" onclick="frSim(30)">模擬到結束</button>';
+  }else if(v.phase==="off"){
+    actions='<button class="btn gold" onclick="frOffAdvance()">推進:'+frOffStageName(v.off.stage)+
+      ((v.off.stage==="fa"||v.off.stage==="fa2")?" 第"+(v.off.faDay+1)+"天":" → 下一階段")+'</button>';
   }
-  renderFranchise();
+  el.innerHTML=
+   '<div class="card frHead"><div><div class="cond" style="font-size:30px;font-weight:800;line-height:.95">'+
+   me.abbr+' <span style="color:var(--gold)">'+tm.w+"-"+tm.l+'</span></div>'+
+   '<div class="small mut">'+me.name+' · '+FR_DIV_OF[f.team]+' · '+frPhaseLabel(v)+
+   ' · 總薪資 '+frMoney(frPayroll(tm))+'/'+frMoney(tm.cap)+' · 可用 '+frMoney(frAvail(tm))+
+   ' · 40人 '+fr40(tm)+'/40 · OVR '+Math.round(frTeamOvr(tm))+'</div></div>'+
+   '<div style="flex:1"></div>'+actions+
+   '<button class="btn" onclick="armDelete(this,\'franchise\')">重來</button></div>'+
+   '<div class="tabs frTabs">'+tabs.map(x=>'<button class="'+(frView===x[0]?"on":"")+
+     '" onclick="frView=\''+x[0]+'\';renderFranchise()">'+x[1]+'</button>').join("")+'</div>'+
+   '<div class="card frMain">'+
+   (frView==="home"?frHomeHTML(v):frView==="roster"?frRosterHTML(v):
+    frView==="trade"?frTradeHTML(v):frView==="fa"?frFaHTML2(v):frDraftHTML(v))+
+   '</div>';
 }
 
-/* audit30: Franchise 自由球員市場（傳奇外野手十人） */
-let frFaQuery="";
-function frFaHTML(f){
-  const signed=new Set(f.signed||[]);
-  const q=frFaQuery.trim().toLowerCase();
-  const rows=LEGEND_OF.filter(l=>!q||l.name.toLowerCase().includes(q)||l.pos.toLowerCase()===q)
-    .map(l=>{
-      const i=LEGEND_OF.indexOf(l),done=signed.has(l.name),afford=f.budget>=l.salary;
-      const a=l.attrs;
-      return '<div class="progRow" data-fa="'+l.name+'">'+
-      '<div style="flex:1;min-width:200px"><b>'+l.name+'</b> <span class="mut small">'+l.pos+' · #'+l.num+
-      ' · '+l.bats+'打 · '+l.age+' 歲 · OVR '+l.ovr+(l.name==="Mike Trout"?" · 巔峰版":"")+'</span>'+
-      '<div class="tiny mut">CON '+a.con+' POW '+a.pow+' VIS '+a.vis+' SPD '+a.spd+' FLD '+a.fld+' ARM '+a.arm+
-      ' · 年薪 $'+l.salary+'M</div></div>'+
-      '<button class="btn gold" data-fasign="'+i+'" onclick="frSign('+i+')" '+((done||!afford)?"disabled":"")+'>'+
-      (done?"已簽約":afford?"簽約 $"+l.salary+"M":"預算不足")+'</button></div>'}).join("");
-  return '<div class="card faCard" style="flex:1;display:flex;flex-direction:column;min-height:0">'+
-   '<h3>自由球員市場 Free Agents · 傳奇外野手</h3>'+
-   '<p class="small mut faDesc" style="line-height:1.6;margin:6px 0 8px">巔峰年齡的傳奇外野手十人，簽下後直接進先發打線（排棒次畫面可再調整），年薪從預算扣除。預算 $'+f.budget+'M。</p>'+
-   '<input type="text" id="frFaSearch" placeholder="搜尋球員姓名或守位（例：Ruth / CF）" value="'+
-     frFaQuery.replace(/"/g,"&quot;")+'" oninput="frFaQuery=this.value;renderFranchise();'+
-     'const el=document.querySelector(\'#frFaSearch\');if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}" '+
-     'style="flex:none;margin-bottom:8px">'+
-   '<div style="flex:1;overflow-y:auto;min-height:0">'+(rows||'<p class="small mut">沒有符合的球員</p>')+'</div></div>';
-}
-function frSign(i){
-  const f=S.franchise,l=LEGEND_OF[i];if(!f||!l)return;
-  f.signed=f.signed||[];
-  if(f.signed.includes(l.name)){toast(l.name+" 已在陣中");return}
-  if(f.budget<l.salary){toast("預算不足，"+l.name+" 年薪 $"+l.salary+"M");return}
-  f.budget-=l.salary;f.signed.push(l.name);f.boost=Math.min(.5,(f.boost||0)+.015);
-  sfx.diamond();toast("簽約成立！"+l.name+"（"+l.pos+" · OVR "+l.ovr+"）加盟 "+f.team);
-  scheduleSave();renderFranchise();
-}
-/* 已簽傳奇進先發：同名取代（Trout 巔峰版）、同守位優先換下非傳奇、被換下的進替補 */
-function frLineupWithLegends(f){
-  const me=teamByAbbr(f.team);
-  const lineup=me.lineup.map(x=>({...x}));
-  const bench=me.bench.map(x=>({...x}));
-  (f.signed||[]).forEach(name=>{
-    const l=legendByName(name);if(!l)return;
-    const pl=legendPlayer(l);
-    let idx=lineup.findIndex(x=>x.name===name);
-    if(idx<0){
-      const cand=lineup.map((x,j)=>({x,j})).filter(o=>!o.x.legend);
-      const ofDh=cand.filter(o=>["LF","CF","RF","DH"].includes(o.x.pos));
-      const pool=ofDh.length?ofDh:cand; /* 換下最弱外野/DH，不擠掉同守位球星（如 Ruth 不擠 Judge） */
-      pool.sort((a,b)=>a.x.ovr-b.x.ovr);
-      idx=pool.length?pool[0].j:-1;
-      if(idx>=0)bench.unshift(lineup[idx]);
-    }
-    if(idx>=0)lineup[idx]=pl;
-  });
-  const inLu=new Set(lineup.map(x=>x.name));
-  return{lineup,bench:bench.filter(x=>!inLu.has(x.name)).slice(0,10)};
-}
 
 /* ================= STORYLINES & MOMENTS ================= */
 const STORY=[
@@ -6407,6 +7476,7 @@ function hitPanelShouldShow(){
   if(typeof G==="undefined"||!G||G.over)return false;
   const gw=$("#gameWrap");if(!gw||!gw.classList.contains("on"))return false;
   if(G.absAnim)return false; /* ABS重播期間藏,宣布後afterCalledPitch恢復 */
+  if(G.moundAnim)return false; /* fit75 教練上丘期間藏左下,回比賽恢復 */
   if(transHudActive())return false; /* fit69 轉場藏HUD */
   if(pitchMotionActive())return false; /* fit72 投手動作開始藏 */
   if(userBatting())return true;
@@ -6503,6 +7573,12 @@ function syncHUD(){
 function updateControls(){
   if(!G)return;
   const batting=userBatting();
+  if(G.moundAnim){ /* fit75 教練動畫中收起操作鈕,只留跳過提示 */
+    ["#swingBtns","#pitchPanel","#pitchSideBtns","#guessRow","#challengeBtn",
+     "#batterTimeoutBtn","#stickZone"].forEach(sel=>{const e=$(sel);if(e)e.classList.add("hidden")});
+    const _bm=$("#batMenuBtn");if(_bm)_bm.classList.add("hidden");
+    syncStageClasses();return;
+  }
   const pitchPhase=G.phase==="pitchAim"||G.phase==="pinpoint";
   $("#swingBtns").classList.toggle("hidden",!batting||G.over||G.phase==="field");
   $("#pitchPanel").classList.toggle("hidden",batting||G.over||!pitchPhase||G.pickoffMode);
@@ -6638,7 +7714,7 @@ function startPitchClock(newBatter){
   updatePitchClock(nowG());
 }
 function resetPitchClockFull(){ /* fit74 進牛棚/教練暫停/暫停選單後回比賽:計時重來完整秒數 */
-  if(!G||G.over)return;
+  if(!G||G.over||G.moundAnim)return; /* fit75 教練動畫中clock維持凍結 */
   if(G.phase==="pitchAim"||G.phase==="batWait")startPitchClock(false);
 }
 function freezePitchClock(){
@@ -6654,7 +7730,7 @@ function pitchMotionActive(){
   return false;
 }
 function pitchClockRunning(){
-  return G&&!G.over&&!G.cfg.derby&&!G.cfg.cotw&&!G.absAnim&&
+  return G&&!G.over&&!G.cfg.derby&&!G.cfg.cotw&&!G.absAnim&&!G.moundAnim&&
     !(G.timeoutAnim&&nowG()<G.timeoutAnim.t0+G.timeoutAnim.dur)&&
     (G.phase==="pitchAim"||G.phase==="pinpoint"||G.phase==="batWait");
 }
@@ -6678,6 +7754,10 @@ function updatePitchClock(now){
     :Math.min(G.pitchClock.total||30,Math.max(0,(G.pitchClock.deadline-now)/1000)); /* fit72 動作開始凍結 */
   const running=pitchClockRunning();
   const _t=":"+String(Math.ceil(remain)).padStart(2,"0");
+  if(G.moundAnim||document.querySelector("#moundVisitOverlay.on")||
+     document.querySelector("#bullpenOverlay.on")){
+    if(_t!==_pcTxt){_pcTxt=_t;el.textContent=_t}
+    wrap.classList.add("dim");return; /* fit75 教練暫停/牛棚期間clock凍結,不判違規 */}
   if(_t!==_pcTxt){_pcTxt=_t;el.textContent=_t}
   wrap.classList.toggle("dim",!running);
   wrap.classList.toggle("warn",running&&remain<=5&&remain>3);
@@ -6718,6 +7798,10 @@ function balkAdvance(){
 }
 function nextPitch(delay){
   if(G.over)return;
+  /* fit75 換局過場播完就清掉:以前inningBreak永遠留著,updateZoneOverlay
+     用!inningBreak擋顯示,第一次換局後打擊好球框+PCI就再也不回來
+     (點畫面跳過過場才清,所以是「有時候」消失) */
+  if(G.inningBreak&&nowG()>=G.inningBreak.t0+G.inningBreak.dur)G.inningBreak=null;
   if(typeof ensureMoundState==="function"){ensureMoundState();cpuMoundVisitCheck()}
   saveGameProgress(); /* fit41 每球/每打席自動存進度 */
   if(G.outs>=3&&!G.cfg.battingOnly&&!G.cfg.pitchingOnly&&!G.cfg.derby&&!G.cfg.cotw)return endHalf();
@@ -6752,6 +7836,11 @@ function nextPitch(delay){
       G.batterTrans?G.batterTrans.t0+G.batterTrans.dur+2600:0),
       G.pitchClock.deadline-3500);
     if(G.hitUI!=="fixed"){G.pci={x:0,y:0};G.pciTarget={x:0,y:0}}
+    /* fit75 PCI保證有限且在合理範圍(fixed錨點保留,不亂跳) */
+    if(!isFinite(G.pci.x)||!isFinite(G.pci.y))G.pci={x:0,y:0};
+    G.pci.x=clamp(G.pci.x,-1.6,1.6);G.pci.y=clamp(G.pci.y,-1.6,1.6);
+    if(G.pciTarget){G.pciTarget.x=clamp(G.pciTarget.x,-1.6,1.6);
+      G.pciTarget.y=clamp(G.pciTarget.y,-1.6,1.6)}
     buildGuessRow();
   }else if(_transJustStarted&&!G.cfg.derby&&!G.cfg.cotw){
     /* fit69 我方投球換打者走場:走場期間藏HUD,播完停頓1.2秒看左下,
@@ -6767,6 +7856,7 @@ function nextPitch(delay){
     G.aim={x:0,y:0}; /* audit17:預設正中央,選球種時再扣位移對準框心 */
     buildPitchBtns();
   }
+  if(G.moundAnim&&userBatting())G.phaseAt=Math.max(G.phaseAt||0,nowG()+G.moundAnim.dur+3000);
   syncHUD();updateControls();
 }
 function cpuChoosePitch(){
@@ -6858,6 +7948,7 @@ function gameLoop(){
   if(G.panelExpandUntil&&performance.now()>G.panelExpandUntil&&G.phase!=="field"){
     G.panelExpandUntil=0;const hp=$("#hitPanel");if(hp)hp.classList.remove("expanded");
   }
+  if(typeof moundAnimTick==="function")moundAnimTick(now); /* fit75 */
   if(!G.paused)updatePitchClock(now);
   if(!G.over)tickBullpenWarm(dt); /* audit17:牛棚熱身進度(暫停不累積) */
   /* 挑戰窗口結束（對方沒挑戰）→ 左下框立刻顯示 */
@@ -7917,29 +9008,37 @@ function tickBullpenWarm(dt){
   }
   if(changed&&$("#bullpenOverlay").classList.contains("on")&&nowMs-(tickBullpenWarm._lr||0)>700){tickBullpenWarm._lr=nowMs;renderBullpen()}
 }
-function bullpenCandidates(){
+function bullpenCandidates(page){
   const t=G.meTeam,cur=t.pitcherObj.name,used=new Set(G.usedPitchers||[]);
   const seen=new Set([cur]),out=[];
   const add=(pl,role)=>{if(!pl||seen.has(pl.name)||used.has(pl.name))return;seen.add(pl.name);
     out.push({name:pl.name,num:pl.num,ovr:pl.ovr,throws:throwsOf(pl.name,pl.throws),role:role||pl.role||"RP"})};
-  (t.bullpen||[]).forEach(pl=>add(pl));
-  (t.rotation||[]).forEach(pl=>add(pl,"SP 先發輪值"));
+  if(page!=="sp")(t.bullpen||[]).forEach(pl=>add(pl));       /* 第1頁:後援全列 */
+  if(page!=="pen")(t.rotation||[]).forEach(pl=>add(pl,"SP 先發輪值")); /* 第2頁:先發 */
   return out;
 }
 function renderBullpen(){
   if(!G)return;
   const cur=G.meTeam.pitcherObj;
   $("#bpSub").textContent="目前投手 "+cur.name+" · "+cur.pitchCount+" 球 · 體力 "+Math.max(0,Math.round(cur.stamina))+"%";
-  const list=bullpenCandidates();
+  if(!G._bpPage)G._bpPage="pen";
+  const penCount=bullpenCandidates("pen").length,spCount=bullpenCandidates("sp").length;
+  $("#bpTabs").innerHTML=
+    '<button class="'+(G._bpPage==="pen"?"on":"")+'" onclick="G._bpPage=\'pen\';document.getElementById(&quot;bpActionMenu&quot;).classList.remove(&quot;on&quot;);renderBullpen()">牛棚投手 ('+penCount+')</button>'+
+    '<button class="'+(G._bpPage==="sp"?"on":"")+'" onclick="G._bpPage=\'sp\';document.getElementById(&quot;bpActionMenu&quot;).classList.remove(&quot;on&quot;);renderBullpen()">先發投手 ('+spCount+')</button>';
+  const list=bullpenCandidates(G._bpPage);
   if(!G._bpSel||!list.some(x=>x.name===G._bpSel))G._bpSel=list.length?list[0].name:null;
-  $("#bpList").innerHTML=list.length?list.map(pl=>{
+  const curRow='<div class="bpRow" style="opacity:.75"><div style="min-width:0"><div class="nm">'+cur.name+
+    ' <span style="color:var(--gold)">'+cur.ovr+'</span></div><div class="mt">目前投手 · '+cur.pitchCount+
+    ' 球 · 體力 '+Math.max(0,Math.round(cur.stamina))+'%</div></div><div class="bpPct">投球中</div></div>';
+  $("#bpList").innerHTML=(list.length?list.map(pl=>{
     const w=bpState(pl.name),pct=Math.round(w.pct),ready=pct>=99;
     const rep=makePitcher(pl.name,pl.ovr,pl.throws).pitches.map(x=>PITCH_ABBR[x.key]||x.key).join("/");
     return '<div class="bpRow'+(pl.name===G._bpSel?" sel":"")+'" data-bpsel="'+pl.name+'"><div style="min-width:0"><div class="nm">'+pl.name+
       ' <span style="color:var(--gold)">'+pl.ovr+'</span></div><div class="mt">'+pl.role+" · "+pl.throws+"投 · "+rep+'</div></div>'+
       '<div><div class="bpBar"><i class="'+(ready?"ready":"")+'" style="width:'+pct+'%"></i></div>'+
       '<div class="bpPct'+(ready?" stReady":"")+'">'+bpStatusText(w)+'</div></div></div>';
-  }).join(""):'<div class="small mut">牛棚沒人了（換下來的投手本場不能再上）</div>';
+  }).join(""):'<div class="small mut">這一頁沒人了（換下來的投手本場不能再上）</div>');
   const _ms=$("#bpMenuStatus");
   if(_ms&&G._bpSel)_ms.textContent=bpStatusText(bpState(G._bpSel));
 }
@@ -8017,6 +9116,7 @@ function bpPerson(x,px,py,sc,o){
   return o._hand||null;
 }
 function drawBullpenScene(ts){
+  if(!G){_bpSceneRaf=null;return}
   const cv=$("#bpScene");if(!cv)return;
   const x=cv.getContext("2d"),W=cv.width,H=cv.height;
   const t=(ts-_bpSceneT0)/1000;
@@ -8164,61 +9264,313 @@ function moundVisitCountThisInning(byUser){
   const team=byUser?G.meTeam:G.cpuTeam;
   return G.moundByKey[(byUser?"u":"c")+":"+team.pitcherObj.name+":"+G.inning]||0;
 }
+/* ===== fit75 教練上丘完整動畫 =====
+   以前只有橫幅1.85秒跳選單,沒有教練人物。現在:
+   教練休息區走上丘+捕手跑上丘→圍圈講話→拍肩→選單(我方);
+   繼續投:教練走回+捕手回本壘,體力+6只回復一次並顯示ENG上升;
+   換投:舊投手退場+新投手牛棚跑上場+上丘熱身3球;
+   CPU同等動畫(繼續/換投)。點畫面跳過。pitch clock全程凍結,
+   回比賽重給完整秒數(fit74行為)。動畫期間不pause遊戲時鐘,
+   phase計時器由phaseAt推後+clock凍結擋住,不會偷投。 */
+const MV_DUR={visit:5200,ret:2800,change:8600,cpuVisit:8000,cpuChange:12500};
+function mvSideSign(){return fieldingSide()==="home"?1:-1}
+function mvSmooth(t){t=clamp(t,0,1);return t*t*(3-2*t)}
+function mvPath(a,b,t){const e=mvSmooth(t);return{x:a.x+(b.x-a.x)*e,z:a.z+(b.z-a.z)*e,e}}
+function mvFace(from,to){return Math.atan2(to.x-from.x,to.z-from.z)}
+function mvBlendFace(a,b,t){let d=b-a;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;
+  return a+d*mvSmooth(t)}
+/* 動畫狀態(純函數,供syncActors/鏡頭/球共用同一時間軸):
+   回傳教練/投手(P演員)/退場投手/捕手位置姿勢、球位置、鏡頭、內野聚集量 */
+function moundAnimState(now){
+  const A=G&&G.moundAnim;if(!A)return null;
+  const t=Math.max(0,now-A.t0),s=A.sideSign;
+  const dug={x:s*92,z:30},pen={x:s*126,z:-44},home={x:0,z:6.2};
+  const mound={x:0,z:-60.5},coachSpot={x:s*3.6,z:-55.4},catchSpot={x:-s*3.8,z:-55.8};
+  const out={seg:"",gather:0,coach:null,pitcher:null,exiting:null,catcher:null,
+    ball:{x:0,y:4.4,z:-59,visible:true},cam:null,elapsed:t};
+  const talkCam={cat:"moundVisit",pos:[s*14.5,6.8,-39],look:[0,3.4,-57.5],fov:38}; /* fit75 圍圈講話近一點,三人同框 */
+  const walkCam={cat:"moundVisit",pos:[s*66,25,36],look:[s*16,2,-40],fov:42};
+  const retCam={cat:"moundVisit",pos:[s*48,19,12],look:[s*10,2,-42],fov:40};
+  const enterCam={cat:"moundVisit",pos:[s*72,27,-2],look:[s*22,2,-54],fov:42};
+  const warmCam={cat:"moundVisit",pos:[s*31,12.5,-14],look:[0,3,-46],fov:38};
+  function visitSeg(tt,talkEnd){
+    /* 走上丘0-2600 → 講話2600-talkEnd → 拍肩talkEnd-5200(比例縮放) */
+    const patStart=talkEnd,patEnd=5200;
+    if(tt<2600){out.seg="walk";
+      const cp=mvPath(dug,coachSpot,tt/2600);
+      const arrive=mvSmooth((tt-2150)/450);
+      out.coach={x:cp.x,z:cp.z,pose:tt<2250?"walk":"idle",pt:0,
+        face:mvBlendFace(mvFace(cp,mound),mvFace(coachSpot,mound),arrive)};
+      const kp=mvPath(home,catchSpot,clamp((tt-250)/1650,0,1));
+      out.catcher={x:kp.x,z:kp.z,pose:tt<1900?"run":"moundTalk",pt:0,
+        face:tt<1900?mvFace(kp,mound):mvFace(catchSpot,mound)};
+      out.pitcher={x:mound.x,z:mound.z,pose:tt<1200?"pitchSet":"moundTalk",pt:0,
+        face:mvBlendFace(0,mvFace(mound,coachSpot),mvSmooth((tt-900)/900))};
+      out.gather=mvSmooth((tt-700)/1600);out.cam=tt<1500?walkCam:talkCam;
+    }else if(tt<patStart){out.seg="talk";
+      out.coach={x:coachSpot.x,z:coachSpot.z,pose:"coachTalk",pt:0,face:mvFace(coachSpot,mound)};
+      out.catcher={x:catchSpot.x,z:catchSpot.z,pose:"moundTalk",pt:0,face:mvFace(catchSpot,mound)};
+      out.pitcher={x:mound.x,z:mound.z,pose:"moundTalk",pt:0,face:mvFace(mound,coachSpot)};
+      out.gather=1;out.cam=talkCam;
+    }else{out.seg="pat";
+      out.coach={x:coachSpot.x,z:coachSpot.z,pose:"patShoulder",
+        pt:clamp((tt-patStart)/Math.max(1,patEnd-patStart),0,1),face:mvFace(coachSpot,mound)};
+      out.catcher={x:catchSpot.x,z:catchSpot.z,pose:"moundTalk",pt:0,face:mvFace(catchSpot,mound)};
+      out.pitcher={x:mound.x,z:mound.z,pose:"moundTalk",pt:0,face:mvFace(mound,coachSpot)};
+      out.gather=1;out.cam=talkCam;
+    }
+    out.ball={x:.7,y:4.3,z:-59.2,visible:true}; /* 球在投手手套 */
+  }
+  function returnSeg(tt){
+    /* 拍肩0-600 → 教練走回500-2800、捕手跑回400-1800 */
+    out.seg=tt<600?"pat":"return";
+    if(tt<600)out.coach={x:coachSpot.x,z:coachSpot.z,pose:"patShoulder",pt:tt/600,
+      face:mvFace(coachSpot,mound)};
+    else{const cp=mvPath(coachSpot,dug,(tt-500)/2300);
+      out.coach={x:cp.x,z:cp.z,pose:tt<2550?"walk":"idle",pt:0,face:mvFace(cp,dug)}}
+    if(tt<400)out.catcher={x:catchSpot.x,z:catchSpot.z,pose:"moundTalk",pt:0,face:mvFace(catchSpot,mound)};
+    else{const kp=mvPath(catchSpot,home,(tt-400)/1400);
+      out.catcher={x:kp.x,z:kp.z,pose:tt<1750?"run":"crouch",pt:0,
+        face:tt<1750?mvFace(kp,home):Math.PI}}
+    out.pitcher={x:mound.x,z:mound.z,pose:tt<1500?"moundTalk":"pitchSet",pt:0,
+      face:mvBlendFace(mvFace(mound,coachSpot),0,mvSmooth((tt-1100)/900))};
+    out.gather=1-mvSmooth((tt-300)/1500);
+    out.cam=tt<700?talkCam:retCam;
+    out.ball={x:.7,y:4.3,z:-59.2,visible:true};
+  }
+  function changeSeg(tt){
+    /* 拍肩/交球0-700 → 舊投手退場600-3400、捕手回本壘700-2100、
+       新投手牛棚跑上場500-3900、教練交球後走回4400-6600、
+       熱身3球4100-8300(每球1400:投球動作→球飛捕手→回傳) */
+    const fromMound=A.fromMound;
+    if(tt<4100)out.seg=tt<700?"pat":"enter";else out.seg="warmup";
+    if(A.coach){
+      if(tt<700)out.coach={x:coachSpot.x,z:coachSpot.z,pose:"patShoulder",pt:tt/700,
+        face:mvFace(coachSpot,mound)};
+      else if(tt<4400)out.coach={x:coachSpot.x,z:coachSpot.z,
+        pose:tt>3900?"patShoulder":"coachTalk",pt:clamp((tt-3900)/500,0,1),
+        face:mvFace(coachSpot,mound)};
+      else{const cp=mvPath(coachSpot,dug,(tt-4400)/2200);
+        out.coach={x:cp.x,z:cp.z,pose:tt<6400?"walk":"idle",pt:0,face:mvFace(cp,dug)}}
+    }
+    /* 舊投手(退場演員) */
+    if(tt<600)out.exiting={x:mound.x,z:mound.z,pose:"moundTalk",pt:0,face:mvFace(mound,coachSpot)};
+    else{const ep=mvPath(mound,dug,(tt-600)/2800);
+      out.exiting={x:ep.x,z:ep.z,pose:tt<3200?"walk":"idle",pt:0,face:mvFace(ep,dug)}}
+    /* 新投手(P演員) */
+    if(tt<3900){const np=mvPath(pen,mound,clamp((tt-500)/3400,0,1));
+      out.pitcher={x:np.x,z:np.z,pose:tt<500?"idle":"run",pt:0,
+        face:tt<500?mvFace(pen,mound):mvFace(np,mound)}}
+    else if(tt<4100)out.pitcher={x:mound.x,z:mound.z,pose:"moundTalk",pt:0,face:mvFace(mound,coachSpot)};
+    else{const cyc=Math.min(2,Math.floor((tt-4100)/1400)),ct=(tt-4100)-cyc*1400;
+      if(ct<180)out.pitcher={x:mound.x,z:mound.z,pose:"pitchSet",pt:0,face:0};
+      else out.pitcher={x:mound.x,z:mound.z,pose:"pitch",pt:clamp((ct-180)/760,0,1),face:0};
+      /* 熱身球:出手700ms飛向捕手,1050接住,回傳到1400 */
+      if(ct<700)out.ball={x:.6,y:4.6,z:-59.4,visible:true};
+      else if(ct<1050){const e=(ct-700)/350;
+        out.ball={x:.6*(1-e),y:4.6+(3.1-4.6)*e+Math.sin(e*Math.PI)*.5,z:-59.4+(5.2+59.4)*e,visible:true}}
+      else{const e=(ct-1050)/350;
+        out.ball={x:.6*e,y:3.1+(4.6-3.1)*e+Math.sin(e*Math.PI)*2.6,z:5.2+(-59.4-5.2)*e,visible:true}}
+    }
+    if(tt<4100)out.ball=A.coach?{x:coachSpot.x*.82,y:4.2,z:coachSpot.z+.6,visible:true}
+                                :{x:.6,y:4.6,z:-59.4,visible:tt>=3900};
+    /* 捕手 */
+    if(fromMound&&tt<2100){
+      if(tt<700)out.catcher={x:catchSpot.x,z:catchSpot.z,pose:"moundTalk",pt:0,face:mvFace(catchSpot,mound)};
+      else{const kp=mvPath(catchSpot,home,(tt-700)/1400);
+        out.catcher={x:kp.x,z:kp.z,pose:"run",pt:0,face:mvFace(kp,home)}}
+    }else{
+      const warm=tt>=4100,ct=warm?((tt-4100)%1400):0;
+      out.catcher={x:home.x,z:home.z,pose:warm&&ct>620&&ct<1150?"frame":"crouch",
+        pt:warm?clamp((ct-620)/530,0,1):0,face:Math.PI};
+    }
+    out.gather=1-mvSmooth((tt-600)/1800);
+    out.cam=tt<3900?enterCam:warmCam;
+  }
+  if(A.kind==="visit")visitSeg(t,4300);
+  else if(A.kind==="return")returnSeg(t);
+  else if(A.kind==="change")changeSeg(t);
+  else if(A.kind==="cpuVisit"){if(t<5200)visitSeg(t,4300);else returnSeg(t-5200)}
+  else if(A.kind==="cpuChange"){
+    if(t<3900){ /* 走上丘+短講+拍肩,時間軸壓縮到3900 */
+      visitSeg(t*(5200/3900),4300);
+    }else changeSeg(t-3900);
+  }
+  return out;
+}
+function showEngBoost(name,before,after){
+  const chip=$("#engBoostChip");if(!chip)return;
+  const gain=Math.round(after-before);
+  $("#ebTxt").innerHTML=name.split(" ").slice(-1)[0]+" ENG "+Math.round(before)+"% → "+
+    Math.round(after)+"% <span class='ebPlus'>+"+gain+"</span>";
+  const fill=$("#ebFill");fill.style.transition="none";fill.style.width=clamp(before,0,100)+"%";
+  chip.classList.add("on");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    fill.style.transition="";fill.style.width=clamp(after,0,100)+"%";}));
+  clearTimeout(chip._h);chip._h=setTimeout(()=>chip.classList.remove("on"),3400);
+  const ef=$("#engFill");if(ef)ef.style.width=clamp(after,0,100)+"%";
+}
+/* 體力回復:同一次上丘只領一次(A.recovered鎖),量級+6照fit64 */
+function moundRecover(A){
+  if(!A||A.recovered)return false;A.recovered=true;
+  const team=A.side==="user"?G.meTeam:G.cpuTeam,p=team.pitcherObj;
+  const before=p.stamina;p.stamina=clamp(p.stamina+6,0,100);
+  G.moundBuffUntil=nowG()+180000;
+  showEngBoost(p.name,before,p.stamina);
+  return true;
+}
+function startMoundAnim(kind,opts){
+  opts=opts||{};
+  if(G.paused){G.pauseAccum+=performance.now()-G.pauseStart;G.paused=false}
+  freezePitchClock();
+  const fld=G[fieldingSide()];
+  G.moundAnim={kind,t0:nowG(),dur:MV_DUR[kind]||5200,side:opts.side||"user",
+    sideSign:mvSideSign(),coach:opts.coach!==false,fromMound:!!opts.fromMound,
+    recovered:false,rosterAt:opts.rosterAt||0,pendingRoster:opts.pendingRoster||null,
+    oldName:opts.oldName||null,oldThrows:opts.oldThrows||"R",done:opts.done||"resume"};
+  /* 教練/退場投手上色(隊色球衣,教練不拿手套球棒) */
+  if(typeof actors!=="undefined"&&actors&&actors.coach){
+    recolorActor(actors.coach,fld,{name:"Coach",ovr:80,num:null},{});
+    actors.coach.gloveL.group.visible=false;actors.coach.gloveR.group.visible=false;
+    actors.coach.batPivot.visible=false;
+    if(opts.oldName){
+      recolorActor(actors.exiting,fld,{name:opts.oldName,ovr:opts.oldOvr||82,num:opts.oldNum||null},{});
+      actors.exiting.batPivot.visible=false;
+    }
+  }
+  const hint=$("#mvSkipHint");if(hint)hint.classList.remove("hidden");
+  updateControls();syncHUD();
+  return G.moundAnim;
+}
+function moundAnimResume(){
+  resetPitchClockFull(); /* fit74 回比賽重給完整秒數 */
+  if(userBatting())G.phaseAt=Math.max(G.phaseAt||0,nowG()+3000);
+  G._mvOnMound=false;
+  syncHUD();updateControls();
+}
+function finishMoundAnim(){
+  const A=G.moundAnim;if(!A)return;G.moundAnim=null;
+  const hint=$("#mvSkipHint");if(hint)hint.classList.add("hidden");
+  if(A.pendingRoster&&!A.rosterApplied)applyCpuRoster(A.pendingRoster);
+  if(A.done==="menu")showMoundVisitMenu();
+  else moundAnimResume();
+}
+function moundAnimTick(now){
+  const A=G&&G.moundAnim;if(!A)return;
+  const t=now-A.t0;
+  /* CPU繼續投:拍肩時回復(只一次) */
+  if(A.kind==="cpuVisit"&&t>=4300)moundRecover(A);
+  /* CPU換投:講完話才換名單,新投手跑上場 */
+  if(A.pendingRoster&&!A.rosterApplied&&t>=A.rosterAt){
+    A.rosterApplied=true;applyCpuRoster(A.pendingRoster);
+    showBanner("PITCHING CHANGE","換投手 "+A.pendingRoster.name,"gold",1800);
+  }
+  if(t>=A.dur)finishMoundAnim();
+}
+function skipMoundAnim(){
+  const A=G&&G.moundAnim;if(!A)return;
+  if(A.kind==="cpuVisit")moundRecover(A);
+  A.t0=nowG()-A.dur;moundAnimTick(nowG());
+}
+/* 點畫面跳過(按鈕/選單不算) */
+document.addEventListener("pointerdown",e=>{
+  if(typeof G!=="undefined"&&G&&G.moundAnim&&!e.target.closest("button,.overlay")){
+    e.preventDefault();e.stopPropagation();skipMoundAnim();
+  }
+},true);
+function showMoundVisitMenu(){
+  if(!G)return;
+  G._mvOnMound=true;G._mvResolved=false;
+  const cnt=moundVisitCountThisInning(true);
+  const forced=cnt>=1||G.moundVisits.user<=0;
+  $("#moundVisitInfo").innerHTML=
+    "投手 <b>"+G.meTeam.pitcherObj.name+"</b> · 體力 "+Math.round(G.meTeam.pitcherObj.stamina)+"%"+
+    "<br>本局已上丘 "+cnt+" 次 · 剩餘教練暫停 <b>"+G.moundVisits.user+"</b> 次"+
+    (forced?"<br><b style='color:#ff8f9a'>"+(cnt>=1?"同一投手本局第二次上丘，依規則必須換投":"次數用完，上丘必須換投")+"</b>"
+           :"<br>繼續投：扣 1 次，投手安定（體力 +6、控球短暫提升）");
+  const cb=$("#moundContinueBtn");
+  cb.disabled=forced;cb.textContent=forced?"必須換投":"繼續投（扣 1 次）";
+  $("#moundVisitOverlay").classList.add("on");
+}
 function startMoundVisit(){
-  if(!G||G.over||userBatting()||G.phase!=="pitchAim"||G.absAnim)return;
+  if(!G||G.over||userBatting()||G.phase!=="pitchAim"||G.absAnim||G.moundAnim)return;
   ensureMoundState();
   $("#pauseOverlay").classList.remove("on");
-  freezePitchClock(); /* fit74 教練暫停 clock 凍結 */
-  G.paused=true;G.pauseStart=performance.now();
-  G.moundVisitAnim={t0:performance.now()};
-  showBanner("教練暫停","MOUND VISIT · 教練走上投手丘","cyan",1900);
+  $("#pitchPanel").classList.remove("menuOpen");
+  showBanner("教練暫停","MOUND VISIT","cyan",1900);
   sfx.gasp();
-  setTimeout(()=>{
-    if(!G)return;G.moundVisitAnim=null;
-    const cnt=moundVisitCountThisInning(true);
-    const forced=cnt>=1||G.moundVisits.user<=0;
-    $("#moundVisitInfo").innerHTML=
-      "投手 <b>"+G.meTeam.pitcherObj.name+"</b> · 體力 "+Math.round(G.meTeam.pitcherObj.stamina)+"%"+
-      "<br>本局已上丘 "+cnt+" 次 · 剩餘教練暫停 <b>"+G.moundVisits.user+"</b> 次"+
-      (forced?"<br><b style='color:#ff8f9a'>"+(cnt>=1?"同一投手本局第二次上丘，依規則必須換投":"次數用完，上丘必須換投")+"</b>"
-             :"<br>繼續投：扣 1 次，投手安定（體力 +6、控球短暫提升）");
-    const cb=$("#moundContinueBtn");
-    cb.disabled=forced;cb.textContent=forced?"必須換投":"繼續投（扣 1 次）";
-    $("#moundVisitOverlay").classList.add("on");
-  },1850);
+  startMoundAnim("visit",{side:"user",done:"menu"});
 }
 function finishMoundVisitContinue(){
+  if(!G||G._mvResolved||!$("#moundVisitOverlay").classList.contains("on"))return;
+  G._mvResolved=true; /* 連按/重開選單不能重複領回復 */
   ensureMoundState();
   const key="u:"+G.meTeam.pitcherObj.name+":"+G.inning;
   G.moundByKey[key]=(G.moundByKey[key]||0)+1;
   G.moundVisits.user=Math.max(0,G.moundVisits.user-1);
-  const p=G.meTeam.pitcherObj;
-  p.stamina=clamp(p.stamina+6,0,100);G.moundBuffUntil=nowG()+180000;
   $("#moundVisitOverlay").classList.remove("on");
-  G.pauseAccum+=performance.now()-G.pauseStart;G.paused=false;resetPitchClockFull();
+  const A=startMoundAnim("return",{side:"user",fromMound:true,done:"resume"});
+  moundRecover(A);
   showBanner("教練暫停結束","投手繼續投 · 剩 "+G.moundVisits.user+" 次","cyan",1500);
-  ensureMoundState();syncHUD();updateControls();
+  ensureMoundState();
 }
 function moundVisitSwap(){
+  if(!G||G._mvResolved||!$("#moundVisitOverlay").classList.contains("on"))return;
+  G._mvResolved=true;
   ensureMoundState();
   const key="u:"+G.meTeam.pitcherObj.name+":"+G.inning;
   G.moundByKey[key]=(G.moundByKey[key]||0)+1; /* 上丘紀錄,換投不扣visit次數 */
   $("#moundVisitOverlay").classList.remove("on");
-  G.pauseAccum+=performance.now()-G.pauseStart;G.paused=false;
+  G._mvFromMound=true; /* 教練/捕手還在丘上,換完接換投動畫;沒換關牛棚則走回 */
   openBullpen(false);
 }
+function cpuPickReliever(){
+  const t=G.cpuTeam,used=new Set(G.usedCpuPitchers||[]),cur=t.pitcherObj.name;
+  const seen=new Set([cur]),cands=[];
+  const add=(pl,isPen)=>{if(!pl||seen.has(pl.name)||used.has(pl.name))return;seen.add(pl.name);
+    cands.push({name:pl.name,num:pl.num,ovr:pl.ovr||82,throws:throwsOf(pl.name,pl.throws),isPen})};
+  (t.bullpen||[]).forEach(pl=>add(pl,true));
+  (t.rotation||[]).forEach(pl=>add(pl,false));
+  cands.sort((a,b)=>(b.isPen-a.isPen)||(b.ovr-a.ovr));
+  return cands[0]||null;
+}
+function applyCpuRoster(pl){
+  const old=G.cpuTeam.pitcherObj;
+  if(!G.usedCpuPitchers)G.usedCpuPitchers=[];
+  G.usedCpuPitchers.push(old.name);
+  const np=makePitcher(pl.name,pl.ovr,pl.throws,pl.num);
+  G.cpuTeam.pitcherObj=np;
+  G.cpuTeam.pitcher={name:pl.name,num:pl.num,ovr:pl.ovr,throws:pl.throws};
+  if(typeof actorSig!=="undefined")actorSig="";
+  buildGuessRow();syncHUD();
+}
 function cpuMoundVisitCheck(){
-  if(!G||!userBatting()||G.over||G.cfg.derby||G.cfg.cotw)return;
+  if(!G||!userBatting()||G.over||G.cfg.derby||G.cfg.cotw||G.moundAnim)return;
   ensureMoundState();
   const p=G.cpuTeam.pitcherObj;if(!p)return;
   const key="c:"+p.name+":"+G.inning;
-  if(G.moundByKey[key])return;
-  if(p.stamina<32||(p.pitchCount>95&&p.stamina<45)){
+  const tired=p.stamina<32||(p.pitchCount>95&&p.stamina<45);
+  if(!tired)return;
+  if(!G.moundByKey[key]&&G.moundVisits.cpu>0){
+    /* 教練上丘講話→拍肩回復+6(扣1次)→走回,同我方動畫 */
+    G.moundByKey[key]=1;G.moundVisits.cpu--;
+    showBanner("對方教練暫停","MOUND VISIT · 剩 "+G.moundVisits.cpu+" 次","cyan",1900);
+    sfx.gasp();
+    startMoundAnim("cpuVisit",{side:"cpu",done:"resume"});
+    return;
+  }
+  /* 次數用完/同局已上過丘且真的沒力:換投(新投手跑上場熱身) */
+  if((p.stamina<24||p.pitchCount>112)&&((p.bf||0)>=3||G.outs>=3)){
+    const pl=cpuPickReliever();if(!pl)return;
     G.moundByKey[key]=1;
-    if(G.moundVisits.cpu>0){G.moundVisits.cpu--;p.stamina=clamp(p.stamina+6,0,100);
-      showBanner("對方教練暫停","MOUND VISIT · 剩 "+G.moundVisits.cpu+" 次","cyan",1700);}
+    showBanner("對方教練暫停","MOUND VISIT","cyan",1900);
+    sfx.gasp();
+    startMoundAnim("cpuChange",{side:"cpu",done:"resume",rosterAt:3900,
+      pendingRoster:pl,oldName:p.name,oldOvr:p.ovr,oldNum:p.num,oldThrows:p.throws,
+      fromMound:true});
   }
 }
+
 function openBullpen(fromPause){
   if(!G||G.over)return;
   freezePitchClock(); /* fit74 進牛棚 clock 凍結,回來重計 */
@@ -8233,8 +9585,17 @@ function openBullpen(fromPause){
 }
 function closeBullpen(){
   $("#bullpenOverlay").classList.remove("on");
-  if(G){G.pauseAccum+=performance.now()-G.pauseStart;G.paused=false;resetPitchClockFull()}
-  sfx.click();updateControls();syncHUD();
+  if(G&&G.paused){G.pauseAccum+=performance.now()-G.pauseStart;G.paused=false;resetPitchClockFull()}
+  else if(G)resetPitchClockFull();
+  sfx.click();
+  /* fit75 教練上丘選換投卻沒換就關牛棚:教練/捕手走回原位再恢復 */
+  if(G&&G._mvFromMound&&G._mvOnMound&&!G.moundAnim){
+    G._mvFromMound=false;
+    startMoundAnim("return",{side:"user",fromMound:true,done:"resume"});
+    return;
+  }
+  G._mvFromMound=false;
+  updateControls();syncHUD();
 }
 function swapPitcher(name){
   const pl=bullpenCandidates().find(x=>x.name===name);if(!pl)return false;
@@ -8259,6 +9620,12 @@ function swapPitcher(name){
   showBanner("PITCHING CHANGE","換投手 "+pl.name,"gold",1800);
   sfx.cheer(false);vibrate(20);
   buildPitchBtns();syncHUD();updateControls();
+  /* fit75 換投動畫:舊投手退場+新投手牛棚跑上場+上丘熱身3球。
+     熱身度照牛棚進度(上面已結算),教練上丘不給額外熱身。 */
+  $("#bullpenOverlay").classList.remove("on");$("#bpActionMenu").classList.remove("on");
+  const _fromMound=!!G._mvFromMound;G._mvFromMound=false;G._mvOnMound=false;
+  startMoundAnim("change",{side:"user",coach:_fromMound,fromMound:_fromMound,
+    done:"resume",oldName:old.name,oldOvr:old.ovr,oldNum:old.num,oldThrows:old.throws});
   return true;
 }
 function bpOpenMenu(name){
@@ -8379,6 +9746,7 @@ function resumeSavedGame(){
       if(po.pitches&&po.pitches.length)np.pitches=po.pitches;
       G[key].pitcherObj=np;G[key].pitcher={name:po.name,num:po.num,ovr:po.ovr,throws:po.throws}}});
   G.pitchHistory=[];G.phase="between";G.phaseAt=nowG()+1400;
+  G.inningBreak=null;G.moundAnim=null;G._mvOnMound=false;G._mvFromMound=false; /* fit75 存檔繼續不帶殘留隱藏狀態 */
   G.pendingPlay=()=>nextPitch(700);
   if(typeof actorSig!=="undefined")actorSig="";
   showBanner("繼續比賽",G.away.abbr+" "+G.score.away+" — "+G.score.home+" "+G.home.abbr+
@@ -8592,14 +9960,21 @@ $("#bearBtn").addEventListener("click",()=>{
   if(G.bearOn)toast("BEAR DOWN 啟動：球速 +3、控球拉滿");
 });
 function launchUserPitch(power,acc,biasY){
+  if(G.moundAnim)return; /* fit75 教練上丘中不能投 */
   const p=G.meTeam.pitcherObj;
   if(G.selPitch<0)G.selPitch=suggestedPitch(p);
   const sel=p.pitches[G.selPitch];
   p.pitchCount++;p.stamina=Math.max(0,p.stamina-rnd(.7,1.3));
   const bear=G.bearOn&&G.bearLeft>0;
   if(bear){G.bearLeft--;G.bearOn=false}
-  const ctrlErr=(1-acc)*.85+(100-sel.ctrl)*.004+(p.stamina<50?.12:0);
-  const errX=rnd(-1,1)*ctrlErr*(bear?.45:1),errY=rnd(-1,1)*ctrlErr*(bear?.45:1)+(biasY||0);
+  /* fit75 誤差照該球種控球屬性(ctrl):頂級幾乎指哪打哪、差的明顯偏;
+     高斯分佈(多數小偏、偶爾大偏),時機差/體力低/變化球放大,Bear Down縮小 */
+  const _gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();
+    return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+  let _sigma=.02*Math.exp((90-sel.ctrl)*.06);
+  _sigma*=(1+(1-acc)*2.2)*(p.stamina<50?1.35:1)*(bear?.6:1)*(sel.brk>2.2?1.15:1);
+  const _biasScale=clamp((100-sel.ctrl)/38,.25,1); /* Meter時機偏差方向保留、幅度照控球縮 */
+  const errX=_gauss()*_sigma,errY=_gauss()*_sigma+(biasY||0)*_biasScale;
   const veloBoost=(power-.7)*4;
   G.pitch=makePitch(sel,G.aim.x+errX,G.aim.y+errY,p,bear);
   G.pitch.velo=Math.round(clamp(G.pitch.velo+veloBoost,(sel.veloAvg||sel.velo)-4,(sel.veloMax||sel.velo+3)+.5)); /* fit73 出力不超過真實極速 */
@@ -8608,7 +9983,7 @@ function launchUserPitch(power,acc,biasY){
     G.pitch.dur=Math.round(82500/(G.pitch.velo*5280/3600));
     G.pitch.arrival=G.pitch.t0+G.pitch.dur;
   }
-  G.pitch.power=power;G.pitch.acc=acc;
+  G.pitch.power=power;G.pitch.acc=acc;G.pitch.errX=errX;G.pitch.errY=errY;G.pitch.sigma=_sigma;
   const relGrade=G._releaseGrade||(acc>.88?"PERFECT":acc>.72?"GOOD":acc>.5?"OK":"MISSED");
   /* 球還沒到不顯示球種球速:先存著,球到本壘判決時才顯示 */
   G._pendingPitchInfo={grade:relGrade,zh:sel.zh,velo:G.pitch.velo,acc};
@@ -10203,9 +11578,13 @@ function launchThrow(sim,from,target,power,acc){
     const spot=coverSpot(sim,target.base);
     tx=spot.x;tz=spot.z;playType=spot.type;
     receiverKey=cover?cover.key:null;
-    if(cover){cover.receiveX=tx;cover.receiveZ=tz}
+    if(cover){cover.receiveX=tx;cover.receiveZ=tz;
+      /* fit75 封殺:接球者先到壘包踩好;觸殺:壘前5呎觸殺點,不踩壘 */
+      cover._plant=playType==="force"?{base:target.base,fromX:from.x,fromZ:from.z}:null;
+      cover._tagSpot=playType==="tag"?{base:target.base,fromX:from.x,fromZ:from.z}:null;}
   }else{const rf=sim.fielders.find(f=>f.key===target.fielder);
     tx=rf.x;tz=rf.z;receiverKey=target.fielder}
+  from._plant=null; /* fit75 傳球者離開踩壘站位(雙殺轉傳) */
   const dist=Math.hypot(tx-from.x,tz-from.z);
   const errP=clamp((1-acc)*.16+(dist>190?.012:0)-(from.player.ovr-80)*.0015,0,.22);
   const isErr=Math.random()<errP;
@@ -10218,7 +11597,7 @@ function launchThrow(sim,from,target,power,acc){
     const rc=sim.fielders.find(f=>f.key===receiverKey);
     if(rc){const rd=Math.hypot(rc.x-tx,rc.z-tz);
       /* fit67 接球者先到壘包踩好球才到:傳球時間>=接球者到位時間 */
-      b.throwDur=Math.max(b.throwDur,Math.min(2.2,rd/(rc.speed*1.18)+.06));}
+      b.throwDur=Math.max(b.throwDur,Math.min(2.2,rd/(rc.speed*(playType==="force"?1.3:1.18))+(playType==="force"?.28:.06)));}
   }
   b.throwTarget={base:target.base||0,fielder:target.fielder||null,receiverKey,acc,power,playType,receiveX:tx,receiveZ:tz};
   if(target.fielder&&["LF","CF","RF"].includes(from.key))sim.relayFromOF=true; /* fit57 外野→轉傳手 */
@@ -10399,7 +11778,11 @@ function throwArrived(sim){
      出局判定點就是壘包本身,不是隨機 */
   if(t.base){const _sp=coverSpot(sim,t.base);
     receiver.x=_sp.x;receiver.z=_sp.z;receiver.vx=0;receiver.vz=0;
-    receiver.face=Math.atan2(b.fromX-_sp.x,b.fromZ-_sp.z)}
+    receiver.face=Math.atan2(b.fromX-_sp.x,b.fromZ-_sp.z);
+    /* fit75 封殺腳踩壘包接球(forceCatch後腳落壘心);觸殺壘前接球觸殺 */
+    const _pt0=t.playType||playTypeAt(sim,t.base).type;
+    if(_pt0==="force")receiver._plant={base:t.base,fromX:b.fromX,fromZ:b.fromZ};
+    else{receiver._plant=null;receiver.tagPoseAt=nowG()}}
   b.x=receiver.x;b.z=receiver.z;b.y=4;
   b.state="held";b.heldBy=receiver.key;sim.holderKey=receiver.key;
   sim.holderSince=nowG();
@@ -10627,7 +12010,8 @@ function stepFieldPlay(dt){
       tx=ic.x;tz=ic.z;spd=f.speed*(userFielding()?1.06:1.14); /* CPU守備全速追球 */
     }else if(sim.ball.state==="throw"&&sim.ball.throwTarget&&
         sim.ball.throwTarget.receiverKey===f.key){
-      tx=sim.ball.throwTarget.receiveX;tz=sim.ball.throwTarget.receiveZ;spd=f.speed*1.18; /* 舊1.5倍往壘包亂衝 */
+      tx=sim.ball.throwTarget.receiveX;tz=sim.ball.throwTarget.receiveZ;
+      spd=f.speed*(f._plant?1.3:1.18); /* fit75 封殺接球者全速先到壘包踩好 */
       if(sim.ball.err){ /* 傳歪:往球路延伸線前方攔,不等球滾過來 */
         const _m=Math.hypot(tx-sim.ball.fromX,tz-sim.ball.fromZ)||1;
         tx+=(tx-sim.ball.fromX)/_m*16;tz+=(tz-sim.ball.fromZ)/_m*16;
@@ -10737,6 +12121,12 @@ function stepFieldPlay(dt){
     if(f.stumbleUntil>now){f.vx*=.25;f.vz*=.25}
     if(f.diveUntil>now&&f.diveDir){f.vx=f.diveDir.x*30;f.vz=f.diveDir.z*30}
     f.x+=f.vx*dt;f.z+=f.vz*dt;
+    /* fit75 封殺接球者近壘直接踩上壘包站好等球,不在壘邊滑步 */
+    if(sim.ball.state==="throw"&&f._plant&&sim.ball.throwTarget&&
+       sim.ball.throwTarget.receiverKey===f.key){
+      const _bp=BASE_XZ[f._plant.base];
+      if(Math.hypot(f.x-_bp.x,f.z-_bp.z)<2.6){f.x=_bp.x;f.z=_bp.z;f.vx=0;f.vz=0;
+        f.face=Math.atan2(f._plant.fromX-_bp.x,f._plant.fromZ-_bp.z)}}
     /* 邊界碰撞：野手不能穿外野牆/界外牆（牆前停下或跳接） */
     {const _ang=ballAngleDeg(f),_rad=Math.hypot(f.x,f.z);
      if(Math.abs(_ang)<=50&&_rad>40){
@@ -10964,13 +12354,19 @@ function replayCloseCall(sim,byUser,resume){
               z:cc.fromZ!=null?cc.fromZ+(cc.recvZ-cc.fromZ)*.3:(recv?recv.z:0)},
     ballTo:{x:cc.recvX!=null?cc.recvX:(recv?recv.x:0),z:cc.recvZ!=null?cc.recvZ:(recv?recv.z:0)}};
   r.state="run";r.target=cc.base;
+  /* fit75 重播接球者回到判定快照:封殺腳踩壘包、觸殺壘前,不飄走 */
+  if(recv&&cc.recvX!=null){recv.x=cc.recvX;recv.z=cc.recvZ;recv.vx=0;recv.vz=0;
+    recv.face=Math.atan2((cc.fromX||0)-cc.recvX,(cc.fromZ||0)-cc.recvZ);
+    if(cc.playType==="force")recv._plant={base:cc.base,fromX:cc.fromX,fromZ:cc.fromZ};
+    else recv._plant=null;}
   $("#banner").classList.add("hidden");G.bannerUntil=0; /* fit54:重播畫面不被舊判決字擋 */
   G.replayCam={base:cc.base,angle:-.65,dist:27,h:11};
   G.phase="between";G.phaseAt=nowG()+2400;
   G.pendingPlay=()=>{
     /* 判定瞬間凍結:換另一側近距離角度,標記圈亮起 */
     if(G.closeReplay)G.closeReplay.freeze=true;
-    if(recv)recv.tagPoseAt=nowG();
+    if(recv){if(cc.playType==="force"){recv._plant={base:cc.base,fromX:cc.fromX,fromZ:cc.fromZ};recv.catchPoseAt=nowG()}
+      else recv.tagPoseAt=nowG()}
     G.replayCam={base:cc.base,angle:.55,dist:19,h:7.5};
     G.phase="between";G.phaseAt=nowG()+1500;
     G.pendingPlay=()=>{
@@ -11003,6 +12399,11 @@ function updateCloseReplay(now){
   b.x=cr.ballFrom.x+(cr.ballTo.x-cr.ballFrom.x)*e;
   b.z=cr.ballFrom.z+(cr.ballTo.z-cr.ballFrom.z)*e;
   b.y=3.4+Math.sin(e*Math.PI)*3.2;
+  /* fit75 重播全程接球者釘在快照站位(封殺踩壘/觸殺壘前) */
+  const _recv=cr.sim.fielders.find(f=>f.key===cr.cc.recvKey);
+  if(_recv&&cr.cc.recvX!=null){_recv.x=cr.cc.recvX;_recv.z=cr.cc.recvZ;_recv.vx=0;_recv.vz=0;
+    _recv.face=Math.atan2((cr.cc.fromX||0)-cr.cc.recvX,(cr.cc.fromZ||0)-cr.cc.recvZ);
+    if(cr.cc.playType==="force")_recv._plant={base:cr.cc.base,fromX:cr.cc.fromX,fromZ:cr.cc.fromZ};}
 }
 function finalizeFieldPlay(sim){
   if(sim.over)return;
@@ -13512,6 +14913,40 @@ function poseTargets(actor,name,t,now){
       p.headYaw=-side*(.55-e*.9);
       p.headPitch=-.1+e*.12;
     }
+  }else if(name==="coachTalk"){
+    /* fit75 教練在丘上講話:一手比劃說明、一手叉腰、頭點動 */
+    const g=Math.sin(now/260+actor.seed),g2=Math.sin(now/390+actor.seed*2);
+    p.bodyY=-.1+Math.abs(Math.sin(now/520+actor.seed))*.03;p.upperPitch=.14+g2*.04;p.upperYaw=g*.1;
+    p.hipLx=-.16;p.hipRx=.14;p.kneeLx=.24;p.kneeRx=.2;
+    p.shRx=-1.05+g*.38;p.shRz=.34;p.elRx=-.55+g2*.3;      /* 右手比劃 */
+    p.shLx=-.28;p.shLz=-.72;p.elLx=-1.55;                  /* 左手叉腰 */
+    p.headPitch=-.05+Math.sin(now/340+actor.seed)*.09;p.headYaw=g*.16;
+  }else if(name==="patShoulder"){
+    /* fit75 教練拍投手肩膀:右手伸向投手肩、拍兩下(t=0..1) */
+    const tt=clamp(t,0,1),pat=Math.abs(Math.sin(tt*Math.PI*2));
+    const reach=clamp(tt*4,0,1)*clamp((1-tt)*4,0,1);
+    p.bodyY=-.12;p.upperPitch=.2+reach*.14;p.upperYaw=-.18*reach;
+    p.hipLx=-.2;p.hipRx=.1;p.kneeLx=.28;p.kneeRx=.2;
+    p.shRx=-.35-reach*(1.05-pat*.34);p.shRz=.18;p.elRx=-.4-reach*.25+pat*.3;
+    p.shLx=-.28;p.shLz=-.72;p.elLx=-1.55;
+    p.headPitch=-.04;p.headYaw=-.2*reach;
+  }else if(name==="moundTalk"){
+    /* fit75 投手/捕手在丘上聽講:雙手在胸前/叉腰、點頭、重心小晃 */
+    const nod=Math.sin(now/460+actor.seed*3);
+    p.bodyY=-.14+Math.sin(now/700+actor.seed)*.025;p.upperPitch=.18;p.upperYaw=Math.sin(now/900+actor.seed)*.06;
+    p.hipLx=-.24;p.hipRx=.18;p.kneeLx=.34;p.kneeRx=.26;
+    p.shLx=-.62;p.shLz=-.3;p.elLx=-1.25;   /* 手套手在胸前 */
+    p.shRx=-.34;p.shRz=.66;p.elRx=-1.5;    /* 另一手叉腰 */
+    p.headPitch=.02+Math.max(0,nod)*.13;p.headYaw=Math.sin(now/1100+actor.seed)*.12;
+  }else if(name==="forceCatch"){
+    /* fit75 封殺接球:後腳踩壘包、前腳往傳球方向伸、手套伸出接球(拉長身體) */
+    const e=clamp(t,0,1);
+    p.bodyY=-.3;p.bodyZ=.34*e;p.upperPitch=.3*e;p.upperYaw=-.14*e;
+    p.hipLx=-.95*e;p.kneeLx=.16;          /* 前腳往傳球者伸 */
+    p.hipRx=.55*e;p.kneeRx=.1;            /* 後腳踩壘(視覺中心前移1.24呎後腳落壘心) */
+    p.shLx=-.5-1.35*e;p.shLz=-.22;p.elLx=-.12;  /* 手套手伸直迎球 */
+    p.shRx=-.4+.55*e;p.shRz=.5;p.elRx=-.5;
+    p.headPitch=-.06;p.headYaw=0;
   }else if(name==="timeout"||name==="timeoutUmp"){
     /* 喊暫停:打者單手高舉喊Time、球棒垂下;主審雙手高舉示意 */
     const raise=clamp(t*3,0,1);
@@ -13929,8 +15364,11 @@ function ensureScene(){
     for(let i=0;i<3;i++){const a=makePlayerActor();actors.runners.push(a);scene.add(a.group)}
     actors.umpire=makePlayerActor();scene.add(actors.umpire.group);
     actors.greeters=[];for(let i=0;i<3;i++){const a=makePlayerActor();a.group.visible=false;actors.greeters.push(a);scene.add(a.group)}
+    /* fit75 教練 + 退場投手(換投時舊投手走回休息區) */
+    actors.coach=makePlayerActor();actors.coach.group.visible=false;scene.add(actors.coach.group);
+    actors.exiting=makePlayerActor();actors.exiting.group.visible=false;scene.add(actors.exiting.group);
     /* audit29: only major body parts cast shadows (small parts = draw calls) */
-    [actors.batter,actors.umpire,...Object.values(actors.fielders),...actors.runners,...actors.greeters]
+    [actors.batter,actors.umpire,...Object.values(actors.fielders),...actors.runners,...actors.greeters,actors.coach,actors.exiting]
       .forEach(a=>a.group.traverse(o=>{if(o.isMesh&&o.castShadow){
         if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();
         if(o.geometry.boundingSphere.radius<.62)o.castShadow=false;}})); /* audit23:全壘打本壘迎接隊友 */
@@ -14203,6 +15641,9 @@ function maybeCatcherReturn(now){
     to:{x:0,y:4.7,z:-59.5}};
 }
 function currentBallPos(now){
+  if(G.moundAnim&&typeof moundAnimState==="function"){
+    const _ms=moundAnimState(now);if(_ms)return{..._ms.ball,trail:false};
+  }
   if(G.foulAnim&&now<G.foulAnim.t0+G.foulAnim.dur+650){
     const a=G.foulAnim,t=clamp((now-a.t0)/a.dur,0,1),e=1-Math.pow(1-t,1.6);
     return{x:a.from.x+(a.to.x-a.from.x)*e,
@@ -14326,6 +15767,16 @@ function syncActors(now,dt){
         yOff=Math.sin(pt*Math.PI)*(f.wallJump?4.4:3.1)}
       else if(f.diveUntil>now)pose="dive";
       else if(now-f.throwPoseAt<520){pose="fieldThrow";pt=(now-f.throwPoseAt)/520}
+      else if(f._plant&&(sim.holderKey===k||(G.closeReplay&&G.closeReplay.cc.recvKey===k)||
+        (sim.ball.state==="throw"&&sim.ball.throwTarget&&sim.ball.throwTarget.receiverKey===k&&
+         Math.hypot(f.x-BASE_XZ[f._plant.base].x,f.z-BASE_XZ[f._plant.base].z)<7))){
+        /* fit75 封殺:人站在壘包上、後腳踩壘心接球;重播同站位 */
+        pose="forceCatch";pt=1;
+        const _bp=BASE_XZ[f._plant.base];
+        const _dx=f._plant.fromX-_bp.x,_dz=f._plant.fromZ-_bp.z,_m=Math.hypot(_dx,_dz)||1;
+        f._visX=_bp.x+_dx/_m*1.24;f._visZ=_bp.z+_dz/_m*1.24;
+        f._visFace=Math.atan2(_dx,_dz);
+      }
       else if(f.tagPoseAt&&now-f.tagPoseAt<520){pose="tag";pt=clamp((now-f.tagPoseAt)/520,0,1)}
       else if(now-f.catchPoseAt<420)pose="catch";
       else if(f.fieldStyle&&sim.ball.state!=="held"&&f.moveSpeed<15)pose=f.fieldStyle;
@@ -14337,7 +15788,9 @@ function syncActors(now,dt){
       else if(k==="C"&&sim.ball.state!=="held")pose="crouch";
       else if(f.moveSpeed>3.4)pose="run";
       else if(sim.holderKey===k)pose="idle";
-      placeActor(actor,f.x,f.z,f.face,pose,pt,now,dt,true,yOff);
+      if(pose==="forceCatch"&&f._visX!=null)
+        placeActor(actor,f._visX,f._visZ,f._visFace,pose,pt,now,dt,true,yOff);
+      else placeActor(actor,f.x,f.z,f.face,pose,pt,now,dt,true,yOff);
     }else{
       const h=homes[k];
       let pose="ready",pt=0,face=Math.atan2(0-h.x,0-h.z);
@@ -14419,6 +15872,45 @@ function syncActors(now,dt){
       placeActor(actor,_hx+(k==="C"&&pose==="frame"?clamp(actor.frameX||0,-1.8,1.8)*.55:0),_hz,face,pose,pt,now,dt,!(k==="C"&&hideCatcher));
     }
   });
+  /* fit75 教練上丘:覆寫投手/捕手位置姿勢,教練+退場投手登場,內野聚集 */
+  const _mv=(G.moundAnim&&!inField&&typeof moundAnimState==="function")?moundAnimState(now):null;
+  if(_mv){
+    const _pA=actors.fielders.P,_cA=actors.fielders.C;
+    _pA.throwSide=curPitcher().throws==="L"?1:-1;
+    _pA.gloveL.group.visible=_pA.throwSide>0;_pA.gloveR.group.visible=_pA.throwSide<0;
+    if(_mv.pitcher)placeActor(_pA,_mv.pitcher.x,_mv.pitcher.z,_mv.pitcher.face,
+      _mv.pitcher.pose,_mv.pitcher.pt,now,dt,true);
+    if(_mv.catcher)placeActor(_cA,_mv.catcher.x,_mv.catcher.z,_mv.catcher.face,
+      _mv.catcher.pose,_mv.catcher.pt,now,dt,true);
+    if(actors.coach){
+      if(_mv.coach){actors.coach.group.scale.setScalar(_pA.group.scale.x);
+        placeActor(actors.coach,_mv.coach.x,_mv.coach.z,_mv.coach.face,
+          _mv.coach.pose,_mv.coach.pt,now,dt,true);}
+      else actors.coach.group.visible=false;
+    }
+    if(actors.exiting){
+      if(_mv.exiting){actors.exiting.group.scale.setScalar(_pA.group.scale.x);
+        const _ets=(G.moundAnim.oldThrows==="L")?1:-1;
+        actors.exiting.gloveL.group.visible=_ets>0;
+        actors.exiting.gloveR.group.visible=_ets<0;
+        placeActor(actors.exiting,_mv.exiting.x,_mv.exiting.z,_mv.exiting.face,
+          _mv.exiting.pose,_mv.exiting.pt,now,dt,true);}
+      else actors.exiting.group.visible=false;
+    }
+    /* 內野手往丘邊聚集聽講,結束散回守位 */
+    if(_mv.gather>0){
+      const _ring={"2B":{x:14,z:-80},SS:{x:-14,z:-80},"1B":{x:40,z:-74},"3B":{x:-40,z:-74}};
+      Object.keys(_ring).forEach(k=>{
+        const h=homes[k],r=_ring[k],e=_mv.gather;
+        const x=h.x+(r.x-h.x)*e,z=h.z+(r.z-h.z)*e;
+        placeActor(actors.fielders[k],x,z,Math.atan2(0-x,-60.5-z),
+          (e>.04&&e<.96)?"walk":"ready",0,now,dt,true);
+      });
+    }
+  }else{
+    if(actors.coach)actors.coach.group.visible=false;
+    if(actors.exiting)actors.exiting.group.visible=false;
+  }
   /* batter + runners */
   const side=batterSideSign(batter);
   if(inField){
@@ -14561,7 +16053,14 @@ function syncActors(now,dt){
         running?"run":"lead",0,now,dt);
     });
   }
-  if(G.hbpAnim&&now<G.hbpAnim.t0+G.hbpAnim.dur){
+  if(_mv&&!inField){
+    /* 打者退出打擊區等教練講完,主審站起來看 */
+    actors.batter.batPivot.visible=false;
+    placeActor(actors.batter,side*9.5,7.5,Math.atan2(0-side*9.5,-60.5-7.5),
+      "idle",0,now,dt,true);
+    placeActor(actors.umpire,-side*3.2,10.5,Math.atan2(0+side*3.2,-60.5-10.5),
+      "idle",0,now,dt,true);
+  }else if(G.hbpAnim&&now<G.hbpAnim.t0+G.hbpAnim.dur){
     placeActor(actors.umpire,-side*1.7,9.2,Math.PI,"umpireAnnounce",
       clamp((now-G.hbpAnim.t0)/900,0,1),now,dt,true); /* 主審指一壘 */
   }else if(G.timeoutAnim&&now<G.timeoutAnim.t0+G.timeoutAnim.dur){
@@ -14900,7 +16399,10 @@ function updateZoneOverlay(now){
   const ov=$("#zoneOverlay");if(!ov||typeof G==="undefined"||!G)return;
   const abs=G.absAnim?absStageOf(G.absAnim):null;
   const atPlate=["batWait","pitchFlight","cpuFlight","pitchAim","pinpoint","delivery","between","challengeWait"].includes(G.phase);
-  const show=!G.cfg.derby&&!G.inningBreak&&
+  /* fit75 換局過場只在播的那5.2秒藏框,播完框+PCI必須回來
+     (以前!G.inningBreak看物件存在與否,過場後物件沒清=框永遠消失) */
+  const _brkOn=!!(G.inningBreak&&now<G.inningBreak.t0+G.inningBreak.dur);
+  const show=!G.cfg.derby&&!_brkOn&&!G.moundAnim&&
     (!!abs|| /* fit74 ABS全程(含拍頭盔段)框都在,不再整段消失 */
      (!(typeof camTrans!=="undefined"&&camTrans)&&atPlate)); /* fit64 ABS框不被鏡頭過場藏掉 */
   ov.classList.toggle("hidden",!show);
@@ -14938,7 +16440,7 @@ function updateZoneOverlay(now){
   const X=fx=>plateCoord(fx,0,mirrorX).left, Y=fy=>plateCoord(0,fy,mirrorX).top;
   /* PCI 三菱形（打擊） */
   const pci=$("#pciBatUI");
-  const pciOn=userBatting()&&!abs&&G.hitUI!=="timing"&&G.phase!=="between"&&G.phase!=="challengeWait"&&!G.buntHold; /* audit21:觸擊擺棒不出現 PCI */
+  const pciOn=userBatting()&&!abs&&!G.moundAnim&&G.hitUI!=="timing"&&G.phase!=="between"&&G.phase!=="challengeWait"&&!G.buntHold; /* audit21:觸擊擺棒不出現 PCI */
   pci.style.display=pciOn?"block":"none";
   if(pciOn){
     pci.style.left=X(G.pci.x)+"%";pci.style.top=Y(G.pci.y)+"%";
@@ -15057,6 +16559,9 @@ function desiredCamera(now){
   }
   if(G.inningBreak&&now<G.inningBreak.t0+G.inningBreak.dur){
     return{cat:"inningBreak",pos:[26,42,96],look:[0,2,-52],fov:40}; /* 換局全景看野手退場/上場 */
+  }
+  if(G.moundAnim&&typeof moundAnimState==="function"){
+    const _ms=moundAnimState(now);if(_ms&&_ms.cam)return _ms.cam; /* fit75 教練上丘鏡頭 */
   }
   if(G.hbpAnim&&now<G.hbpAnim.t0+G.hbpAnim.dur){
     const side=batterSideSign(curBatter());
@@ -15190,7 +16695,7 @@ function drawScene(now){
     /* fit60 細節 LOD:遠處球員關細節件省 draw call,近景全開 */
     if(actors){
       const _all=[actors.batter,actors.umpire,...Object.values(actors.fielders),
-        ...actors.runners,...actors.greeters];
+        ...actors.runners,...actors.greeters,actors.coach,actors.exiting].filter(Boolean);
       _all.forEach(a=>{
         if(!a.group.visible)return;
         const near=camPos.distanceTo(a.group.position)<360; /* fit61 守備視角人物細節全開 */
@@ -15309,7 +16814,7 @@ function drawScene(now){
     batBtn.textContent=batMenu.classList.contains("open")?"選單 ▴":"選單 ▾";
   });
   setInterval(()=>{
-    const on=typeof G!=="undefined"&&G&&!G.over&&userBatting()&&
+    const on=typeof G!=="undefined"&&G&&!G.over&&userBatting()&&!G.moundAnim&&
       !["field","intro","over"].includes(G.phase)&&!G.absAnim;
     batBtn.classList.toggle("hidden",!on);if(window.syncPciModeBtn)syncPciModeBtn();
     if(!on)batMenu.classList.remove("open");
