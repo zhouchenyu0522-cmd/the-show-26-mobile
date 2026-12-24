@@ -14468,8 +14468,8 @@ function zoneOverlayGeom(){
         zw=Math.max(18,Math.abs(r.x-l.x));
         if(!G.absAnim){
           /* fit69 框縮小貼身:框高=打者畫面投影身高37%(膝蓋到胸口視覺,
-             fit67的48%太大);人物同步放大(打擊長焦壓縮/投球拉近,見
-             desiredCamera)。封頂畫面高50%、保底18%(投球視角打者較遠)。
+             fit67的48%太大);fit70打擊鏡頭退回正常縱深(投手遠小),
+             投球拉近保留。封頂畫面高50%、保底18%(投球視角打者較遠)。
              寬照真實比例17吋,中心對齊本壘投影並夾限在畫面內。
              PCI/瞄準/軌跡/落點/左下同幾何,判定物理不變 */
           const _ratio=17/((zg.top-zg.bottom)*12);
@@ -14623,9 +14623,9 @@ function desiredCamera(now){
     if(cam==="fisheye")
       return{cat:"bat",pos:[-side*.4,3.3,5.2],look:[side*.55,2.2,-30],fov:62};
     if(cam==="strikezone")
-      return{cat:"bat",pos:[0,3.9,29],look:[side*.8,2.3,-20],fov:10.2}; /* fit69 長焦壓縮:鏡頭拉遠+fov收窄,投手放大約1.5倍、打者大小不變,構圖方向同fit55 */
+      return{cat:"bat",pos:[0,3.4,15],look:[side*.8,1.95,-20],fov:18}; /* fit70 退回正常縱深(fit68/fit55構圖):fit69長焦壓縮讓投手看起來離打者超近;打者維持大、框維持37%貼身,投手恢復遠小有距離感 */
     if(cam==="catcher")
-      return{cat:"bat",pos:[0,4.0,27],look:[side*.7,2.25,-20],fov:11.4}; /* fit69 catcher鏡頭同步長焦壓縮 */
+      return{cat:"bat",pos:[0,3.6,16.5],look:[side*.7,1.95,-20],fov:19}; /* fit70 catcher鏡頭同步退回正常縱深 */
     return{cat:"bat",pos:[-side*1.0,5.2,16.5],look:[side*.6,1.55,-30],fov:24};
   }
   /* ABS：先拍本壘人物（拍頭盔/拍面罩→主審受理），再切好球帶視角重播軌跡，
@@ -14724,7 +14724,7 @@ function desiredCamera(now){
     const cam=S.settings.batCam||"strikezone";
     if(cam==="catcher")
       /* 捕手後方：比 Strike Zone 稍遠一點，框約畫面高 32%。 */
-      return{cat:"bat",pos:[0,4.0,27],look:[side*.7,2.25,-20],fov:11.4}; /* fit69 catcher鏡頭同步長焦壓縮 */
+      return{cat:"bat",pos:[0,3.6,16.5],look:[side*.7,1.95,-20],fov:19}; /* fit70 catcher鏡頭同步退回正常縱深 */
     if(cam==="wide")
       /* Wide 廣角：稍高、fov 較寬看更多球場，框約畫面高 24%。 */
       return{cat:"bat",pos:[-side*1.0,5.2,16.5-zoom*1.2],
@@ -14741,7 +14741,7 @@ function desiredCamera(now){
        框與打者比例維持 26.5%、球徑 2.9/17，放大靠鏡頭距離不改框。
        look 往打者側偏 0.8 呎，讓打者避開左上計分板/左下面板，
        投手仍在框後正中央。未知鏡頭值回到此預設。 */
-    return{cat:"bat",pos:[0,3.9,29],look:[side*.8,2.3,-20],fov:10.2}; /* fit69 長焦壓縮:鏡頭拉遠+fov收窄,投手放大約1.5倍、打者大小不變,構圖方向同fit55 */
+    return{cat:"bat",pos:[0,3.4,15],look:[side*.8,1.95,-20],fov:18}; /* fit70 退回正常縱深(fit68/fit55構圖):fit69長焦壓縮讓投手看起來離打者超近;打者維持大、框維持37%貼身,投手恢復遠小有距離感 */
   }
   if(G.phase==="intro"||G.phase==="over")
     return{cat:"wide",pos:[0,52,104],look:[0,2,-92],fov:46}; /* fit60 低角度看夜間球場 */
