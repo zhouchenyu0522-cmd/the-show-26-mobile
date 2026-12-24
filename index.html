@@ -3031,13 +3031,54 @@ html,body{height:100%;overflow:hidden;background:#040a17}
 </style>
 <style id="fit56">
 /* fit56: Stats/Box Score 數據頁(照 The Show 暫停選單 Stats) */
-#statsOverlay .sheet{width:min(760px,97%);max-width:760px;max-height:calc(100% - 8px);overflow-y:auto;padding:12px 16px}
+.overlay.on{grid-template-rows:minmax(0,1fr)} /* fit73 sheet高度%有基準,不被內容撐出畫面 */
+.overlay>.sheet{max-height:calc(100% - 16px)!important;overflow-y:auto} /* fit73 PC:dvh不吃等比縮放,sheet改以舞台高度為準,內容自己捲,返回鍵不被推出畫面 */
+#howOverlay .sheet{height:calc(100% - 16px)}
+#cardSheet{max-height:calc(100% - 16px)!important;overflow-y:auto}
+#resultSheet{height:calc(100% - 10px);display:flex;flex-direction:column;overflow:hidden} /* fit73 賽後flex不只矮螢幕,PC也表身捲按鈕固定 */
+#resultSheet .resScroll{flex:1 1 auto;min-height:0;overflow-y:auto}
+#resultSheet .resBtns{flex:none}
+#pauseOverlay .sheet{padding:8px 14px!important;overflow:hidden}
+#pauseOverlay h2{font-size:16px!important}
+#pauseInfo{font-size:11.5px!important;margin:3px 0 6px!important;line-height:1.35!important}
+#pauseOverlay .pauseGrid{gap:5px!important}
+#pauseOverlay .pauseGrid .btn{min-height:28px!important;padding:4px 6px!important;font-size:12.5px!important} /* fit73 暫停一頁看完,底部按鈕不被裁 */
+#shell{height:100%!important;width:100%!important} /* fit73 PC設計高度長高後shell跟滿 */
+body.pcWide #shell{padding:14px 18px!important}
+body.pcWide .panel.on{overflow-y:auto}
+body.pcWide .panel h2{font-size:32px}
+body.pcWide .mode{min-height:104px;padding:34px 16px 14px}
+body.pcWide .mode .new{top:9px}
+body.pcWide .mode h3{font-size:20px}
+body.pcWide .mode p{font-size:13px;line-height:1.45}
+body.pcWide .card{padding:13px 17px}
+body.pcWide .btn{min-height:37px;font-size:14.5px}
+body.pcWide .tabs button{min-height:36px!important;font-size:14px;padding:7px 15px!important}
+body.pcWide .teamBtn{padding:7px 11px!important;font-size:13.5px;height:auto!important;min-height:38px;line-height:1.15}
+body.pcWide #topbar{padding:4px 2px 10px}
+body.pcWide #homeHero h2{font-size:42px}
+body.pcWide #homeHero .txt{padding:14px 20px}
+body.pcWide #homeHero p{font-size:12.5px;line-height:1.45}
+body.pcWide .mode p{font-size:12px;line-height:1.35}
+body.pcWide .teamBtn .abbr{font-size:19px;line-height:1}
+body.pcWide .teamBtn .nm{font-size:10px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+body.pcWide .teamBtn{padding-top:3px!important;padding-bottom:3px!important;min-height:42px}
+body.pcWide .teamBtn>*{min-width:0}
+body.pcWide #homeHero .txt{justify-content:flex-start;padding-top:10px}
+body.pcWide .mode p{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+body.pcWide #panel-wbc .teamBtn{flex-wrap:wrap;row-gap:2px;padding-left:15px!important}
+body.pcWide #panel-wbc .teamBtn .ov{flex:1 1 56px;min-width:0;overflow-wrap:anywhere}
+body.pcWide #panel-wbc .teamBtn .abbr{margin-left:7px}
+body.pcWide #panel-wbc .btn{padding-left:16px!important;overflow-wrap:anywhere}
+#statsOverlay .sheet{width:min(760px,97%);max-width:760px;height:calc(100% - 8px);max-height:calc(100% - 8px);overflow:hidden;padding:12px 16px;display:flex;flex-direction:column} /* fit73 PC數據頁:表身捲動,標題與返回鍵固定 */
+#statsBody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#statsOverlay h2{flex:none}
 #statsOverlay h2{font-size:19px;margin:0 0 6px}
 #statsBody table{width:100%;border-collapse:collapse;font-size:12.5px;margin:4px 0 10px}
 #statsBody th,#statsBody td{padding:3px 5px;text-align:center;border-bottom:1px solid rgba(255,255,255,.08);white-space:nowrap}
 #statsBody td:first-child,#statsBody th:first-child{text-align:left;max-width:190px;overflow:hidden;text-overflow:ellipsis}
 #statsBody .teamHead{font-weight:900;color:var(--gold);margin-top:8px;font-size:13.5px}
-#statsBackBtn{width:100%;min-height:38px;position:sticky;bottom:0;z-index:2;box-shadow:0 -8px 18px rgba(0,0,0,.45)}
+#statsBackBtn{width:100%;min-height:42px;flex:none;margin-top:8px;position:relative;z-index:2;box-shadow:0 -8px 18px rgba(0,0,0,.45)} /* fit73 返回鍵固定底部可見可點,不靠sticky */
 .pauseGrid .btn{min-height:32px!important}
 </style>
 <style id="fit66">
@@ -3554,7 +3595,7 @@ html,body{height:100%;overflow:hidden;background:#040a17}
 <div class="overlay" id="statsOverlay"><div class="sheet">
   <h2>Stats <span>比賽數據 · Box Score</span></h2>
   <div id="statsBody"></div>
-  <button class="btn primary" id="statsBackBtn">‹ 返回暫停</button>
+  <button class="btn primary" id="statsBackBtn">‹ 返回暫停（Esc）</button>
 </div></div>
 
 <div class="overlay" id="pauseSettingsOverlay"><div class="sheet">
@@ -3637,7 +3678,7 @@ html,body{height:100%;overflow:hidden;background:#040a17}
   <div class="small howPage" data-howpage="rules" style="line-height:1.8;color:#d9e6f5">
     <b style="color:var(--gold)">規則重點</b>：好球帶寬 17 吋、上緣約胸口（身高 62%）、下緣膝蓋（27%），球黏到邊線就算好球。投球計時壘上無人 10 秒、有人 13 秒，歸零判自動壞球。ABS 挑戰只有未揮棒的好壞球判決可挑戰（揮空/界外/擊進場不行），每隊 2 次、成功保留；左下角落點框只在挑戰決定窗口期間藏，窗口結束、對方沒挑戰或有人按下挑戰就顯示。高飛球接殺前跑者必須留壘 tag up，提早離壘沒回壘重踩會被守方 appeal 出局。
   </div>
-  <button class="btn primary" id="howClose" style="width:100%;margin-top:16px">知道了</button>
+  <button class="btn primary" id="howClose" style="width:100%;margin-top:16px;position:sticky;bottom:0;min-height:42px;z-index:2">知道了（Esc 返回）</button>
 </div></div>
 
 <div id="toast"></div>
@@ -3934,6 +3975,7 @@ function plateToMini(fx,fy,mirror){const c=plateCoord(fx,fy,mirror);return{left:
 /* 真實球種資料：Baseball Savant pitch-arsenal（arsenal2026.csv，360/360 位投手全對上，
    球速=各球種平均 mph，顯示範圍 avg±2）。查無此人時才用下方通用模板備援。 */
 const ARSENAL={"Max Fried":[["4SFB",94.8],["SNK",93.1],["CUT",91.8],["SL",85.9],["SWP",79.8],["CH",85.6],["CB",73.7]],"Cam Schlittler":[["4SFB",98.0],["SNK",97.8],["CUT",94.6],["SL",89.6],["CB",86.3]],"Will Warren":[["4SFB",93.7],["SNK",93.3],["SL",86.5],["SWP",83.9],["CH",87.3],["CB",81.3]],"Ryan Weathers":[["4SFB",95.8],["SNK",94.1],["SL",86.9],["SWP",81.2],["CH",85.7]],"Gerrit Cole":[["4SFB",96.8],["SNK",96.0],["CUT",92.8],["SL",89.5],["CH",86.0],["CB",83.3]],"David Bednar":[["4SFB",96.1],["CB",77.0],["SPL",90.8]],"Brent Headrick":[["4SFB",94.1],["SNK",93.4],["SL",84.3],["SPL",84.7]],"Paul Blackburn":[["4SFB",94.7],["SNK",94.3],["CUT",91.8],["SL",85.6],["SWP",83.8],["CH",87.5],["CB",81.1]],"Jonathan Loáisiga":[["4SFB",97.6],["SNK",97.9],["CUT",95.8],["CH",91.0],["CB",89.5]],"Tim Hill":[["4SFB",89.2],["SNK",88.3],["SL",75.9]],"Michael Rucker":[["4SFB",96.2],["SNK",95.8],["CUT",89.6],["SL",86.1],["CH",91.6],["CB",82.3]],"Brent Suter":[["4SFB",87.8],["SNK",89.1],["SL",78.1],["CH",76.6]],"Brandon Young":[["4SFB",94.4],["SNK",93.9],["SL",84.5],["CB",75.2],["SPL",84.5]],"Freddy Peralta":[["4SFB",94.3],["SL",83.1],["SWP",82.4],["CH",87.4],["CB",79.2]],"Shane Baz":[["4SFB",95.8],["SNK",95.3],["CUT",89.6],["CH",87.7],["CB",85.3]],"Kyle Bradish":[["4SFB",94.2],["SNK",94.7],["SL",87.4],["CH",90.4],["CB",84.9]],"Trey Gibson":[["4SFB",95.4],["SNK",94.5],["CUT",91.6],["SL",87.8],["SWP",84.8],["CB",84.1]],"Rico Garcia":[["4SFB",95.4],["SL",89.0],["CH",86.7],["CB",87.1]],"Yennier Cano":[["4SFB",94.6],["SNK",94.8],["SL",87.2],["SWP",85.7],["SPL",90.8]],"Grant Wolfram":[["4SFB",95.5],["SNK",95.8],["CUT",92.9],["SL",87.1],["SWP",86.3],["CB",85.4]],"Ryan Helsley":[["4SFB",98.7],["SL",87.9],["CB",81.5],["SPL",90.1]],"Alex Hoppe":[["4SFB",98.4],["SNK",98.4],["SL",88.7],["CH",92.1]],"Cam Sanders":[["4SFB",96.0],["SNK",95.4],["SL",85.7],["CH",90.5]],"Anthony Nunez":[["4SFB",96.1],["SNK",95.7],["CUT",90.6],["SWP",85.8],["CH",87.8]],"Garrett Crochet":[["4SFB",95.8],["SNK",95.2],["CUT",90.9],["SWP",83.4],["CH",88.2],["SPL",84.9]],"Ranger Suarez":[["4SFB",91.5],["SNK",90.3],["CUT",88.0],["SL",78.9],["CH",81.1],["CB",75.7]],"Payton Tolle":[["4SFB",96.1],["SNK",94.8],["CUT",88.6],["CH",88.6],["CB",82.9]],"Jake Bennett":[["4SFB",92.8],["SNK",92.3],["CUT",85.0],["SWP",79.6],["CH",83.5],["CB",78.8]],"Aaron Civale":[["4SFB",91.5],["SNK",91.6],["CUT",88.1],["SL",82.5],["CB",77.4],["SPL",84.9]],"Aroldis Chapman":[["4SFB",96.9],["SNK",98.0],["SL",85.9],["SPL",90.2]],"Garrett Whitlock":[["SNK",94.9],["SL",86.1],["CH",84.3]],"Erik Miller":[["4SFB",96.8],["SNK",96.8],["SL",85.6],["CH",87.7]],"Tyron Guerrero":[["SNK",100.2],["SL",91.5],["SPL",92.0]],"Justin Slaten":[["4SFB",96.6],["SNK",97.3],["CUT",93.6],["SWP",86.1],["CB",84.6]],"Greg Weissert":[["4SFB",94.1],["SNK",94.0],["SL",85.5],["SWP",82.0],["CH",85.2],["CB",81.8]],"Jovani Morán":[["4SFB",92.8],["SNK",92.8],["CUT",85.2],["SWP",79.6],["CH",83.2],["CB",79.0]],"Drew Rasmussen":[["4SFB",95.8],["SNK",95.3],["CUT",90.0],["SWP",84.5],["CH",89.6],["CB",80.2]],"Jeffrey Springs":[["4SFB",91.3],["CUT",87.5],["SL",84.2],["SWP",77.6],["CH",79.5]],"Shane McClanahan":[["4SFB",95.6],["SL",88.2],["CH",86.9],["CB",82.2]],"Griffin Jax":[["4SFB",95.9],["SNK",95.3],["CUT",92.8],["SWP",87.5],["CH",90.8],["CB",84.9]],"Matthew Boyd":[["4SFB",92.8],["SNK",91.9],["SL",83.1],["CH",78.7],["CB",73.1]],"Bryan Baker":[["4SFB",96.3],["SL",87.4],["CH",85.2]],"Kevin Kelly":[["4SFB",93.2],["SNK",91.3],["CUT",89.1],["SWP",78.3],["CH",85.9]],"Garrett Cleavinger":[["4SFB",96.6],["SNK",95.2],["SL",87.4],["SWP",80.4]],"Cam Booser":[["4SFB",95.7],["CUT",88.3],["SWP",82.0],["CH",87.8]],"Casey Legumina":[["4SFB",93.0],["SNK",92.8],["SL",84.9],["SWP",79.9],["CH",86.6]],"Mason Englert":[["4SFB",92.8],["SNK",91.7],["CUT",86.2],["SL",81.7],["SWP",80.6],["CH",86.4],["CB",74.2]],"Tyler Wells":[["4SFB",93.4],["CUT",90.4],["SL",86.7],["CH",87.1],["CB",78.1]],"Dylan Cease":[["4SFB",96.8],["SNK",95.8],["SL",88.7],["SWP",83.4],["CH",81.4],["CB",81.7]],"José Soriano":[["4SFB",97.1],["SNK",96.3],["SL",90.2],["CB",85.3],["SPL",92.3]],"Trey Yesavage":[["4SFB",94.2],["SL",87.6],["SPL",82.9]],"Spencer Arrighetti":[["4SFB",92.4],["SNK",92.1],["CUT",87.8],["SL",82.2],["SWP",79.7],["CH",84.2],["CB",76.5]],"Braydon Fisher":[["4SFB",94.3],["SNK",93.4],["CUT",92.6],["SL",88.0],["CB",81.3]],"Louis Varland":[["4SFB",98.8],["SNK",97.1],["SL",92.1],["CH",93.1],["CB",87.7]],"Tyler Rogers":[["SNK",83.2],["SL",73.5]],"Adrian Morejon":[["4SFB",99.3],["SNK",99.5],["SL",89.4],["CH",92.1]],"Carson Seymour":[["4SFB",97.3],["SNK",96.6],["CUT",94.4],["SL",88.7],["CB",85.6],["SPL",91.7]],"Brendon Little":[["4SFB",96.0],["SNK",94.5],["CUT",92.5],["SL",88.9],["CB",86.6]],"Chad Dallas":[["4SFB",95.4],["SNK",94.5],["CUT",93.0],["SWP",84.1],["CB",84.0]],"Mason Fluharty":[["CUT",90.8],["SWP",82.2],["CH",87.3]],"Shane Smith":[["4SFB",95.3],["SNK",96.4],["SL",90.5],["CH",90.3],["CB",82.4]],"Nick Martinez":[["4SFB",92.7],["SNK",92.4],["CUT",89.2],["SL",85.2],["CH",78.3],["CB",80.0]],"Anthony Kay":[["4SFB",95.9],["SNK",95.3],["CUT",91.7],["SL",86.3],["SWP",82.7],["CH",86.1]],"Dustin May":[["4SFB",96.9],["SNK",96.6],["CUT",93.3],["SWP",86.0],["CH",90.2],["CB",83.7]],"Sean Burke":[["4SFB",94.8],["SNK",94.7],["CUT",89.8],["SL",86.5],["CH",86.0],["CB",79.1]],"Grant Taylor":[["4SFB",98.1],["SNK",98.9],["CUT",95.3],["SL",89.5],["CB",83.8]],"Jordan Hicks":[["4SFB",99.4],["SNK",99.1],["SWP",86.4],["SPL",91.2]],"Huascar Brazobán":[["4SFB",96.8],["SNK",96.2],["CUT",91.2],["SL",85.9],["CH",90.8]],"Chris Murphy":[["4SFB",96.3],["SNK",93.7],["SL",89.3],["SWP",80.3],["CH",85.9],["CB",78.0],["CB",82.8]],"Hagen Smith":[["4SFB",93.8],["CUT",88.3],["SL",83.1],["CH",87.6]],"Tyler Davis":[["4SFB",96.3],["SL",87.5],["SPL",86.0]],"Tyler Schweitzer":[["4SFB",94.0],["SNK",92.4],["SL",88.2],["SWP",83.1],["CH",88.4],["CB",81.8]],"Tanner Bibee":[["4SFB",94.0],["SNK",93.2],["CUT",85.8],["SWP",82.5],["CH",80.9],["CB",78.1]],"Parker Messick":[["4SFB",94.4],["SNK",92.8],["CUT",90.6],["SL",87.0],["CH",85.9],["CB",79.3]],"Gavin Williams":[["4SFB",97.6],["SNK",97.0],["CUT",92.4],["SWP",87.5],["CB",82.6]],"Foster Griffin":[["4SFB",91.5],["SNK",91.4],["CUT",88.5],["SWP",80.3],["CH",82.5],["CB",77.8],["SPL",81.3]],"Joey Cantillo":[["4SFB",92.2],["CUT",87.1],["SL",82.8],["CH",81.1],["CB",80.0]],"Cade Smith":[["4SFB",97.5],["SWP",85.5],["SPL",87.1]],"Hunter Gaddis":[["4SFB",95.1],["SL",89.5],["CH",79.7],["SPL",80.1]],"Erik Sabrowski":[["4SFB",94.1],["SL",86.6],["CB",81.9]],"Tim Herrin":[["4SFB",94.7],["SNK",93.6],["SL",87.2],["CH",87.1],["CB",80.2]],"Colin Holderman":[["4SFB",97.0],["SNK",96.7],["CUT",90.4],["SWP",84.7],["CB",83.1]],"Craig Yoho":[["4SFB",94.3],["SNK",94.4],["CUT",90.7],["SWP",77.9],["CH",78.9]],"Matt Festa":[["4SFB",92.7],["SNK",93.4],["CUT",91.1],["SWP",83.5]],"Troy Melton":[["4SFB",96.4],["SNK",95.7],["CUT",92.2],["SL",86.9],["CH",89.3],["CB",79.5]],"Kevin Gausman":[["4SFB",93.8],["SL",84.1],["SWP",79.7],["CH",83.9],["SPL",84.0]],"Framber Valdez":[["4SFB",94.7],["SNK",93.8],["CUT",93.2],["SL",85.7],["CH",89.1],["CB",78.3]],"Keider Montero":[["4SFB",94.3],["SNK",94.6],["SL",86.0],["CH",87.0],["CB",80.3]],"Drew Anderson":[["4SFB",95.3],["SNK",94.7],["SL",88.1],["CH",89.8],["CB",80.1]],"Emilio Pagán":[["4SFB",94.9],["CUT",85.9],["SPL",82.8]],"Tyler Holton":[["4SFB",91.5],["SNK",91.0],["CUT",87.7],["SWP",79.9],["CH",83.4],["CB",79.1]],"Kyle Finnegan":[["4SFB",96.2],["SL",85.5],["SPL",87.2]],"Drew Sommers":[["4SFB",94.9],["SNK",95.0],["SL",83.4],["CH",88.3]],"Will Vest":[["4SFB",95.8],["SNK",95.3],["SL",87.8],["CH",89.4]],"Enmanuel De Jesus":[["4SFB",94.2],["SNK",94.2],["CUT",85.6],["SL",80.4],["CH",87.6]],"Jacob Waguespack":[["4SFB",92.9],["CUT",86.8],["CH",84.5],["CB",76.4]],"Cole Ragans":[["4SFB",94.9],["CUT",89.7],["SL",85.0],["CH",84.2],["CB",79.3]],"Michael Wacha":[["4SFB",93.2],["SNK",93.2],["CUT",89.5],["SL",85.0],["CH",80.6],["CB",75.9]],"Seth Lugo":[["4SFB",91.7],["SNK",91.4],["CUT",89.8],["SL",84.3],["SWP",79.2],["CH",85.1],["CB",76.2],["CB",77.3]],"Noah Cameron":[["4SFB",92.5],["SNK",91.5],["CUT",89.8],["SL",85.2],["CH",81.0],["CB",81.7]],"Bryce Miller":[["4SFB",95.9],["SNK",95.3],["CUT",91.0],["SL",87.3],["SWP",83.7],["CB",82.9],["SPL",84.6]],"Lucas Erceg":[["4SFB",97.3],["SNK",97.0],["CUT",94.5],["SL",84.7],["CH",89.6]],"José A. Ferrer":[["4SFB",98.0],["SNK",97.6],["SL",88.4],["CH",87.6]],"Steven Cruz":[["4SFB",98.5],["CUT",93.9],["SL",89.4],["SWP",88.7]],"Nate Pearson":[["4SFB",97.6],["SNK",97.1],["SL",89.4],["CH",85.7],["CB",81.6]],"Craig Kimbrel":[["4SFB",93.6],["SNK",93.8],["SWP",85.6],["CH",88.5],["CB",84.2]],"Jose Cuas":[["4SFB",91.8],["SNK",92.0],["CUT",88.1],["SWP",82.8],["CH",87.7]],"Caleb Thielbar":[["4SFB",93.3],["SL",87.5],["SWP",80.2],["CB",76.3]],"Joe Ryan":[["4SFB",93.5],["SNK",93.1],["SL",86.3],["SWP",80.4],["CB",79.1],["SPL",87.9]],"Taj Bradley":[["4SFB",97.2],["CUT",89.7],["CB",82.8],["SPL",91.5]],"Sonny Gray":[["4SFB",91.5],["SNK",92.0],["CUT",88.3],["SWP",84.8],["CH",86.2],["CB",79.6]],"Zebby Matthews":[["4SFB",95.2],["SNK",95.2],["CUT",90.9],["SL",87.3],["CH",86.7],["CB",79.8]],"Connor Prielipp":[["4SFB",95.6],["SNK",95.0],["SL",87.9],["CH",86.7],["CB",83.3]],"Yoendrys Gómez":[["4SFB",95.9],["SNK",94.3],["CUT",91.8],["SWP",84.7],["CH",91.9]],"Andrew Morris":[["4SFB",97.4],["SNK",96.6],["CUT",91.4],["SWP",82.1],["CH",89.2],["CB",73.7]],"Jeff Hoffman":[["4SFB",96.4],["SNK",96.1],["SL",86.5],["SPL",89.4]],"Kody Funderburk":[["SNK",92.9],["CUT",92.5],["SL",87.7],["SWP",81.6],["CH",89.0]],"Kevin Ginkel":[["4SFB",95.7],["SNK",95.2],["SL",85.7]],"Tommy Nance":[["4SFB",94.6],["SNK",94.5],["SL",89.2],["CB",84.7]],"Steven Okert":[["4SFB",91.2],["SNK",90.4],["SL",80.9],["CH",85.9]],"Hunter Brown":[["4SFB",96.2],["SNK",96.0],["CUT",92.9],["SL",90.7],["CH",87.5],["CB",83.4],["CB",86.7]],"Peter Lambert":[["4SFB",93.9],["SNK",93.5],["CUT",91.6],["SL",85.6],["SWP",82.8],["CH",86.9],["CB",77.9],["CB",80.2]],"Mike Burrows":[["4SFB",95.0],["SNK",94.5],["SL",89.5],["CH",86.7],["CB",79.0]],"Tatsuya Imai":[["4SFB",94.8],["SNK",94.5],["SL",86.6],["CH",86.6],["CB",77.6],["SPL",84.7]],"Cristian Javier":[["4SFB",93.2],["SNK",93.1],["CUT",89.0],["SL",84.7],["SWP",81.3],["CH",85.5],["CB",77.6]],"Josh Hader":[["SNK",95.1],["SL",84.5]],"Bryan King":[["4SFB",92.0],["SNK",91.6],["SWP",81.4],["CH",86.5],["CB",78.2]],"AJ Blubaugh":[["4SFB",95.8],["CUT",89.1],["SWP",84.7],["CH",85.9],["CB",80.7]],"Bennett Sousa":[["4SFB",94.0],["SNK",93.0],["SL",85.5]],"Ronel Blanco":[["4SFB",93.4],["SL",86.5],["CH",85.0],["CB",79.9]],"Miguel Ullola":[["4SFB",94.8],["SL",86.0],["CH",89.1],["CB",83.3]],"Ethan Pecko":[["4SFB",93.5],["SNK",93.0],["CUT",90.1],["SWP",82.7],["CH",87.2],["CB",81.6]],"Walbert Ureña":[["4SFB",97.9],["SNK",98.1],["SWP",87.2],["CH",91.0]],"Reid Detmers":[["4SFB",94.1],["SNK",93.5],["SL",86.0],["CH",83.8],["CB",72.3]],"Grayson Rodriguez":[["4SFB",96.1],["SL",84.9],["CH",83.2],["CB",80.8]],"Ryan Johnson":[["4SFB",94.8],["SNK",92.4],["CUT",89.7],["SL",84.4],["SWP",80.9],["SPL",84.6]],"Yusei Kikuchi":[["4SFB",95.5],["CUT",90.2],["SL",87.4],["SWP",82.1],["CB",79.4],["SPL",86.6]],"Ben Joyce":[["4SFB",101.0],["SNK",94.8],["SL",86.4]],"Sam Bachman":[["4SFB",98.4],["SNK",98.6],["SL",88.3],["SWP",86.4],["CH",91.7]],"Ryan Watson":[["4SFB",94.2],["SNK",93.6],["CUT",90.0],["SWP",85.0],["CB",83.3],["SPL",89.2]],"Tayler Saucedo":[["4SFB",92.6],["SNK",92.4],["SL",87.2],["SWP",82.2],["CH",86.3]],"José Fermin":[["4SFB",96.6],["SNK",96.4],["SL",90.5],["CH",93.0]],"Samy Natera Jr.":[["4SFB",94.9],["SL",85.4],["SPL",88.6]],"Mitch Farris":[["4SFB",91.7],["CUT",88.7],["SL",81.7],["CH",78.8]],"Luis Severino":[["4SFB",96.9],["SNK",96.3],["CUT",94.3],["SL",87.0],["SWP",84.9],["CH",86.6]],"J.T. Ginn":[["4SFB",93.5],["SNK",93.4],["CUT",90.3],["SL",85.9],["CH",87.8],["CB",84.2]],"Jacob Lopez":[["4SFB",90.3],["SNK",89.7],["CUT",86.1],["SL",76.1],["CH",82.4]],"Gage Jump":[["4SFB",96.3],["SNK",95.0],["SL",87.2],["SWP",83.8],["CH",87.6],["CB",82.3]],"Jack Perkins":[["4SFB",95.7],["SNK",94.8],["CUT",92.6],["SL",88.3],["SWP",86.3],["CH",89.5],["CB",84.5]],"Hogan Harris":[["4SFB",95.2],["CUT",91.7],["SL",85.5],["CH",83.9],["CB",74.0],["CB",80.4]],"Elvis Alvarado":[["4SFB",98.7],["SNK",97.8],["SL",88.2],["SPL",87.8]],"Luis Medina":[["4SFB",97.7],["SNK",97.3],["SL",86.6],["CH",90.3],["CB",81.2]],"Justin Sterner":[["4SFB",93.5],["CUT",88.7],["SWP",81.4]],"Hunter Bigge":[["4SFB",96.5],["SL",88.7],["CB",80.3],["SPL",87.7]],"Chris Roycroft":[["4SFB",95.1],["SNK",96.4],["CUT",89.2],["SWP",86.0],["CH",89.8]],"Mason Barnett":[["4SFB",94.9],["SL",87.4],["SWP",83.6],["CH",85.3],["CB",79.0]],"Logan Gilbert":[["4SFB",96.4],["SNK",94.3],["CUT",91.2],["SL",86.8],["SWP",81.2],["CH",85.9],["CB",76.5],["SPL",82.0]],"George Kirby":[["4SFB",96.7],["SNK",96.9],["CUT",92.9],["SWP",87.5],["CH",88.8],["CB",84.1],["SPL",87.3]],"Bryan Woo":[["4SFB",96.1],["SNK",95.9],["SL",87.1],["SWP",84.5],["CH",89.6],["CB",83.0]],"Emerson Hancock":[["4SFB",95.4],["SNK",94.8],["CUT",85.8],["SWP",77.2],["CH",87.1],["CB",76.1]],"Kade Anderson":[["4SFB",93.5],["SNK",93.0],["SL",87.9],["CH",84.4],["CB",81.9]],"Andrés Muñoz":[["4SFB",99.8],["SNK",98.5],["SL",87.2],["CH",92.9]],"Eduard Bazardo":[["4SFB",95.4],["SNK",95.7],["SWP",83.6],["SPL",91.0]],"Gabe Speier":[["4SFB",95.4],["SNK",95.0],["SL",84.2],["SWP",81.9],["CH",89.5]],"Isaac Mattson":[["4SFB",94.2],["SL",84.9],["SWP",82.9],["CH",86.0]],"Matt Brash":[["4SFB",96.5],["SNK",97.4],["SL",86.8],["CH",90.9]],"Cooper Criswell":[["4SFB",90.6],["SNK",90.7],["CUT",87.0],["SWP",78.3],["CH",85.3],["SL",82.1]],"Seranthony Domínguez":[["4SFB",97.3],["SNK",97.6],["SWP",85.1],["CB",83.4],["SPL",85.9]],"Nathan Eovaldi":[["4SFB",94.4],["SNK",93.4],["CUT",90.2],["SL",86.4],["CB",76.3],["SPL",88.4]],"MacKenzie Gore":[["4SFB",95.1],["SNK",95.1],["CUT",89.9],["SL",85.6],["CH",86.2],["CB",81.5]],"Shota Imanaga":[["4SFB",91.6],["SNK",90.2],["SL",86.4],["SWP",81.0],["CB",74.4],["SPL",82.8]],"Jacob deGrom":[["4SFB",97.3],["SNK",96.6],["SL",91.4],["CH",89.7],["CB",80.9]],"Kumar Rocker":[["4SFB",94.5],["SNK",94.3],["CUT",90.2],["SL",83.1],["CH",88.7],["SPL",88.0]],"Jacob Latz":[["4SFB",94.8],["SL",85.6],["CH",86.1],["CB",80.6]],"Chase Silseth":[["4SFB",95.9],["SNK",95.7],["SWP",85.9],["SPL",88.2]],"Cole Winn":[["4SFB",95.4],["SNK",93.9],["CUT",91.2],["SL",85.9],["CB",81.1],["SPL",87.4]],"Robby Ahlstrom":[["4SFB",94.4],["SNK",94.4],["SL",85.9],["CH",86.7],["CB",81.0]],"Adam Macko":[["4SFB",94.6],["SL",85.2],["CH",84.5],["CB",78.8]],"Robert Garcia":[["4SFB",93.9],["SL",85.0],["CH",88.3]],"Peyton Gray":[["4SFB",93.1],["SL",86.6],["CH",83.4]],"Chris Sale":[["4SFB",96.1],["SNK",95.6],["SL",79.8],["CH",88.5]],"Grant Holmes":[["4SFB",94.2],["SNK",93.2],["CUT",92.1],["SL",85.4],["CH",89.3],["CB",83.0]],"Tyler Mahle":[["4SFB",92.8],["SNK",91.9],["CUT",87.8],["SL",85.0],["SPL",86.3]],"Bryce Elder":[["4SFB",92.4],["SNK",91.0],["CUT",88.5],["SL",83.1],["CH",85.7],["CB",77.1]],"Reynaldo López":[["4SFB",94.1],["SL",84.3],["CH",84.3],["CB",74.8]],"Robert Suarez":[["4SFB",98.7],["SNK",97.9],["CUT",96.1],["CH",90.7]],"Dylan Lee":[["4SFB",93.3],["SL",83.0],["CH",85.5]],"Didier Fuentes":[["4SFB",97.3],["SL",85.4],["CB",78.7],["SPL",89.0]],"Evan Phillips":[["4SFB",96.9],["SNK",96.6],["CUT",92.4],["SWP",86.2]],"Mitchell Parker":[["4SFB",93.6],["SL",83.2],["CB",79.0],["SPL",84.6]],"Victor Mederos":[["4SFB",97.3],["SNK",96.3],["CUT",91.9],["SL",86.1],["SWP",83.5],["SPL",92.1]],"Dylan Dodd":[["4SFB",94.2],["SNK",93.9],["CUT",87.1],["SL",82.5]],"Sandy Alcantara":[["4SFB",97.5],["SNK",97.3],["CUT",90.0],["SL",85.0],["SWP",84.1],["CH",90.8],["CB",82.8]],"Eury Pérez":[["4SFB",98.2],["SNK",97.6],["SL",88.5],["SWP",83.6],["CH",90.0],["CB",80.7]],"Janson Junk":[["4SFB",94.1],["SNK",93.6],["SL",86.3],["SWP",80.1],["CH",87.3],["CB",80.7],["CB",84.8]],"Tyler Phillips":[["4SFB",96.0],["SNK",95.5],["SL",86.8],["SWP",84.1],["CB",83.5],["SPL",86.9]],"Max Meyer":[["4SFB",95.1],["SNK",93.6],["SL",90.1],["SWP",89.0],["CH",87.2]],"Victor Vodnik":[["4SFB",98.6],["SNK",98.7],["CUT",92.5],["SL",89.0],["CH",92.1],["CB",87.3]],"Michael Petersen":[["4SFB",98.0],["SNK",98.1],["SL",87.8],["CH",89.8]],"Calvin Faucher":[["4SFB",96.4],["SNK",96.0],["CUT",93.3],["SL",91.8],["SWP",87.7],["CB",85.6]],"Anthony Bender":[["4SFB",96.8],["SNK",96.4],["SL",86.6],["SWP",83.5],["CH",88.6]],"Andrew Nardi":[["4SFB",94.6],["SNK",94.2],["SL",85.8],["SWP",82.7],["CH",89.7]],"Josh Ekness":[["4SFB",98.0],["SNK",98.6],["SWP",85.4],["CB",85.9]],"Cade Gibson":[["4SFB",92.0],["SNK",92.2],["SL",87.4],["SWP",80.2],["CH",86.5],["CB",79.1]],"Tarik Skubal":[["4SFB",96.8],["SNK",96.7],["SL",89.7],["CH",87.7],["CB",80.4]],"Nolan McLean":[["4SFB",96.0],["SNK",95.0],["CUT",92.1],["SL",86.0],["SWP",84.9],["CH",88.2],["CB",82.0]],"Christian Scott":[["4SFB",95.5],["SNK",92.2],["CUT",89.6],["SL",82.4],["SWP",81.4],["CB",81.9],["SPL",84.7]],"Sean Manaea":[["4SFB",91.3],["SNK",90.3],["CUT",84.7],["SWP",75.8],["CH",84.1]],"Zac Thornton":[["4SFB",92.3],["SNK",92.2],["CUT",88.5],["SL",84.7],["SWP",80.0],["CH",84.4],["CB",76.0]],"Devin Williams":[["4SFB",93.9],["CUT",88.4],["CH",83.8]],"Alex Vesia":[["4SFB",92.1],["SL",84.4],["CH",82.8]],"Gus Varland":[["4SFB",95.1],["SL",87.5],["CH",91.4]],"Nate Lavender":[["4SFB",92.4],["SL",85.0],["SWP",79.8],["CH",80.7]],"Daniel Duarte":[["4SFB",94.9],["SNK",93.3],["CUT",89.8],["SWP",81.5],["CH",88.4]],"Cionel Pérez":[["4SFB",96.7],["SNK",96.5],["CB",85.5],["SL",85.6]],"Tobias Myers":[["4SFB",92.5],["CUT",86.6],["SL",82.2],["SWP",79.7],["CB",72.4],["SPL",80.2]],"Cristopher Sánchez":[["SNK",95.1],["SL",86.3],["CH",87.0]],"Aaron Nola":[["4SFB",92.3],["SNK",91.6],["CUT",86.2],["SL",83.2],["CH",85.6],["CB",78.4]],"Jesús Luzardo":[["4SFB",96.8],["SNK",95.8],["SWP",86.1],["CH",86.0]],"Zack Wheeler":[["4SFB",95.2],["SNK",94.8],["CUT",90.9],["SWP",81.3],["CB",80.0],["SPL",87.4]],"Andrew Painter":[["4SFB",96.6],["SNK",95.1],["SL",88.0],["SWP",82.7],["CH",90.5],["CB",81.3],["SPL",87.4]],"Jhoan Duran":[["4SFB",100.5],["SWP",89.5],["CH",88.7],["CB",88.8],["SPL",97.6]],"Orion Kerkering":[["4SFB",97.2],["SNK",96.2],["SWP",87.0],["SPL",92.1]],"Jonathan Bowlan":[["4SFB",97.1],["SNK",97.1],["SL",86.8],["SWP",84.7],["CH",90.5],["CB",82.4]],"Brad Keller":[["4SFB",97.0],["SNK",96.7],["SL",87.1],["SWP",85.7],["CH",92.8]],"Caleb Kilian":[["4SFB",96.8],["SNK",96.0],["SL",88.3],["CB",80.9]],"Alex McFarlane":[["4SFB",99.4],["SNK",99.1],["SL",87.1],["SWP",86.2]],"Tim Mayza":[["4SFB",94.4],["SNK",94.2],["SL",87.4],["SPL",91.4]],"Cade Cavalli":[["4SFB",96.8],["SNK",96.1],["CUT",93.5],["SWP",86.3],["CH",89.1],["CB",86.2]],"Jake Irvin":[["4SFB",93.2],["SNK",92.1],["CUT",89.6],["SWP",81.9],["CH",86.0],["CB",77.7]],"Connelly Early":[["4SFB",94.0],["SNK",92.4],["SL",87.1],["SWP",82.5],["CH",83.7],["CB",80.0]],"Andrew Alvarez":[["4SFB",92.2],["SNK",91.7],["SL",84.2],["CH",86.4],["CB",82.9]],"Nick Pivetta":[["4SFB",94.0],["SNK",93.6],["CUT",91.1],["SL",86.9],["SWP",81.6],["CB",79.0]],"Clayton Beeter":[["4SFB",95.7],["SL",86.3]],"Orlando Ribalta":[["4SFB",96.9],["SNK",96.9],["SL",86.7],["CH",86.5]],"Brad Lord":[["4SFB",94.6],["SNK",94.3],["SL",85.3],["SWP",83.5],["CH",86.2]],"Erik Tolman":[["4SFB",96.8],["SL",87.1],["CH",84.8]],"Jake Bird":[["4SFB",93.4],["SNK",94.7],["SWP",84.2],["CH",85.2],["CB",81.0]],"Yovanny Cruz":[["4SFB",99.8],["SNK",100.0],["SL",91.4],["SPL",89.6]],"Will Dion":[["4SFB",91.1],["SNK",89.8],["CUT",86.9],["CH",78.0],["CB",81.0]],"Trevor Rogers":[["4SFB",93.8],["SNK",93.4],["CUT",83.0],["SWP",78.1],["CH",87.0]],"Edward Cabrera":[["4SFB",96.3],["SNK",96.7],["SL",89.3],["CH",93.1],["CB",84.9]],"Javier Assad":[["4SFB",93.5],["SNK",93.4],["CUT",88.9],["SL",85.3],["SWP",81.9],["CH",86.0],["CB",77.7]],"Ben Brown":[["4SFB",96.3],["SNK",96.4],["CH",90.1],["CB",86.8]],"Ryan Zeferjahn":[["4SFB",97.5],["SNK",96.4],["SL",88.7],["SWP",85.5],["CB",84.3]],"Jacob Webb":[["4SFB",94.2],["SL",85.6],["SWP",82.5],["CH",85.6],["CB",81.8]],"Ryan Rolison":[["4SFB",94.7],["SNK",95.0],["SL",86.8],["SWP",85.1],["CH",88.9],["CB",79.5]],"Eric Orze":[["4SFB",92.8],["SL",87.4],["CB",82.0],["SPL",83.5]],"Daniel Palencia":[["4SFB",99.2],["SNK",98.8],["SL",90.2],["SPL",89.4]],"Phil Maton":[["SNK",90.2],["CUT",89.5],["SWP",83.2],["CB",75.6]],"Tyler Ferguson":[["4SFB",95.5],["SNK",95.6],["CUT",87.3],["SL",83.3],["SWP",84.1],["CH",86.7]],"Ryan Yarbrough":[["4SFB",87.3],["SNK",86.8],["CUT",84.9],["SWP",71.7],["CH",77.7]],"Andrew Abbott":[["4SFB",92.4],["CUT",88.8],["SWP",82.2],["CH",86.2],["CB",79.8]],"Chase Burns":[["4SFB",97.6],["SNK",97.1],["SL",90.2],["CH",90.2],["CB",81.9]],"Rhett Lowder":[["4SFB",93.7],["SNK",93.2],["SL",85.2],["SWP",83.2],["CH",86.5],["CB",80.8]],"Nick Lodolo":[["4SFB",93.8],["SNK",93.6],["CH",88.0],["CB",82.4]],"Brandon Williamson":[["4SFB",92.9],["SNK",93.1],["CUT",89.7],["SWP",81.7],["CH",85.4],["CB",75.1]],"Tony Santillan":[["4SFB",94.5],["SL",84.9],["CB",84.6]],"Enyel De Los Santos":[["4SFB",95.1],["SL",86.5],["CH",85.4]],"Cole Sulser":[["4SFB",92.3],["CUT",87.5],["SWP",83.1],["CH",83.6]],"Jimmy Herget":[["4SFB",92.1],["SNK",90.8],["CUT",86.2],["SL",84.1],["SWP",78.2],["CH",85.3]],"Graham Ashcraft":[["CUT",97.7],["SL",90.5]],"Julian Garcia":[["4SFB",92.4],["SL",85.7],["SWP",82.4]],"Tejay Antone":[["4SFB",95.0],["SNK",93.8],["CUT",90.1],["SL",88.7],["SWP",83.8],["CB",81.6]],"Jacob Misiorowski":[["4SFB",100.6],["SNK",100.6],["CUT",95.8],["SL",91.9],["CH",92.5],["CB",88.0]],"Kyle Harrison":[["4SFB",94.8],["SNK",94.3],["CUT",89.7],["CH",85.8],["SL",82.0]],"Michael Soroka":[["4SFB",93.6],["SNK",93.3],["CUT",89.0],["SWP",83.2],["CH",85.9],["SL",80.6]],"Robert Gasser":[["4SFB",92.9],["SNK",92.7],["CUT",88.5],["SL",83.9],["SWP",80.4],["CH",88.3]],"Shane Drohan":[["4SFB",94.9],["SNK",94.9],["CUT",90.9],["SL",86.5],["CH",86.2],["CB",80.7]],"Trevor Megill":[["4SFB",97.9],["CB",88.0]],"Abner Uribe":[["4SFB",97.9],["SNK",98.8],["SL",87.9]],"Aaron Ashby":[["4SFB",97.3],["SNK",97.7],["SL",85.1],["CH",91.9],["CB",83.7]],"Antonio Senzatela":[["4SFB",97.3],["SNK",96.8],["CUT",92.3],["SL",86.3],["CH",90.8],["CB",83.5]],"Ryan Walker":[["4SFB",94.3],["SNK",95.1],["SWP",83.2]],"DL Hall":[["4SFB",95.1],["SNK",95.5],["CUT",91.9],["SL",87.8],["SWP",84.8],["CH",85.2],["CB",82.1]],"Chad Patrick":[["4SFB",95.6],["SNK",95.6],["CUT",89.9],["CH",91.0],["SL",86.1]],"Paul Skenes":[["4SFB",96.8],["SNK",96.6],["SL",86.7],["SWP",84.3],["CH",88.7],["CB",81.8],["SPL",93.2]],"Bubba Chandler":[["4SFB",98.3],["SNK",97.7],["SL",91.1],["SWP",87.8],["CH",91.4],["CB",86.8]],"Braxton Ashcraft":[["4SFB",97.3],["SNK",97.1],["SL",91.8],["CB",85.0],["SPL",91.8]],"Mitch Keller":[["4SFB",93.3],["SNK",92.3],["CUT",89.6],["SL",87.2],["SWP",81.9],["CH",88.7],["CB",77.8]],"Jared Jones":[["4SFB",98.2],["SL",89.9],["CH",92.8],["CB",85.7]],"Mason Montgomery":[["4SFB",98.5],["SNK",98.7],["SL",89.7],["CH",89.8],["CB",86.5]],"Luke Weaver":[["4SFB",95.3],["SNK",94.3],["CUT",90.6],["SL",84.8],["CH",88.1]],"Yohan Ramírez":[["4SFB",96.6],["SNK",96.3],["SWP",84.3],["CH",88.8],["CB",84.3]],"Wilber Dotel":[["4SFB",98.3],["SNK",97.1],["CUT",92.5],["SL",88.0],["CH",92.3],["SPL",87.4]],"Nolan Hoffman":[["4SFB",93.2],["SNK",92.8],["CUT",88.4],["SWP",80.6],["CH",85.3],["CB",78.2]],"Brandon Eisert":[["4SFB",90.0],["SNK",89.1],["SL",83.9],["CH",84.8]],"Evan Sisk":[["4SFB",91.5],["SNK",91.1],["SWP",80.3],["CH",83.6],["CB",77.6]],"Matthew Liberatore":[["4SFB",94.3],["SNK",94.2],["CUT",90.4],["SL",86.0],["SWP",85.0],["CH",88.5],["CB",79.5],["SPL",87.0]],"Michael McGreevy":[["4SFB",91.9],["SNK",90.8],["CUT",87.6],["SL",83.6],["SWP",81.8],["CH",87.0],["CB",78.6]],"Kyle Leahy":[["4SFB",94.3],["SNK",94.2],["SL",89.4],["SWP",84.8],["CH",88.6],["CB",83.0]],"Andre Pallante":[["4SFB",95.2],["SNK",95.4],["SL",87.7],["CB",78.6],["SPL",88.9]],"Griffin Canning":[["4SFB",94.6],["SNK",93.8],["CUT",90.2],["SL",88.0],["SWP",86.3],["CH",90.3],["CB",82.1]],"Riley O'Brien":[["SNK",97.7],["SL",90.6],["SWP",82.9],["CH",91.0]],"George Soriano":[["4SFB",96.6],["SNK",96.4],["SL",88.6],["SWP",85.9],["CH",90.0]],"Pete Fairbanks":[["4SFB",97.2],["CUT",89.6],["SL",83.7],["CH",94.0]],"Justin Bruihl":[["4SFB",91.7],["SNK",90.2],["CUT",86.9],["SWP",77.9],["CH",80.3]],"Matt Svanson":[["4SFB",96.4],["SNK",96.3],["CUT",92.0],["SWP",86.6]],"Luis Gastelum":[["4SFB",94.1],["SNK",93.3],["SWP",84.5],["CH",81.7]],"Gordon Graceffo":[["4SFB",95.3],["SNK",94.8],["CUT",89.4],["SL",86.6],["CH",88.2],["CB",83.2]],"Eduardo Rodriguez":[["4SFB",92.1],["SNK",91.6],["CUT",88.9],["CH",85.4],["CB",79.6]],"Merrill Kelly":[["4SFB",92.1],["SNK",92.4],["CUT",91.0],["SL",86.3],["CH",88.5],["CB",82.5]],"Brandon Pfaadt":[["4SFB",93.2],["SNK",93.1],["CUT",90.4],["SWP",84.2],["CH",87.0],["CB",82.4]],"Ryne Nelson":[["4SFB",96.4],["SNK",95.3],["CUT",93.0],["SL",88.6],["CB",81.0]],"Mitch Bratt":[["4SFB",91.0],["SNK",90.8],["SL",86.6],["CH",84.7],["CB",76.8],["CB",79.6]],"Brandyn Garcia":[["SNK",97.2],["CUT",94.2],["SWP",87.7]],"Juan Morillo":[["4SFB",98.6],["SNK",98.6],["SL",84.8],["CH",92.5]],"Justin Martinez":[["4SFB",101.6],["SNK",101.8],["SL",93.3],["SPL",90.3]],"Kohl Drake":[["4SFB",91.6],["CUT",86.2],["SL",81.7],["CH",81.6],["CB",78.5]],"Drey Jameson":[["4SFB",96.8],["SNK",95.7],["SL",87.1],["SWP",83.0],["CH",89.6]],"Gerardo Carrillo":[["4SFB",96.9],["SNK",96.9],["CUT",92.9],["SWP",86.4],["SPL",84.3]],"Jose Cabrera":[["4SFB",94.0],["SNK",93.1],["CUT",90.0],["SWP",83.6],["CH",86.7],["CB",86.1]],"David Peterson":[["4SFB",92.5],["SNK",92.1],["SL",86.4],["CH",85.7],["CB",80.5]],"Davis Martin":[["4SFB",93.9],["SNK",92.8],["CUT",89.7],["SL",87.1],["CH",90.1],["CB",81.7]],"Luis Castillo":[["4SFB",95.2],["SNK",95.4],["CUT",92.3],["SL",85.6],["CH",87.4]],"Ryan Feltner":[["4SFB",94.8],["SNK",94.2],["SL",89.1],["SWP",81.8],["CH",85.1],["CB",79.3]],"Patrick Sandoval":[["4SFB",93.4],["SNK",93.9],["SL",86.7],["SWP",80.5],["CH",83.2],["CB",75.6]],"Juan Mejia":[["4SFB",96.9],["SNK",96.0],["SL",87.9],["SWP",83.9],["CH",93.2]],"Brennan Bernardino":[["4SFB",90.6],["SNK",90.3],["CUT",85.7],["SWP",79.2],["CH",80.4],["CB",77.8]],"Jaden Hill":[["4SFB",96.9],["SNK",97.4],["SL",88.3],["CH",85.5]],"Chase Dollander":[["4SFB",98.9],["SNK",98.2],["SL",87.6],["SWP",85.7],["CH",90.5],["CB",79.8]],"Mason Adams":[["4SFB",93.1],["SNK",92.3],["CUT",88.4],["SWP",85.7],["CH",88.1],["CB",82.0]],"Nick Frasso":[["4SFB",95.5],["CUT",90.7],["SL",85.0],["CH",82.8]],"Zach Agnos":[["4SFB",94.4],["SNK",93.5],["CUT",91.8],["SL",84.9],["SWP",84.0],["SPL",86.1]],"Yoshinobu Yamamoto":[["4SFB",96.1],["SNK",95.5],["CUT",91.6],["SL",86.9],["CB",76.9],["SPL",91.5]],"Roki Sasaki":[["4SFB",97.9],["SL",86.6],["SPL",90.2]],"Justin Wrobleski":[["4SFB",94.7],["SNK",94.0],["CUT",91.4],["SL",86.6],["SWP",84.9],["CH",85.6],["CB",75.1],["SPL",83.3]],"Emmet Sheehan":[["4SFB",94.4],["SL",86.6],["CH",85.5],["CB",77.7]],"Clay Holmes":[["4SFB",92.9],["SNK",93.1],["CUT",88.7],["SL",84.6],["SWP",81.2],["CH",88.0],["CB",81.1]],"Tanner Scott":[["4SFB",96.9],["SL",89.3]],"Will Klein":[["4SFB",97.5],["SL",91.3],["SWP",88.6],["CB",85.0]],"Jack Dreyer":[["4SFB",94.0],["SL",88.7],["CB",80.8]],"Kyle Hurt":[["4SFB",96.6],["SL",88.0],["CH",88.7]],"Brock Stewart":[["4SFB",95.9],["SNK",94.7],["CUT",92.2],["SWP",83.8],["CH",89.3]],"Edwin Díaz":[["4SFB",96.5],["SNK",98.1],["SL",89.4]],"Edgardo Henriquez":[["4SFB",100.7],["SNK",100.9],["CUT",94.7],["SL",87.4],["CB",82.1]],"Michael King":[["4SFB",94.3],["SNK",93.2],["SL",85.5],["SWP",82.0],["CH",86.5]],"Randy Vásquez":[["4SFB",95.1],["SNK",95.1],["CUT",91.0],["SL",86.0],["SWP",84.3],["CH",88.6],["CB",84.0]],"Shane Bieber":[["4SFB",92.3],["SNK",92.2],["CUT",87.4],["SL",85.3],["CH",88.2],["CB",82.6]],"Wandy Peralta":[["4SFB",96.4],["SNK",96.0],["SL",89.3],["CH",89.5]],"Bradgley Rodriguez":[["4SFB",98.3],["SNK",97.8],["SL",88.8],["CH",90.2]],"Mason Miller":[["4SFB",101.4],["SNK",100.9],["SL",88.0],["CH",96.6]],"Bryan Abreu":[["4SFB",95.7],["CUT",93.0],["SL",86.5],["CH",89.9]],"JoJo Romero":[["4SFB",94.4],["SNK",93.7],["SWP",82.9],["CH",87.3]],"Jeremiah Estrada":[["4SFB",95.9],["SL",85.9],["SPL",82.1]],"Kyle Hart":[["4SFB",94.1],["SNK",93.7],["SL",89.2],["SWP",83.2],["SPL",85.5]],"David Morgan":[["4SFB",97.7],["SNK",96.9],["SL",88.0],["CB",82.6]],"Yuki Matsui":[["4SFB",92.0],["SNK",90.9],["SL",84.9],["SWP",81.1],["SPL",83.5]],"Logan Webb":[["4SFB",92.3],["SNK",92.1],["CUT",89.8],["SWP",84.2],["CH",85.8]],"Landen Roupp":[["4SFB",92.9],["SNK",93.4],["CUT",89.3],["CH",87.1],["CB",76.7]],"Adrian Houser":[["4SFB",95.7],["SNK",94.9],["SL",88.4],["CH",85.3],["CB",82.3]],"Trevor McDonald":[["4SFB",93.7],["SNK",93.4],["CUT",89.7],["SL",85.8],["CH",83.8]],"Blade Tidwell":[["4SFB",95.1],["SNK",93.1],["SL",88.0],["SWP",82.5],["CH",83.4],["CB",83.4]],"Kenley Jansen":[["SNK",93.9],["CUT",92.5],["SL",84.5]],"Keaton Winn":[["4SFB",96.1],["SNK",95.3],["SL",88.4],["SPL",89.3]],"Dylan Smith":[["4SFB",95.6],["SNK",95.3],["SWP",86.0],["CB",80.8],["SPL",86.1]],"Sam Hentges":[["4SFB",94.5],["SNK",94.1],["SL",87.9],["CB",80.5]],"Trent Harris":[["SNK",93.9],["CUT",94.0],["SL",86.5],["SWP",85.0],["CB",78.4],["SPL",87.4]],"Anthony Molina":[["4SFB",96.3],["SNK",95.2],["SL",87.9],["CH",87.1],["CB",84.4],["CB",84.5]],"Camilo Doval":[["SNK",98.2],["CUT",98.8],["SL",89.0],["CH",94.5]]};
+Object.assign(ARSENAL,{"Taijuan Walker": [["4SFB", 91.9], ["SNK", 91.8], ["CUT", 86.6], ["SL", 81.1], ["CB", 74.4], ["SPL", 86.8]], "Brayan Bello": [["4SFB", 95.8], ["SNK", 95.3], ["CUT", 87.5], ["CH", 89.1], ["CB", 83.4], ["SWP", 86.1]], "Gregory Soto": [["4SFB", 97.1], ["SNK", 96.4], ["SL", 83.6], ["SPL", 87.6], ["SWP", 82.7]], "Angel Zerpa": [["4SFB", 95.5], ["SNK", 95.6], ["SL", 87.1], ["CH", 90.1]], "Fernando Cruz": [["4SFB", 93.2], ["SNK", 92.6], ["SPL", 80.0], ["SWP", 82.2]], "Dane Dunning": [["4SFB", 89.7], ["SNK", 90.2], ["CUT", 88.7], ["SL", 80.4], ["CH", 85.5], ["CB", 75.7]]}); /* fit73 補齊名單內缺漏投手(Savant 2026,Dunning 2025) */
 const REPERTOIRES=[["4SFB","SL","CH","CB"],["4SFB","SNK","SL","CH","CUT"],["4SFB","CB","CH","CUT"],["SNK","SL","CH","2SFB"],["4SFB","SWP","SPL","SL"],["4SFB","CUT","CB","CH","SL"]];
 const THROWS_OF={"Gerrit Cole":"R","Yoshinobu Yamamoto":"R","Tarik Skubal":"L","Paul Skenes":"R",
 "Garrett Crochet":"L","Chris Sale":"L","Max Fried":"L","Framber Valdez":"L","Blake Snell":"L",
@@ -3954,13 +3996,53 @@ function trimArsenal(list){
   for(const e of uniq){if(pick.length>=5)break;if(!pick.includes(e))pick.push(e)}
   return uniq.filter(e=>pick.includes(e)); /* pick已上限5且招牌SPL/CH優先,不再slice砍掉排後面的指叉 */
 }
+/* fit73 球速真實化:均速=ARSENAL Savant 2026各球種平均(360人+補齊);極速=下表2026真實最快球
+   (Misiorowski 105.5/Henriquez 104.5/Joyce 104.5/Miller 104.0/Martinez 103.8/Guerrero 103.6/
+    Munoz 103.0/Doval 103.0/Alvarado 102.7/Peguero 102.6/Duran 102.5/Palencia 102.5/Kelly 102.5/
+    Hicks 102.2/McFarlane 102.2/Cruz 102.2/Chandler 102.1/Helsley 102.1/Ekness 102.0/Mey 102.0/
+    Urena 101.9/Halvorsen 101.9/Taylor 101.9/Teodo 101.9/Uribe 101.8/Skenes 99.5),
+   其餘投手極速=均速+角色差(火球男差大、一般先發約+3.2)估計並以此為分佈上限;
+   無Savant數據者(WBC國際球員等)均速照OVR/角色合理範圍推導。 */
+const VELO_MAX_REAL={"Jacob Misiorowski":["4SFB",105.5],"Edgardo Henriquez":["SNK",104.5],
+"Ben Joyce":["4SFB",104.5],"Mason Miller":["4SFB",104.0],"Justin Martinez":["SNK",103.8],
+"Tyron Guerrero":["SNK",103.6],"Andrés Muñoz":["4SFB",103.0],"Camilo Doval":["CUT",103.0],
+"Elvis Alvarado":["4SFB",102.7],"Joel Peguero":["4SFB",102.6],"Jhoan Duran":["4SFB",102.5],
+"Daniel Palencia":["4SFB",102.5],"Antwone Kelly":["4SFB",102.5],"Jordan Hicks":["SNK",102.2],
+"Alex McFarlane":["4SFB",102.2],"Yovanny Cruz":["SNK",102.2],"Bubba Chandler":["4SFB",102.1],
+"Ryan Helsley":["4SFB",102.1],"Josh Ekness":["SNK",102.0],"Luis Mey":["SNK",102.0],
+"Walbert Ureña":["SNK",101.9],"Seth Halvorsen":["4SFB",101.9],"Grant Taylor":["SNK",101.9],
+"Emiliano Teodo":["SNK",101.9],"Abner Uribe":["SNK",101.8],"Paul Skenes":["4SFB",99.5]};
+function veloMaxFor(name,key,avg){
+  const real=VELO_MAX_REAL[name];if(real&&real[0]===key)return real[1];
+  const fast=(key==="4SFB"||key==="SNK"||key==="2SFB");
+  const delta=fast?clamp(2.7+(avg-92)*.22,2.7,4.9):(key==="CUT"?2.6:key==="CB"?2.2:2.4);
+  return Math.round((avg+delta)*10)/10;}
+function arsenalOf(name){
+  if(ARSENAL[name])return ARSENAL[name];
+  const norm=x=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const hit=Object.keys(ARSENAL).find(k=>norm(k)===norm(name));
+  return hit?ARSENAL[hit]:null;}
+function sampleVelo(sel,pitcher,bear){
+  const avg=sel.veloAvg!=null?sel.veloAvg:sel.velo;
+  const max=sel.veloMax!=null?sel.veloMax:avg+3.2;
+  const sigma=(sel.key==="4SFB"||sel.key==="SNK"||sel.key==="2SFB")?1.15:.9;
+  let v;
+  if(Math.random()<.015)v=rnd(avg+2.2,max);
+  else{let u=0,w=0;while(!u)u=Math.random();while(!w)w=Math.random();
+    v=avg+Math.sqrt(-2*Math.log(u))*Math.cos(6.283*w)*sigma;}
+  const fatigue=pitcher&&pitcher.stamina<55?(55-pitcher.stamina)*.05:0;
+  v=v-fatigue+(bear?.8:0);
+  return Math.round(clamp(v,avg-3.4,max+(bear?.3:0)));}
 function makePitcher(name,ovr,throws,num){
-  const real=ARSENAL[name]?trimArsenal(ARSENAL[name]):null;
-  const pitches=real?real.map(([k,v])=>({key:k,zh:PITCH_TYPES[k].zh,velo:Math.round(v),
+  const realRaw=arsenalOf(name),real=realRaw?trimArsenal(realRaw):null;
+  const fbAvg=clamp(90.5+((ovr||82)-78)*.45,88,98.5);
+  const off={"4SFB":0,"SNK":-.4,"2SFB":-.6,"CUT":-4.5,"SL":-8.5,"SWP":-11,"CB":-13,"CH":-8,"SPL":-7};
+  const pitches=real?real.map(([k,v])=>({key:k,zh:PITCH_TYPES[k].zh,velo:Math.round(v),veloAvg:v,
+      veloMax:veloMaxFor(name,k,v),
       ctrl:clamp(ovr+ri(-9,7),55,99),brk:clamp(ovr+ri(-10,8),55,99)}))
-    :REPERTOIRES[hash(name)%REPERTOIRES.length].map(k=>({key:k,zh:PITCH_TYPES[k].zh,
-      velo:Math.round(rnd(PITCH_TYPES[k].velo[0],PITCH_TYPES[k].velo[1])+(ovr-82)*.12),
-      ctrl:clamp(ovr+ri(-9,7),55,99),brk:clamp(ovr+ri(-10,8),55,99)}));
+    :REPERTOIRES[hash(name)%REPERTOIRES.length].map(k=>{const v=Math.round((fbAvg+(off[k]||-6))*10)/10;
+      return{key:k,zh:PITCH_TYPES[k].zh,velo:Math.round(v),veloAvg:v,veloMax:veloMaxFor(name,k,v),
+      ctrl:clamp(ovr+ri(-9,7),55,99),brk:clamp(ovr+ri(-10,8),55,99)}});
   for(const k of ["CH","CB","SL","CUT"]){if(pitches.length>=3)break;
     if(!pitches.some(x=>x.key===k))pitches.push({key:k,zh:PITCH_TYPES[k].zh,
       velo:Math.round((PITCH_TYPES[k].velo[0]+PITCH_TYPES[k].velo[1])/2),
@@ -6188,6 +6270,7 @@ function startGame(cfg){applyInputMode();
   $("#retroOverlay").classList.toggle("hidden",!cfg.retro);
   $("#gameWrap").classList.add("on");
   $("#feedback").classList.add("hidden");$("#callout").classList.add("hidden");$("#hitPanel").classList.add("hidden");
+  {const _st=$("#stage");_st.classList.remove("absMode","transHud");$("#absOverlay").classList.add("hidden");} /* fit73 清上一場殘留隱藏狀態 */
   $("#derbyHud").classList.toggle("hidden",!(cfg.derby||cfg.cotw));
   $("#shiftName").textContent="標準";
   if(typeof actorSig!=="undefined")actorSig="";
@@ -6237,9 +6320,8 @@ function hidePcHints(){_pcHintUntil=0;const el=$("#pcHints");if(el)el.style.opac
 function showPcHints(){_pcHintUntil=performance.now()+3000;const el=$("#pcHints");if(el)el.style.opacity="1"}
 function syncPitchMotionHud(){
   if(!G)return;
-  const hide=pitchMotionActive()&&!G.absAnim;
-  const hp=$("#hitPanel");if(hp&&hide)hp.classList.add("hidden");
-  if(hide)hidePcHints();
+  if(pitchMotionActive()&&!G.absAnim)hidePcHints();
+  syncHitPanelVisibility(); /* fit73 左下顯示單一來源,不再只加hidden不移除 */
 }
 function updatePcHints(){
   const el=$("#pcHints");if(!el)return;
@@ -6285,7 +6367,7 @@ function transPauseAt(transEndMs){
   return transEndMs+1200;
 }
 /* fit69 掉幀時HUD也要準時藏/回,不只靠rAF */
-setInterval(()=>{if(typeof G!=="undefined"&&G)updateTransHud()},120);
+setInterval(()=>{if(typeof G!=="undefined"&&G){updateTransHud();syncHitPanelVisibility()}},120);
 function shadeHex(hex,f){const n=parseInt(String(hex||"#123456").slice(1),16);
   const r=Math.round(((n>>16)&255)*f),g=Math.round(((n>>8)&255)*f),b=Math.round((n&255)*f);
   return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
@@ -6296,6 +6378,36 @@ function teamTextOn(hex){const n=parseInt(String(hex||"#123456").slice(1),16);
 function flashSbVelo(p){if(!p||!G)return;
   G.sbVelo={abbr:(typeof PITCH_ABBR!=="undefined"&&PITCH_ABBR[p.key])||p.key||"",velo:p.velo,t0:nowG(),until:nowG()+2500};}
 function clearSbVelo(){if(G)G.sbVelo=null;}
+/* fit73 左下九宮格面板顯示狀態機(單一來源):
+   以前多處直接 toggle hidden(fit69轉場CSS/fit72投球動作syncPitchMotionHud只加不移除/
+   updateControls),foulBall/swingingStrike/endPA/simHalf等路徑進between只syncHUD沒updateControls,
+   hidden就卡著不恢復,玩一玩面板莫名消失。現在顯示與否每幀由狀態推導:
+   轉場/ABS/投手動作中藏;打擊常駐;投球只在選球/挑戰窗口/判決停頓顯示,守備收起讓搖桿。
+   absMode/transHud殘留class一併清,模式切換/退出/存檔繼續都不會帶著舊隱藏狀態。 */
+function hitPanelShouldShow(){
+  if(typeof G==="undefined"||!G||G.over)return false;
+  const gw=$("#gameWrap");if(!gw||!gw.classList.contains("on"))return false;
+  if(G.absAnim)return false; /* ABS重播期間藏,宣布後afterCalledPitch恢復 */
+  if(transHudActive())return false; /* fit69 轉場藏HUD */
+  if(pitchMotionActive())return false; /* fit72 投手動作開始藏 */
+  if(userBatting())return true;
+  return ["pitchAim","pinpoint","challengeWait","between","intro"].includes(G.phase);
+}
+let _hpWasShown=false;
+function syncHitPanelVisibility(){
+  const st=$("#stage"),hp=$("#hitPanel");if(!st||!hp)return false;
+  if(typeof G==="undefined"||!G||!G.absAnim){
+    if(st.classList.contains("absMode")){st.classList.remove("absMode");
+      const ov=$("#absOverlay");if(ov)ov.classList.add("hidden");}
+  }
+  if(typeof G==="undefined"||!G)st.classList.remove("transHud");
+  else updateTransHud(); /* fit73 CSS藏HUD與狀態推導同一tick,不互相打架 */
+  const show=hitPanelShouldShow();
+  hp.classList.toggle("hidden",!show);
+  if(show&&!_hpWasShown&&typeof renderHitPanel==="function")renderHitPanel();
+  _hpWasShown=show;
+  return show;
+}
 function syncHUD(){
   if(!G)return;
   const awayBatting=G.half==="top";
@@ -6361,6 +6473,7 @@ function syncHUD(){
       (rn?" · 壘上 "+rn:"");
   }
   renderHitPanel();
+  syncHitPanelVisibility(); /* fit73 每次HUD同步順便保證左下顯示正確(foul/endPA等只syncHUD路徑) */
   $("#bearN").textContent="×"+G.bearLeft;
   $("#bearBtn").disabled=G.bearLeft<=0;
   $("#bearBtn").classList.toggle("on",G.bearOn);
@@ -6398,9 +6511,7 @@ function updateControls(){
   $("#stickLabel").textContent=G.phase==="field"&&!batting?"左手移動":"";
   /* 左下角回饋面板：打擊/投球對決時常駐小卡，球打進場後我方打擊保留看初速；
      我方守備時收起，把左下角還給搖桿移動野手 */
-  const panelOn=!G.over&&!pitchMotionActive()&&
-    (!!G.absAnim||batting||["pitchAim","pinpoint","challengeWait","between","intro"].includes(G.phase)); /* fit72 投球動作中左下消失,判決後依矩陣回來 */
-  $("#hitPanel").classList.toggle("hidden",!panelOn);
+  const panelOn=syncHitPanelVisibility(); /* fit73 單一來源推導,不再多處toggle打架 */
   const plateMode=panelOn&&G.phase!=="field";
   const wasPlate=$("#stage").classList.contains("plateMode");
   $("#stage").classList.toggle("plateMode",plateMode);
@@ -6452,7 +6563,7 @@ function buildPitchBtns(){
     $("#pitchBtns").innerHTML=p.pitches.map((x,i)=>{
     const cls=chosen?(i===G.selPitch?" on chosenLabel":" ghostSlot"):(i===G.selPitch?" on":"");
     const lbl=chosen&&i===G.selPitch?'✓ 已選 ':'';
-    return '<button class="pitchBtn'+cls+'" data-pitch="'+i+'"><b>'+lbl+(PITCH_ABBR[x.key]||x.key)+'</b><span>'+(x.velo-2)+'-'+(x.velo+2)+' MPH</span>'+'<i class="psym p'+i+'">'+PSYM[i]+'</i></button>'}).join("");
+    return '<button class="pitchBtn'+cls+'" data-pitch="'+i+'"><b>'+lbl+(PITCH_ABBR[x.key]||x.key)+'</b><span>'+Math.round((x.veloAvg!=null?x.veloAvg:x.velo)-2)+'-'+Math.round(x.veloMax!=null?x.veloMax:x.velo+2)+' MPH</span>'+'<i class="psym p'+i+'">'+PSYM[i]+'</i></button>'}).join("");
   const _ec=$("#engCfd");
   if(_ec){_ec.style.display=chosen?"none":"";
     $("#engFill").style.width=clamp(p.stamina,0,100)+"%";
@@ -6655,8 +6766,7 @@ function cpuChoosePitch(){
 }
 function makePitch(sel,tx,ty,pitcher,bear){
   const pt=PITCH_TYPES[sel.key];
-  const fatigue=pitcher.stamina<55?(55-pitcher.stamina)*.05:0;
-  const velo=Math.round(sel.velo-fatigue+(bear?3:0)+rnd(-1.2,1.2));
+  const velo=sampleVelo(sel,pitcher,bear); /* fit73 均速中心+真實極速上限分佈 */
   const bx=pitchBreak(sel.key,pitcher);
   const fx=tx+bx, fy=ty-pt.by;
   /* 真實球速：出手點到本壘約 55 英尺，飛行時間照顯示 mph 換算
@@ -6712,6 +6822,7 @@ function gameLoop(){
   {const _st=$("#stage");if(_st&&(_st.offsetWidth!==cv._w||_st.offsetHeight!==cv._h))resizeCanvas();}
   const now=nowG();
   updateTransHud(now); /* fit69 轉場藏HUD/過場後顯示 */
+  syncHitPanelVisibility(); /* fit73 每幀保證左下該顯示就顯示,藏了必恢復 */
   const dt=clamp((now-lastLoopNow)/1000,0,.3)||.016;
   lastLoopNow=now;
   perfTick(now,dt);
@@ -7706,6 +7817,8 @@ function closeGame(){
   const ro=$("#retroOverlay");if(ro)ro.classList.add("hidden");
   stopCrowd();
   $("#gameWrap").classList.remove("on");
+  {const _st=$("#stage");if(_st)_st.classList.remove("absMode","transHud");
+   const _ov=$("#absOverlay");if(_ov)_ov.classList.add("hidden");} /* fit73 退出不留隱藏狀態給下一場 */
   $("#pauseOverlay").classList.remove("on");
   if(rafId)cancelAnimationFrame(rafId);rafId=null;
   if(G){G.field=null;G.ballAnim=null}
@@ -8385,6 +8498,16 @@ $("#pauseStatsBtn").addEventListener("click",()=>{
   $("#pauseOverlay").classList.remove("on");
   $("#statsOverlay").classList.add("on");
 });
+/* fit73 主選單/開賽前overlay也保證Esc有返回路徑(比賽中由PC keydown處理) */
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  if(typeof G!=="undefined"&&G&&$("#gameWrap").classList.contains("on"))return;
+  const _on=id=>{const el=$(id);return el&&el.classList.contains("on")};
+  if(_on("#howOverlay"))$("#howOverlay").classList.remove("on");
+  else if(_on("#cardOverlay"))$("#cardOverlay").classList.remove("on");
+  else if(_on("#lineupOverlay"))$("#luCancelBtn").click();
+  else if(_on("#statsOverlay"))$("#statsBackBtn").click();
+});
 $("#statsBackBtn").addEventListener("click",()=>{
   $("#statsOverlay").classList.remove("on");
   $("#pauseOverlay").classList.add("on");
@@ -8420,7 +8543,7 @@ function launchUserPitch(power,acc,biasY){
   const errX=rnd(-1,1)*ctrlErr*(bear?.45:1),errY=rnd(-1,1)*ctrlErr*(bear?.45:1)+(biasY||0);
   const veloBoost=(power-.7)*4;
   G.pitch=makePitch(sel,G.aim.x+errX,G.aim.y+errY,p,bear);
-  G.pitch.velo+=Math.round(veloBoost);
+  G.pitch.velo=Math.round(clamp(G.pitch.velo+veloBoost,(sel.veloAvg||sel.velo)-4,(sel.veloMax||sel.velo+3)+.5)); /* fit73 出力不超過真實極速 */
   /* 出力加成後的球速也要反映在飛行時間上（同樣 55 英尺換算） */
   if(!G.cfg.derby&&!G.cfg.cotw){
     G.pitch.dur=Math.round(82500/(G.pitch.velo*5280/3600));
@@ -8842,6 +8965,17 @@ document.addEventListener("keydown",e=>{
   const k=e.key.toLowerCase();
   if([" ","tab","arrowleft","arrowright","arrowup","arrowdown"].includes(k))e.preventDefault();
   if(k==="escape"||k==="p"){
+    /* fit73 子頁面Esc先返回上一層,不在overlay底下偷偷resume卡住 */
+    const _on=id=>{const el=$(id);return el&&el.classList.contains("on")};
+    if(k==="escape"&&_on("#statsOverlay")){$("#statsBackBtn").click();return}
+    if(k==="escape"&&_on("#pauseSettingsOverlay")){$("#pauseSettingsBackBtn").click();return}
+    if(k==="escape"&&_on("#bullpenOverlay")){closeBullpen();return}
+    if(k==="escape"&&_on("#lineupOverlay")){$("#luCancelBtn").click();return}
+    if(k==="escape"&&_on("#cardOverlay")){$("#cardOverlay").classList.remove("on");return}
+    if(k==="escape"&&_on("#howOverlay")){$("#howOverlay").classList.remove("on");return}
+    if(k==="escape"&&_on("#moundVisitOverlay")){const _cb=$("#moundContinueBtn");
+      if(_cb&&!_cb.disabled)_cb.click();return}
+    if(k==="escape"&&_on("#resultOverlay")){const _rc=$("#resContinue");if(_rc)_rc.click();return}
     if(G.paused)$("#resumeBtn").click();else $("#pauseBtn").click();
     return;
   }
@@ -15107,7 +15241,7 @@ function drawScene(now){
 <script id="fit45js">
 (function(){
  var DIAG=/[?&]diag=1/.test(location.search);
- var DW=844,DH=390,curScale=1,curMode='';
+ var DW=844,DH=390,curScale=1,curMode='';window.__fit73DH=function(){return DH};
  function fit(){var r=document.getElementById('landscapeRoot');if(!r)return;
   var vv=window.visualViewport;
   var pw=vv?vv.width:innerWidth, ph=vv?vv.height:innerHeight;
@@ -15121,7 +15255,9 @@ function drawScene(now){
    var mx=(pw-DH*s)/2,my=(ph-DW*s)/2;
    tx=ox+mx+DH*s; ty=oy+my; curMode='portrait-rot';
    r.style.transform='translate('+tx+'px,'+ty+'px) rotate(90deg) scale('+s+')';
-  }else{ /* 橫向:等比縮放置中 */
+  }else{ /* 橫向:等比縮放置中;fit73 PC(寬>=1000)設計高度照螢幕比例長高填滿 */
+   DH=(pw>=1000)?Math.max(390,Math.min(520,Math.round(DW*ph/pw))):390;
+   document.body.classList.toggle('pcWide',pw>=1000);
    s=Math.min(pw/DW,ph/DH);
    tx=ox+(pw-DW*s)/2; ty=oy+(ph-DH*s)/2; curMode='landscape';
    r.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
