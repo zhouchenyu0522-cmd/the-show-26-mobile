@@ -3039,6 +3039,11 @@ html,body{height:100%;overflow:hidden;background:#040a17}
  border:1px solid var(--line);background:#0d2140;color:#fff;cursor:pointer}
 #bpActionMenu button[data-bpact="swap"]{background:linear-gradient(160deg,#8a6a12,#c99a1e);border-color:#e8c65a}
 #bpActionMenu button:disabled{opacity:.38}
+/* fit69 轉場動畫(換局/換打者走場/intro)期間藏左上計分板與左下九宮格面板;
+   換局左下R/H/E轉播版(#rheBoard)是過場的一部分,保留 */
+#stage.transHud #scorebug,#stage.transHud #hitPanel{display:none!important}
+/* fit69 左下面板內容158px>固定高150px,停頓看落點時底部球種列被裁;九宮格收高 */
+#hitPanel .hpZone{height:50px!important}
 </style>
 
 <div id="landscapeRoot">
@@ -4473,7 +4478,7 @@ window.addEventListener("beforeunload",saveNow);
 document.addEventListener("pointerdown",e=>{
   if(G&&G.inningBreak&&nowG()<G.inningBreak.t0+G.inningBreak.dur&&G.phase==="between"){
     G.inningBreak=null;const _rb=$("#rheBoard");if(_rb)_rb.classList.add("hidden");
-    G.phaseAt=Math.min(G.phaseAt,nowG()+350); /* 點一下跳過換局過場 */
+    G.phaseAt=transPauseAt(Math.max(nowG(),G.batterTrans?G.batterTrans.t0+G.batterTrans.dur:0)); /* fit69 點跳過換局過場後仍停頓1.2秒看左下 */
   }},true);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)saveNow()});
 
@@ -6180,7 +6185,28 @@ function syncStageClasses(){
   st.classList.toggle("modePitch",!userBatting());
   st.classList.toggle("pcMode",isPCMode());
   st.classList.toggle("touchMode",!isPCMode());
+  if(typeof updateTransHud==="function")updateTransHud();
 }
+/* fit69 轉場動畫判定:換局過場/換打者走場/開賽intro期間藏左上計分板
+   與左下九宮格面板,過場結束才顯示;ABS與全壘打大賽不藏(ABS左下要看落點) */
+function transHudActive(now){
+  if(!G||G.absAnim||G.cfg.derby||G.cfg.cotw)return false;
+  const t=now!=null?now:nowG();
+  return G.phase==="intro"||
+    !!(G.inningBreak&&t<G.inningBreak.t0+G.inningBreak.dur)||
+    !!(G.batterTrans&&t>=G.batterTrans.t0&&t<G.batterTrans.t0+G.batterTrans.dur);
+}
+function updateTransHud(now){
+  const st=$("#stage");if(!st)return;
+  st.classList.toggle("transHud",!!(typeof G!=="undefined"&&G&&transHudActive(now)));
+}
+/* fit69 過場播完停頓1.2秒看左下面板(上一球落點)再切下一球/下一打者 */
+function transPauseAt(transEndMs){
+  if(G)G.transPauseUntil=transEndMs+1200;
+  return transEndMs+1200;
+}
+/* fit69 掉幀時HUD也要準時藏/回,不只靠rAF */
+setInterval(()=>{if(typeof G!=="undefined"&&G)updateTransHud()},120);
 function shadeHex(hex,f){const n=parseInt(String(hex||"#123456").slice(1),16);
   const r=Math.round(((n>>16)&255)*f),g=Math.round(((n>>8)&255)*f),b=Math.round((n&255)*f);
   return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
@@ -6465,9 +6491,9 @@ function nextPitch(delay){
   /* 左下框保留上一球落點到新判決的挑戰窗口才藏起來，不在這裡重置 */
   G.revealAt=0;
   const newBatter=G.balls===0&&G.strikes===0&&G.pitchHistory.length===0;
+  let _transJustStarted=false;
   if(newBatter){G.disengage=0;G.batterTimeoutUsed=false;G.batterEnterAt=0;
-    if(!G.batterTrans)
-      startBatterTrans(null,null,false,0);}
+    if(!G.batterTrans){startBatterTrans(null,null,false,0);_transJustStarted=true;}}
   G.stealArmed=false;G.pickoffMode=false;G.pendingCheck=null;G.pendingSwing=null;G.timeoutAnim=null;G._pendingPitchInfo=null;
   G.buntHold=null;G.cpuBunt=null;G.cpuBuntIntent=false;
   G.swingLocked=false;G.swingPressCount=0;G.foulAnim=null;syncSwingLockUI();
@@ -6491,6 +6517,12 @@ function nextPitch(delay){
       G.pitchClock.deadline-3500);
     if(G.hitUI!=="fixed"){G.pci={x:0,y:0};G.pciTarget={x:0,y:0}}
     buildGuessRow();
+  }else if(_transJustStarted&&!G.cfg.derby&&!G.cfg.cotw){
+    /* fit69 我方投球換打者走場:走場期間藏HUD,播完停頓1.2秒看左下,
+       再進投球畫面(第二次nextPitch時batterTrans已存在,不重複走場) */
+    G.phase="between";
+    G.phaseAt=transPauseAt(G.batterTrans.t0+G.batterTrans.dur);
+    G.pendingPlay=()=>nextPitch(delay);
   }else{
     G.phase="pitchAim";
     if(typeof computeCpuBuntIntent==="function")G.cpuBuntIntent=computeCpuBuntIntent();
@@ -6580,6 +6612,7 @@ function gameLoop(){
   rafId=requestAnimationFrame(gameLoop);
   {const _st=$("#stage");if(_st&&(_st.offsetWidth!==cv._w||_st.offsetHeight!==cv._h))resizeCanvas();}
   const now=nowG();
+  updateTransHud(now); /* fit69 轉場藏HUD/過場後顯示 */
   const dt=clamp((now-lastLoopNow)/1000,0,.3)||.016;
   lastLoopNow=now;
   perfTick(now,dt);
@@ -7424,19 +7457,19 @@ function endPA(res){
     G.bases=[0,1,2].map(i=>Math.random()<.35?{name:bt.lineup[(G.idx[battingSide()]+i+2)%9].name,ovr:80}:null);
     startBatterTrans(_prevBatter,_prevTeam,res.label==="K");
     showBanner("NEXT AT-BAT","","cyan",900);
-    G.phase="between";G.phaseAt=nowG()+1600;G.pendingPlay=()=>nextPitch(1000);
+    G.phase="between";G.phaseAt=Math.max(nowG()+1600,transPauseAt(G.batterTrans.t0+G.batterTrans.dur));G.pendingPlay=()=>nextPitch(1000); /* fit69 走場後停頓看左下 */
     syncHUD();return;
   }
   if(G.cfg.pitchingOnly){
     G.bfDone++;
     if(G.bfDone>=(G.cfg.bfLimit||3)||G.outs>=3)return finishGame();
     startBatterTrans(_prevBatter,_prevTeam,res.label==="K");
-    G.phase="between";G.phaseAt=nowG()+2900;G.pendingPlay=()=>nextPitch(300);
+    G.phase="between";G.phaseAt=Math.max(nowG()+2900,transPauseAt(G.batterTrans.t0+G.batterTrans.dur));G.pendingPlay=()=>nextPitch(300); /* fit69 走場後停頓看左下 */
     syncHUD();return;
   }
   if(G.outs>=3)return endHalf();
   startBatterTrans(_prevBatter,_prevTeam,res.label==="K");
-  G.phase="between";G.phaseAt=nowG()+2850;G.pendingPlay=()=>nextPitch(1500);
+  G.phase="between";G.phaseAt=Math.max(nowG()+2850,transPauseAt(G.batterTrans.t0+G.batterTrans.dur));G.pendingPlay=()=>nextPitch(1500); /* fit69 走場後停頓看左下 */
   syncHUD();
 }
 function endHalf(){
@@ -7469,7 +7502,7 @@ function endHalf(){
     _rb.classList.remove("hidden");
     setTimeout(()=>_rb.classList.add("hidden"),5200);}
   startBatterTrans(null,null,false,1600);
-  G.phase="between";G.phaseAt=nowG()+5400;G.pendingPlay=()=>nextPitch(1200);
+  G.phase="between";G.phaseAt=transPauseAt(G.inningBreak.t0+G.inningBreak.dur);G.pendingPlay=()=>nextPitch(1200); /* fit69 換局過場後停頓1.2秒看左下 */
   syncHUD();updateControls();
 }
 function momentWon(){
@@ -14411,11 +14444,11 @@ function zoneOverlayGeom(){
   if(G.absAnim&&typeof absStageOf==="function"){
     const _st=absStageOf(G.absAnim);
     if(_st.stage==="replay"||_st.stage==="freeze"||_st.stage==="announce"){
-      zh=H*.50;zw=zh*17/((zg.top-zg.bottom)*12);cx=W*.5;cy=H*.48; /* fit67 框貼選手比例不超出畫面 */
+      zh=H*.45;zw=zh*17/((zg.top-zg.bottom)*12);cx=W*.5;cy=H*.48; /* fit69 ABS框同步縮小 */
       const _pc=G.absAnim.pc,_close=G.absAnim.closeCall&&(_st.stage==="freeze"||_st.stage==="announce");
       if(_close){
         const _zt=_st.stage==="freeze"?clamp(_st.t*1.7,0,1):1,_ze=_zt*_zt*(3-2*_zt);
-        const _sc=1+.45*_ze;zh*= _sc;zw*=_sc; /* fit67 近球放大接觸點但不爆框 */
+        const _sc=1+.32*_ze;zh*= _sc;zw*=_sc; /* fit69 近球放大接觸點但不爆框 */
         const _mir=!userBatting(),_mp=plateCoord(_pc.fx,_pc.fy,_mir);
         cx=clamp(W*.5-(_mp.left/100-.5)*zw*_ze,zw/2+4,W-zw/2-4);
         cy=clamp(H*.48-(_mp.top/100-.5)*zh*_ze,zh/2+4,H-zh/2-4);
@@ -14434,18 +14467,18 @@ function zoneOverlayGeom(){
         zh=Math.max(24,Math.abs(b.y-t.y));
         zw=Math.max(18,Math.abs(r.x-l.x));
         if(!G.absAnim){
-          /* fit67 The Show式螢幕覆蓋框:框高=打者畫面投影身高48%
-             (膝蓋27%到胸口53.5%,跟著選手身體比例走,不是3D物理投影
-             在遠處變小);投球視角保底畫面高30%不縮水、打擊封頂62%
-             不蓋滿。寬照真實比例17吋,中心對齊本壘投影並夾限在畫面內
-             (鏡頭過場時框不跑偏)。PCI/瞄準/軌跡/落點同幾何,判定不變 */
+          /* fit69 框縮小貼身:框高=打者畫面投影身高37%(膝蓋到胸口視覺,
+             fit67的48%太大);人物同步放大(打擊長焦壓縮/投球拉近,見
+             desiredCamera)。封頂畫面高50%、保底18%(投球視角打者較遠)。
+             寬照真實比例17吋,中心對齊本壘投影並夾限在畫面內。
+             PCI/瞄準/軌跡/落點/左下同幾何,判定物理不變 */
           const _ratio=17/((zg.top-zg.bottom)*12);
           const _bp=(typeof actors!=="undefined"&&actors&&actors.batter)?
             actors.batter.group.position:{x:2.55,z:.4};
           const _foot=proj(_bp.x,0,_bp.z),_head=proj(_bp.x,zg.heightIn/12,_bp.z);
           const _batterPx=Math.abs(_foot.y-_head.y);
           const _zh0=zh;
-          zh=clamp(_batterPx*.48,H*.30,H*.62);
+          zh=clamp(_batterPx*.37,H*.18,H*.50);
           G._zoneVisMul=zh/Math.max(1,_zh0);
           G._zoneBatterPx=_batterPx; /* 量測:框高/打者投影身高 */
           zw=zh*_ratio;
@@ -14590,9 +14623,9 @@ function desiredCamera(now){
     if(cam==="fisheye")
       return{cat:"bat",pos:[-side*.4,3.3,5.2],look:[side*.55,2.2,-30],fov:62};
     if(cam==="strikezone")
-      return{cat:"bat",pos:[0,3.4,15],look:[side*.8,1.95,-20],fov:18}; /* fit55:還原使用者認可的打擊構圖,不再動 */
+      return{cat:"bat",pos:[0,3.9,29],look:[side*.8,2.3,-20],fov:10.2}; /* fit69 長焦壓縮:鏡頭拉遠+fov收窄,投手放大約1.5倍、打者大小不變,構圖方向同fit55 */
     if(cam==="catcher")
-      return{cat:"bat",pos:[0,3.6,16.5],look:[side*.7,1.95,-20],fov:19};
+      return{cat:"bat",pos:[0,4.0,27],look:[side*.7,2.25,-20],fov:11.4}; /* fit69 catcher鏡頭同步長焦壓縮 */
     return{cat:"bat",pos:[-side*1.0,5.2,16.5],look:[side*.6,1.55,-30],fov:24};
   }
   /* ABS：先拍本壘人物（拍頭盔/拍面罩→主審受理），再切好球帶視角重播軌跡，
@@ -14691,7 +14724,7 @@ function desiredCamera(now){
     const cam=S.settings.batCam||"strikezone";
     if(cam==="catcher")
       /* 捕手後方：比 Strike Zone 稍遠一點，框約畫面高 32%。 */
-      return{cat:"bat",pos:[0,3.6,16.5],look:[side*.7,1.95,-20],fov:19};
+      return{cat:"bat",pos:[0,4.0,27],look:[side*.7,2.25,-20],fov:11.4}; /* fit69 catcher鏡頭同步長焦壓縮 */
     if(cam==="wide")
       /* Wide 廣角：稍高、fov 較寬看更多球場，框約畫面高 24%。 */
       return{cat:"bat",pos:[-side*1.0,5.2,16.5-zoom*1.2],
@@ -14708,7 +14741,7 @@ function desiredCamera(now){
        框與打者比例維持 26.5%、球徑 2.9/17，放大靠鏡頭距離不改框。
        look 往打者側偏 0.8 呎，讓打者避開左上計分板/左下面板，
        投手仍在框後正中央。未知鏡頭值回到此預設。 */
-    return{cat:"bat",pos:[0,3.4,15],look:[side*.8,1.95,-20],fov:18}; /* fit55:還原使用者認可的打擊構圖,不再動 */
+    return{cat:"bat",pos:[0,3.9,29],look:[side*.8,2.3,-20],fov:10.2}; /* fit69 長焦壓縮:鏡頭拉遠+fov收窄,投手放大約1.5倍、打者大小不變,構圖方向同fit55 */
   }
   if(G.phase==="intro"||G.phase==="over")
     return{cat:"wide",pos:[0,52,104],look:[0,2,-92],fov:46}; /* fit60 低角度看夜間球場 */
@@ -14730,7 +14763,7 @@ function desiredCamera(now){
      打者在本壘端另一側（頭約 10%、腳 63%），好球帶實體框在
      中央約畫面高 14%（55px@390）清楚可見、不被投手擋。上一版
      fov1.55 拉太近把投手裁出畫面，是錯誤取捨，已改回。 */
-  return{cat:"pitch",pos:[-10,10.5,-155],look:[0.6,2.7,0],fov:5.0}; /* fit55:中距離,投手背影前景完整,好球帶大而清楚 */ /* audit19:鏡頭拉遠留白,人物不擋 */ /* audit17:投手完整可見,不被左下面板擋,左右打不擋 */ /* audit15:拉近減斜角,打者捕手主審分開不疊,投手前景偏左不擋左右打 */ /* audit14:鏡頭左移,投手前景偏左不擋左打/右打,固定構圖不對調,打者捕手框完整可見 */
+  return{cat:"pitch",pos:[-10,10.5,-155],look:[0.6,2.7,0],fov:3.4}; /* fit69 投球鏡頭拉近:打者/捕手/投手同步放大約1.5倍,框改貼身比例 */ /* fit55:中距離,投手背影前景完整,好球帶大而清楚 */ /* audit19:鏡頭拉遠留白,人物不擋 */ /* audit17:投手完整可見,不被左下面板擋,左右打不擋 */ /* audit15:拉近減斜角,打者捕手主審分開不疊,投手前景偏左不擋左右打 */ /* audit14:鏡頭左移,投手前景偏左不擋左打/右打,固定構圖不對調,打者捕手框完整可見 */
 }
 function drawScene(now){
   if(!G)return;
