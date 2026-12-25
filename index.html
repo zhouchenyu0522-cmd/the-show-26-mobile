@@ -94,7 +94,7 @@ html,body{background:#040a17;margin:0;padding:0;color-scheme:dark}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="ts26-build" content="fit82">
+<meta name="ts26-build" content="fit83">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Show 26">
@@ -12673,8 +12673,11 @@ function recordOut(sim,runner,label,force){
   if(!force&&runner._decidedBase!=null&&runner.progress<=runner._decidedBase+.12)return;
   const wasForced=!!runner.forced||runner.isBatter;
   runner.state="out";sim.outsAdd++;
-  /* fit64 出局不凍結:跑者繼續跑完該壘包(衝過一壘/滑進壘)才停 */
-  runner.outRunTo=Math.min(4,Math.max(runner.target||0,Math.ceil(runner.progress+.06)));
+  /* fit83 出局跑完「該壘包」就停:已在壘包上出局(outRunTo=該壘)不可再跑下一壘
+     (舊版ceil(3.06)=4,三壘出局還跑本壘);往目標壘衝刺中出局才滑進該壘 */
+  runner.outRunTo=Math.abs((runner.target||0)-runner.progress)<.05?runner.target
+    :(runner.target||0)>runner.progress?Math.min(runner.target,Math.ceil(runner.progress+.02))
+    :runner.progress;
   runner.outRunning=runner.progress<runner.outRunTo-.02;
   if(G.outs+sim.outsAdd>=3&&!sim.thirdOutAt){
     sim.thirdOutAt=nowG();sim.thirdOutForced=wasForced;sim.deadPlay=true;
@@ -12789,14 +12792,25 @@ function throwArrived(sim){
       /* fit67 判定=球進手套腳踩壘包時刻 vs 跑者腳到壘包:progress<base就是還沒踩到;
          誤判只在差距<=3呎極接近時可能 */
       const _marginFt=Math.abs(t.base-runner.progress)*90;
-      const _close=_marginFt<=3;
-      const _truthOut=runner.progress<t.base-.01&&(pt==="force"||runner.progress>t.base-.38);
+      /* fit83 球到時跑者已站上壘包(或早到超過0.35秒)=明顯SAFE,不誤判、不可挑戰;
+         舊版margin=0也40%誤判成OUT,站穩三壘被傳就出局。真close=球先到且差距<=3呎,
+         或人球幾乎同時到(到壘<0.35秒)才可能誤判/挑戰 */
+      const _settled=runner.progress>=t.base-.01&&
+        (runner.state==="hold"||(runner.arrivedAt&&nowG()-runner.arrivedAt>350));
+      /* fit83 觸殺看得到才算:跑者離壘>11呎又沒承諾衝壘=退壘安全,不可隔29呎TAG OUT;
+         承諾衝壘者滑進壘邊被觸殺(outRunTo=該壘,動畫跑完) */
+      const _truthOut=runner.progress<t.base-.01&&(pt==="force"||runner.progress>t.base-.12||runner.committed);
+      const _close=!_settled&&_marginFt<=3&&(_truthOut||runner.progress>=t.base-.01);
       const _mis=_close&&Math.random()<(.10+.30*(1-_marginFt/3));
       if(_close&&!sim.closeCall)sim.closeCall={base:t.base,runner,truthOut:_truthOut,calledOut:_mis?!_truthOut:_truthOut,misjudged:_mis,marginFt:_marginFt,at:nowG(),arrProgress:runner.progress,recvKey:receiver.key,recvX:receiver.x,recvZ:receiver.z,fromX:b.fromX,fromZ:b.fromZ,playType:pt,
         runnerName:runner.player.name,kind:sim.catchOut?"tagup":pt,
         traj:(sim._traj||[]).slice(-26).concat([{t:nowG(),bx:b.x,by:b.y,bz:b.z,bs:"held",
           rp:sim.runners.map(r=>r.progress),fp:sim.fielders.map(f=>[f.x,f.z,f.face])}])};
       sim.closeCamBase=t.base;sim.closeCamUntil=nowG()+1600; /* 判定瞬間壘包特寫 */
+      /* fit83 live當下就寫明判決對象,不要等結算才跳挑戰鈕讓人猜在挑戰什麼 */
+      if(sim.closeCall&&sim.closeCall.at===nowG()||_close)
+        showBanner((_mis?!_truthOut:_truthOut)?"OUT 出局":"SAFE 安全",
+          runner.player.name+" "+BASE_ZH[t.base]+" "+(pt==="force"?"封殺":"觸殺")+" · close play 可挑戰",_truthOut?"red":"cyan",2400);
       if(_mis){
         if(_truthOut){showCallout("SAFE 安全上壘","cyan");sfx.safe();runner.progress=Math.max(runner.progress,t.base);runner.target=t.base;runner._decidedBase=t.base}
         else{recordOut(sim,runner,pt==="force"?"FORCE OUT 封殺":"TAG OUT 觸殺")}
@@ -12812,8 +12826,8 @@ function throwArrived(sim){
         /* 封殺:接球者已踩在壘包上(上方snap),球先到=出局 */
         recordOut(sim,runner,"FORCE OUT 封殺");
         if(sim.outsAdd>=2)sim.label="DOUBLE PLAY 雙殺";
-      }else if(runner.progress>t.base-.38){
-        /* 觸殺：跑者已承諾衝壘、離壘<22呎，接球者觸得到才出局。
+      }else if(runner.progress>t.base-.12||runner.committed){
+        /* 觸殺：跑者已承諾衝壘或離壘<11呎，接球者觸得到才出局。
            audit18舊版不看距離：跑者離二壘60呎也被TAG OUT，
            一壘安打傳二壘變滾地球出局就是這個。 */
         receiver.tagPoseAt=nowG();
@@ -13182,6 +13196,7 @@ function stepFieldPlay(dt){
           if(r.isBatter&&sim.hr)sim.hrDoneAt=now;
           showCallout("RUN SCORES 得分","gold");sfx.cheer(false)}}
     }else{
+      if(r.arrivedBase!==r.target){r.arrivedBase=r.target;r.arrivedAt=now} /* fit83 站上壘包時刻:判定/誤判看球與人誰先到 */
       r.progress=r.target;r.curSpeed=Math.max(20,r.curSpeed*(1-dt*2.2)); /* audit18:舊版每幀*.92速度瞬間歸零 */
       if(r.progress>=4){r.progress=4;
         if(sim.deadPlay&&!sim.hr&&sim.deadBall!=="GRD")r.state="hold";
@@ -16229,9 +16244,10 @@ function poseTargets(actor,name,t,now){
     p.shLx=-2.7;p.shRx=-2.45;p.elLx=-.12;p.elRx=-.2;
     p.hipLx=.75;p.hipRx=.95;p.kneeLx=.4;p.kneeRx=.6;
   }else if(name==="slide"){
-    p.bodyY=-1.25;p.bodyPitch=-.72;p.upperPitch=.3;
-    p.hipLx=-1.35;p.hipRx=-1.1;p.kneeLx=.25;p.kneeRx=.75;
-    p.shLx=-.7;p.shRx=.6;
+    /* fit83 腳先滑壘:身體低平、雙腿往前伸向壘包、手撐地平衡,不再坐姿凍結在壘包上 */
+    p.bodyY=-1.02;p.bodyPitch=-1.02;p.upperPitch=.42;p.headPitch=-.3;
+    p.hipLx=-1.5;p.hipRx=-1.28;p.kneeLx=.14;p.kneeRx=.62;
+    p.shLx=-.35;p.shLz=-.5;p.elLx=-.2;p.shRx=.75;p.shRz=.55;p.elRx=-.3;
   }else if(name==="checkSwing"){
     /* check swing：棒子啟動到一半硬生生停住、再收回來，t=0..1 */
     const side=actor.batSide||-1;
@@ -17038,7 +17054,15 @@ function syncActors(now,dt){
       const face=r.state==="run"?Math.atan2(ahead.x-pos.x,ahead.z-pos.z)
         :Math.atan2(0-pos.x,-60-pos.z);
       let pose="idle";
-      if(r.state==="run"||r.outRunning)pose=((r.outRunning?r.outRunTo:r.target)-r.progress<.1&&(r.outRunning?r.outRunTo:r.target)<4)?"slide":"run";
+      /* fit83 一壘封殺衝過壘包不滑壘(誰跑一壘用滑的);滑壘只在二/三壘/本壘
+         close play(球正傳往該壘或野手持球在壘邊),一般上壘站著踩壘 */
+      const _dest=r.outRunning?r.outRunTo:r.target;
+      const _closeTag=_dest>=2&&_dest<=4&&_dest-r.progress<.09&&_dest-r.progress>-.02&&
+        ((sim.ball.state==="throw"&&sim.ball.throwTarget&&sim.ball.throwTarget.base===_dest)||
+         (sim.ball.state==="held"&&sim.fielders.some(f=>f.key===sim.holderKey&&
+           Math.hypot(f.x-BASE_XZ[_dest].x,f.z-BASE_XZ[_dest].z)<16))||
+         (G.closeReplay&&G.closeReplay.cc.base===_dest));
+      if(r.state==="run"||r.outRunning)pose=_closeTag?"slide":"run";
       else if(r.state==="scored")pose="celebrate";
       else if(r.state==="out")pose="idle";
       else pose="lead";
@@ -17466,14 +17490,16 @@ function zoneOverlayGeom(){
          本身放大(框長到62%高)並把接觸點移到畫面中央看黏線間隙,
          不用旁邊inset。非近球維持正常大小 */
       zh=H*.40;zw=zh*17/((zg.top-zg.bottom)*12);cx=W*.5;cy=H*.50;
-      const _pc=G.absAnim.pc,_close=G.absAnim.closeCall&&(_st.stage==="freeze"||_st.stage==="announce");
+      const _pc=G.absAnim.pc,_close=(_st.stage==="freeze"||_st.stage==="announce");
       if(_close){
+        /* fit83 停格放到最大:整個畫面只剩球跟邊框(框高92%畫面),接觸點置中,
+           不再看到投手丘全景;非近球也一樣放大,間隙一清二楚 */
         const _zt=_st.stage==="freeze"?clamp(_st.t*1.6,0,1):1,_ze=_zt*_zt*(3-2*_zt);
-        const _sc=1+.55*_ze;zh*=_sc;zw*=_sc;
+        const _zh2=H*.92,_sc=1+(_zh2/zh-1)*_ze;zh*=_sc;zw*=_sc;
         const _mp=plateCoord(_pc.fx,_pc.fy,false);
         cx=W*.5-(_mp.left/100-.5)*zw*_ze;
         cy=H*.50-(_mp.top/100-.5)*zh*_ze;
-        cx=clamp(cx,zw*.22,W-zw*.22);cy=clamp(cy,zh*.30,H-zh*.30);
+        cx=clamp(cx,W*.18,W*.82);cy=clamp(cy,H*.16,H*.84);
       }
       return{W,H,zg,zw,zh,cx,cy};
     }
@@ -17560,6 +17586,9 @@ function updateZoneOverlay(now){
   const judged=abs&&(abs.stage==="freeze"||abs.stage==="announce");
   ov.classList.toggle("judgedStrike",!!(judged&&G.absAnim.pc.absStrike));
   ov.classList.toggle("judgedBall",!!(judged&&!G.absAnim.pc.absStrike));
+  /* fit83 ABS停格背景壓暗:畫面只剩球跟邊框 */
+  ov.style.boxShadow=judged?"0 0 0 200vmax rgba(2,6,16,.78)":"";
+  ov.style.backgroundColor=judged?"rgba(2,6,16,.52)":"";
   /* fit74 邊框inline強制:frameOn必看得見(白/綠/紅),zoneGone才透明 */
   ov.style.borderColor=!frameOn?"transparent":
     (judged?(G.absAnim.pc.absStrike?"#2fd67a":"#ff5f6b"):"rgba(255,255,255,.98)");
@@ -18103,7 +18132,7 @@ function drawScene(now){
    show an update pill when a newer build has been downloaded in background.
    Future releases: bump the ts26-build meta above AND BUILD below. */
 (function(){
-  var BUILD='fit82';
+  var BUILD='fit83';
   window.__TS26_BUILD__=BUILD;
   if(!('serviceWorker' in navigator))return;
   var h=location.hostname;
