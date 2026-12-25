@@ -94,7 +94,7 @@ html,body{background:#040a17;margin:0;padding:0;color-scheme:dark}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="ts26-build" content="fit89">
+<meta name="ts26-build" content="fit90">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Show 26">
@@ -2728,7 +2728,7 @@ input[type=range]{height:30px}
 #sbPitchCt2 .sbVelo.fire{color:#ff3524;text-shadow:0 0 5px rgba(255,106,0,.9),0 0 11px rgba(255,42,0,.75)}
 /* fit63b 火焰在文字後方上方竄過,不遮數字 */
 #scorebug .sbPitcherBar{overflow:visible}
-/* fit89 體力條不塞計分板:計分板下方獨立一條,固定寬度不隨名字長;投手啟動消失照舊 */
+/* fit90 體力條不塞計分板:計分板下方獨立一條,固定寬度不隨名字長;投手啟動消失照舊 */
 #sbStam{position:absolute;left:6px;top:118px;z-index:10;width:299px;height:16px;display:flex;align-items:center;gap:6px;
   padding:0 8px;box-sizing:border-box;background:rgba(4,10,22,.88);border:1px solid rgba(126,231,255,.35);border-radius:3px;
   color:#d9e9fa;font-size:10px;font-weight:800;letter-spacing:.04em;pointer-events:none}
@@ -8732,7 +8732,7 @@ function syncSbStamina(){
     &&!pitchMotionActive()&&["batWait","between","challengeWait","intro"].includes(G.phase);
   el.classList.toggle("off",!show);
   el.style.display=(typeof G!=="undefined"&&G&&userBatting())?"":"none"; /* 我方投球不顯示 */
-  const sb=$("#scorebug"); /* fit89 貼計分板正下方,寬度跟計分板(放大1.15)一致,固定不隨名字 */
+  const sb=$("#scorebug"); /* fit90 貼計分板正下方,寬度跟計分板(放大1.15)一致,固定不隨名字 */
   if(sb){el.style.left=sb.offsetLeft+"px";el.style.top=(sb.offsetTop+sb.offsetHeight*1.15+4)+"px";el.style.width=(sb.offsetWidth*1.15)+"px"}
   if(show){const p=curPitcher(),v=clamp(p.stamina,0,100),f=$("#sbStamFill"),pc=$("#sbStamPct");
     if(f){f.style.width=v+"%";f.style.background=v>55?"#3ddc68":v>30?"#ffc425":"#ff3524"}
@@ -8869,7 +8869,7 @@ function syncHUD(){
   /* fit65 球速顯示不壓縮投手名:全名+球速同時完整,字級自動微調塞進投手列 */
   {const _sv0=G.sbVelo,_showing=_sv0&&_sv0.until>nowG()&&G.phase!=="field";
    const _pr=$("#sbPitcherRow");
-   /* fit89 長名轉播式縮寫:Yoshinobu Yamamoto -> Y. YAMAMOTO,不擠爆計分板 */
+   /* fit90 長名轉播式縮寫:Yoshinobu Yamamoto -> Y. YAMAMOTO,不擠爆計分板 */
    const _parts=_p.name.trim().split(/\s+/);
    const _disp=(_p.name.length>15&&_parts.length>1)?(_parts[0][0]+". "+_parts.slice(1).join(" ")).toUpperCase():_p.name.toUpperCase();
    _pr.textContent="P  "+_disp;_pr.title=_p.name;
@@ -19146,49 +19146,12 @@ function drawScene(now){
 </script>
 
 <script>
-/* fit88 版本+聲音診斷 pill:左下角常駐小字確認版本,點一下播測試聲+顯示狀態。
-   不宣稱修好:狀態讓使用者/助理對證據(AC狀態/分卷進度/播報走哪條/錯誤)。 */
-(function(){
-  var d=document.createElement("button");d.id="buildBadge";d.type="button";
-  d.setAttribute("style","position:fixed;left:calc(8px + env(safe-area-inset-left,0px));"+
-    "bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:2147483646;"+
-    "background:rgba(4,12,26,.82);color:#9fc6ff;border:1px solid rgba(120,170,255,.45);"+
-    "border-radius:999px;padding:4px 10px;font:600 11px system-ui,-apple-system,sans-serif;"+
-    "-webkit-tap-highlight-color:transparent;touch-action:manipulation");
-  function status(){
-    var build=(document.querySelector('meta[name="ts26-build"]')||{}).content||window.__TS26_BUILD__||"?";
-    var ac=(typeof AC!=="undefined"&&AC)?AC.state:"未建立";
-    var parts=window.__comm85Loaded?"播報音檔就緒":
-      (typeof COMM85_B64!=="undefined"&&COMM85_B64)?"播報內嵌":
-      "播報下載 "+(window.__comm85PartsDone||0)+"/12";
-    var snd=(typeof S!=="undefined")?(S.sound?"音效開":"音效關"):"";
-    var comm=(typeof S!=="undefined"&&S.settings)?(S.settings.commentary!==false?"播報開":"播報關"):"";
-    return {build:build,ac:ac,parts:parts,snd:snd,comm:comm};
-  }
-  function render(){var s=status();d.textContent=s.build+" · "+s.parts+" · 點我測聲音"}
-  d.addEventListener("click",function(){
-    try{if(typeof unlockAudioOnce==="function")unlockAudioOnce()}catch(e){}
-    try{if(typeof playUmp==="function")playUmp("strike",1.2)}catch(e){}
-    try{if(typeof commSay==="function")commSay("Play by play test. Strike one.",3,"test",700)}catch(e){}
-    var s=status(),log=(window.__audioLog||[]).slice(-1)[0],ump=(window.__umpLog||[]).slice(-1)[0];
-    var msg=s.build+"|AC:"+s.ac+"|"+s.snd+"|"+s.comm+"|"+s.parts+
-      (window.__comm85Err?"|播報錯誤:"+window.__comm85Err:"")+
-      (log?"|上次播報:"+log.via:"")+(ump?"|主審:"+ump.kind:"")+
-      "|沒聽到請檢查iPhone側邊靜音開關與音量";
-    try{toast(msg)}catch(e){}
-    window.__audioDiag=msg;render();
-  });
-  (document.body||document.documentElement).appendChild(d);
-  render();setInterval(render,2000);
-})();
-</script>
-<script>
 /* fit81 offline cache: register sw.js (GitHub Pages / localhost only),
    fill cache from HTTP cache after first load (no second download),
    show an update pill when a newer build has been downloaded in background.
    Future releases: bump the ts26-build meta above AND BUILD below. */
 (function(){
-  var BUILD='fit89';
+  var BUILD='fit90';
   window.__TS26_BUILD__=BUILD;
   if(!('serviceWorker' in navigator))return;
   var h=location.hostname;
