@@ -94,7 +94,7 @@ html,body{background:#040a17;margin:0;padding:0;color-scheme:dark}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="ts26-build" content="fit88">
+<meta name="ts26-build" content="fit89">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Show 26">
@@ -1320,7 +1320,7 @@ td{padding:6px 7px}
 #absZoom svg{display:block;width:100%;height:168px}
 #absZoom .azLabel{font-size:13.5px;font-weight:900;color:#fff;text-align:center;line-height:1.25;padding:2px 0 3px}
 #absZoom .azLabel b{color:#ffe45e}
-#stage.absMode #swingBtns,#stage.absMode #guessRow,#stage.absMode #stickZone,#stage.absMode #matchup,#stage.absMode #pauseBtn,#stage.absMode #pitchPanel,#stage.absMode #pulsePad,#stage.absMode #pinpointPad,#stage.absMode #pitchLegend,#stage.absMode #pzSelectHint,#stage.absMode #playPrompt,#stage.absMode #scorebug,#stage.absMode #challengeBtn,#stage.absMode #stealBtn,#stage.absMode #batMenu,#stage.absMode #batMenuBtn{display:none!important}
+#stage.absMode #swingBtns,#stage.absMode #guessRow,#stage.absMode #stickZone,#stage.absMode #matchup,#stage.absMode #pauseBtn,#stage.absMode #pitchPanel,#stage.absMode #pulsePad,#stage.absMode #pinpointPad,#stage.absMode #pitchLegend,#stage.absMode #pzSelectHint,#stage.absMode #playPrompt,#stage.absMode #scorebug,#stage.absMode #sbStam,#stage.absMode #challengeBtn,#stage.absMode #stealBtn,#stage.absMode #batMenu,#stage.absMode #batMenuBtn{display:none!important}
 #absBoard{position:absolute;left:50%;top:8px;transform:translateX(-50%);width:min(620px,94%);
   background:linear-gradient(180deg,rgba(10,28,54,.94),rgba(5,15,34,.92));
   border:2px solid rgba(126,231,255,.65);border-radius:12px;
@@ -2728,9 +2728,17 @@ input[type=range]{height:30px}
 #sbPitchCt2 .sbVelo.fire{color:#ff3524;text-shadow:0 0 5px rgba(255,106,0,.9),0 0 11px rgba(255,42,0,.75)}
 /* fit63b 火焰在文字後方上方竄過,不遮數字 */
 #scorebug .sbPitcherBar{overflow:visible}
-#sbStam{flex:none;width:36px;height:6px;border-radius:3px;background:rgba(0,0,0,.45);overflow:hidden;margin:0 2px;align-self:center}
-#sbStam i{display:block;height:100%;border-radius:3px;background:#3ddc68;transition:width .5s ease}
-#sbStam.off{visibility:hidden} /* fit88 投球動作啟動就消失,判決後恢復(同九宮格) */
+/* fit89 體力條不塞計分板:計分板下方獨立一條,固定寬度不隨名字長;投手啟動消失照舊 */
+#sbStam{position:absolute;left:6px;top:118px;z-index:10;width:299px;height:16px;display:flex;align-items:center;gap:6px;
+  padding:0 8px;box-sizing:border-box;background:rgba(4,10,22,.88);border:1px solid rgba(126,231,255,.35);border-radius:3px;
+  color:#d9e9fa;font-size:10px;font-weight:800;letter-spacing:.04em;pointer-events:none}
+#sbStam .sbStamLbl{flex:none}
+#sbStam .sbStamTrack{flex:1;min-width:0;height:6px;border-radius:3px;background:rgba(255,255,255,.16);overflow:hidden}
+#sbStamFill{display:block;height:100%;border-radius:3px;background:#3ddc68;transition:width .5s ease}
+#sbStamPct{flex:none;min-width:30px;text-align:right}
+#sbStam.off{visibility:hidden}
+#scorebug .sbBar>span:first-child{flex:1 1 auto;min-width:0}
+#sbPitchCt2{flex:none}
 #sbPitchCt2 .sbFlames{position:absolute;left:-6px;top:-11px;width:20px;height:17px;z-index:-1;pointer-events:none;animation:sbFlameSweep 1.35s cubic-bezier(.2,.7,.3,1) forwards}
 #sbPitchCt2 .sbFlames i{position:absolute;left:0;bottom:0;width:11px;height:20px;border-radius:0 70% 55% 55%/0 85% 45% 45%;transform-origin:50% 100%;background:linear-gradient(0deg,#ff3d00 8%,#ff8a00 48%,#ffd54a 82%,rgba(255,240,170,0));filter:drop-shadow(0 0 3px rgba(255,110,0,.95));animation:sbFlameFlick .16s ease-in-out infinite alternate}
 #sbPitchCt2 .sbFlames i:nth-child(2){left:6px;width:8px;height:15px;animation-delay:.05s}
@@ -3811,7 +3819,7 @@ body #stage.modeBat.batL #hitPanel,body #stage.modeBat.batR #hitPanel,body #stag
     </div>
     <div id="scorebug" aria-label="轉播記分板">
       <div class="sbBar sbBatterBar"><span id="sbBatterRow">—</span><span id="sbBatterLine"></span></div>
-      <div class="sbBar sbPitcherBar"><span id="sbPitcherRow">—</span><span id="sbStam" title="對手投手體力"><i id="sbStamFill"></i></span><span id="sbPitchCt2"></span></div>
+      <div class="sbBar sbPitcherBar"><span id="sbPitcherRow">—</span><span id="sbPitchCt2"></span></div>
       <div class="sbMain">
         <div class="sbTeam" id="sbAwayRow"><span class="sbLogo" id="sbAwayChip"><span id="sbAway">AWY</span></span><span class="sbScoreWrap"><span class="sc" id="sbAwaySc">0</span><span class="absCells" id="sbAbsAway" title="ABS"><i></i><i></i></span></span></div>
         <div class="sbTeam" id="sbHomeRow"><span class="sbLogo" id="sbHomeChip"><span id="sbHome">HOM</span></span><span class="sbScoreWrap"><span class="sc" id="sbHomeSc">0</span><span class="absCells" id="sbAbsHome" title="ABS"><i></i><i></i></span></span></div>
@@ -3820,6 +3828,7 @@ body #stage.modeBat.batL #hitPanel,body #stage.modeBat.batR #hitPanel,body #stag
       </div>
       <div id="sbPitch"></div><div id="sbLine"></div>
     </div>
+    <div id="sbStam" title="對手投手體力"><span class="sbStamLbl">投手體力</span><span class="sbStamTrack"><i id="sbStamFill"></i></span><span id="sbStamPct"></span></div>
         <div id="rheBoard" class="hidden"></div>
 <div id="commBar" class="hidden"><span class="commTag">PLAY-BY-PLAY</span><span id="commTxt"></span></div>
  <div id="banner" class="hidden"><div class="big" id="bannerBig"></div><div class="sm" id="bannerSm"></div></div>
@@ -8722,9 +8731,12 @@ function syncSbStamina(){
   const show=typeof G!=="undefined"&&G&&!G.over&&userBatting()&&!G.cfg.derby&&!G.cfg.cotw
     &&!pitchMotionActive()&&["batWait","between","challengeWait","intro"].includes(G.phase);
   el.classList.toggle("off",!show);
-  el.style.display=(typeof G!=="undefined"&&G&&userBatting())?"":"none"; /* 我方投球不佔位截斷投手名 */
-  if(show){const p=curPitcher(),v=clamp(p.stamina,0,100),f=$("#sbStamFill");
-    if(f){f.style.width=v+"%";f.style.background=v>55?"#3ddc68":v>30?"#ffc425":"#ff3524"}}}
+  el.style.display=(typeof G!=="undefined"&&G&&userBatting())?"":"none"; /* 我方投球不顯示 */
+  const sb=$("#scorebug"); /* fit89 貼計分板正下方,寬度跟計分板(放大1.15)一致,固定不隨名字 */
+  if(sb){el.style.left=sb.offsetLeft+"px";el.style.top=(sb.offsetTop+sb.offsetHeight*1.15+4)+"px";el.style.width=(sb.offsetWidth*1.15)+"px"}
+  if(show){const p=curPitcher(),v=clamp(p.stamina,0,100),f=$("#sbStamFill"),pc=$("#sbStamPct");
+    if(f){f.style.width=v+"%";f.style.background=v>55?"#3ddc68":v>30?"#ffc425":"#ff3524"}
+    if(pc)pc.textContent=Math.round(v)+"%";}}
 
 function updatePcHints(){
   const el=$("#pcHints");if(!el)return;
@@ -8851,15 +8863,19 @@ function syncHUD(){
   /* 計分板下方：打者（棒次+姓名）與投手（姓名+投球數） */
   const _ord=(G.idx[battingSide()]%9)+1;
   /* 打者與投手分開兩列（使用者：不要擠同一條） */
-  $("#sbBatterRow").textContent=_ord+"  "+curBatter().name.toUpperCase();
+  {const _bn=curBatter().name,_bp=_bn.trim().split(/\s+/);$("#sbBatterRow").textContent=_ord+"  "+((_bn.length>16&&_bp.length>1)?(_bp[0][0]+". "+_bp.slice(1).join(" ")).toUpperCase():_bn.toUpperCase());$("#sbBatterRow").title=_bn;}
   {const _ln=(G.batLine[battingSide()]||{})[curBatter().name];
    $("#sbBatterLine").textContent=_ln&&_ln.ab?(_ln.h+" FOR "+_ln.ab):"";}
   /* fit65 球速顯示不壓縮投手名:全名+球速同時完整,字級自動微調塞進投手列 */
   {const _sv0=G.sbVelo,_showing=_sv0&&_sv0.until>nowG()&&G.phase!=="field";
-   const _pr=$("#sbPitcherRow");_pr.textContent="P  "+_p.name.toUpperCase();
+   const _pr=$("#sbPitcherRow");
+   /* fit89 長名轉播式縮寫:Yoshinobu Yamamoto -> Y. YAMAMOTO,不擠爆計分板 */
+   const _parts=_p.name.trim().split(/\s+/);
+   const _disp=(_p.name.length>15&&_parts.length>1)?(_parts[0][0]+". "+_parts.slice(1).join(" ")).toUpperCase():_p.name.toUpperCase();
+   _pr.textContent="P  "+_disp;_pr.title=_p.name;
    const _len=_pr.textContent.length;
-   _pr.style.fontSize=_showing?(_len>21?"10px":_len>18?"11px":"12px"):"";
-   _pr.style.letterSpacing=_showing?"0":"";}
+   _pr.style.fontSize=(_showing&&_len>16)?"11px":(_len>19?"10.5px":_len>16?"11.5px":"");
+   _pr.style.letterSpacing=(_showing||_len>16)?"0":"";}
   {const _sv=G.sbVelo,_rem=_sv?_sv.until-nowG():0;
    const _show=_sv&&_rem>0&&G.phase!=="field"; /* fit64:球到本壘才顯示,守備不掛 */
    const _op=_rem<450?Math.max(0,_rem/450):1;
@@ -19172,7 +19188,7 @@ function drawScene(now){
    show an update pill when a newer build has been downloaded in background.
    Future releases: bump the ts26-build meta above AND BUILD below. */
 (function(){
-  var BUILD='fit88';
+  var BUILD='fit89';
   window.__TS26_BUILD__=BUILD;
   if(!('serviceWorker' in navigator))return;
   var h=location.hostname;
