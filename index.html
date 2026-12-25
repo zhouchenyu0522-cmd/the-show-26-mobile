@@ -371,6 +371,54 @@ body.pcWide .frMain .frTable{font-size:14px}
  .frMain{padding:6px 10px!important}
 }
 </style>
+<style id="fit78">
+/* fit78 Franchise 版面:壓縮規則不綁 viewport 高度(真機旋轉/顯示縮放時
+   max-height:500px 沒觸發,字變巨大溢出)。舞台級一律緊湊,PC 寬版保留大字。 */
+body:not(.pcWide) #panel-franchise .crumb{margin:0!important}
+body:not(.pcWide) #panel-franchise .crumb h2{font-size:15px!important}
+body:not(.pcWide) #panel-franchise .backbtn{padding:4px 10px!important}
+body:not(.pcWide) #frBody{gap:4px!important}
+body:not(.pcWide) .frHead{padding:3px 10px!important;flex-wrap:nowrap!important}
+body:not(.pcWide) .frHead .cond{font-size:18px!important}
+body:not(.pcWide) .frHead .small{font-size:9.5px!important;max-width:34%}
+body:not(.pcWide) .frHead .btn{min-height:25px!important;padding:2px 7px!important;font-size:11.5px!important;white-space:nowrap}
+body:not(.pcWide) .frNav{overflow-x:auto!important;-webkit-overflow-scrolling:touch;
+ -webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+body:not(.pcWide) .frNav .frBack,body:not(.pcWide) .frChip{min-height:24px!important;font-size:12px!important;padding:2px 11px!important}
+body:not(.pcWide) .frNav .frCrumb{font-size:12px!important}
+body:not(.pcWide) .frNav .frCrumb b{font-size:13px!important}
+body:not(.pcWide) .frMain{padding:6px 10px!important}
+body:not(.pcWide) .frMain .small{font-size:11px!important;line-height:1.4!important}
+body:not(.pcWide) .frMain h4{font-size:13px!important;margin:2px 0 4px!important}
+body:not(.pcWide) .frMain .frNm{font-size:12.5px!important}
+body:not(.pcWide) .frMain .frSub{font-size:10.5px!important}
+body:not(.pcWide) .frMain .frOvr{font-size:17px!important;min-width:26px!important}
+body:not(.pcWide) .frMain .frRow{padding:3.5px 4px!important}
+body:not(.pcWide) .frMain .frTable{font-size:11.5px!important}
+body:not(.pcWide) .frMain .frTable th,body:not(.pcWide) .frMain .frTable td{padding:2px 3px!important}
+body:not(.pcWide) .frMain .frSm{min-height:26px!important;font-size:11.5px!important;padding:3px 9px!important}
+body:not(.pcWide) .frMenuBtn{min-height:30px!important;padding:3px 9px!important;font-size:13px!important}
+body:not(.pcWide) .frHubCol{gap:4px!important}
+body:not(.pcWide) .frHubCol h4{font-size:13px!important;margin:0!important}
+body:not(.pcWide) .frHubGrid{display:none!important}
+body:not(.pcWide) .frHub h4{font-size:13px!important}
+body:not(.pcWide) .frPick{padding:3px 6px!important;min-height:0!important}
+body:not(.pcWide) .frCalCell{min-height:46px!important;padding:3px 5px!important}
+body:not(.pcWide) .frCalCell .o{font-size:14px!important}
+body:not(.pcWide) .frPageTitle{font-size:15px!important}
+body:not(.pcWide) .frOffer{font-size:12px!important}
+body:not(.pcWide) .frOffer .btn{min-height:25px!important;padding:2px 8px!important}
+/* Trade 底部資訊改小卡列,不再一整段大字換行擠壓 */
+.frMeter{display:flex!important;gap:8px!important;align-items:center!important;flex:none;margin-top:6px}
+.frMeterCards{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.frStat{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:6px;
+ padding:2px 8px;font-size:11px;line-height:1.5;white-space:nowrap;color:var(--mut)}
+.frStat b{color:var(--txt);font-size:11.5px}
+.frMeter .frBar{flex:1 1 120px;min-width:80px;height:6px!important;margin:0!important}
+.frMeter .frPropose{flex:0 0 auto!important;width:auto!important;min-height:32px!important;
+ height:34px;padding:2px 14px!important;font-size:13px!important;white-space:nowrap}
+body.pcWide .frStat{font-size:12.5px}body.pcWide .frStat b{font-size:13px}
+</style>
 </head>
 <body>
 <div id="bootLoad" aria-label="開機動畫">
@@ -6921,18 +6969,19 @@ function frTradeHTML(v){
       return '<button class="frHubTeam'+(frTradePartner===t.abbr?" on":"")+'" onclick="frTradePartner=\''+t.abbr+'\';frTradeTheirs.clear();frCounter=null;renderFranchise()">'+
       '<b>'+t.abbr+'</b> '+tm.w+"-"+tm.l+'<span class="frSub">'+frBuyerSeller(tm,v)+' · 想補 '+(frNeeds(tm).join("/")||"—")+'</span></button>'}).join("")+
     '</div></div>';
-  const meter='<div class="frMeter" style="display:flex;gap:10px;align-items:center"><div class="small" style="flex:1;min-width:0"><b>'+frTradePartner+' 興趣 Interest</b> '+
-    '<span style="color:'+(interest>=62?"var(--green)":interest>=44?"var(--gold)":"var(--red2)")+'">'+interest+'</span>'+
-    ' · 我方包裹價值 '+myVal+' ⇄ 對方 '+theirVal+
-    ' · 薪資差 '+(chk.salDiff>=0?"+":"")+frMoney(chk.salDiff)+
-    ' · 交易後40人 我'+chk.my40+'/40 對'+chk.pa40+'/40'+
-    ' · 總薪資 '+frMoney(chk.payrollAfter)+'/'+frMoney(me.cap)+
-    (chk.deadline?' · <b style="color:var(--red2)">已過交易截止日</b>':' · 截止日:第'+v.deadlineDay+'天')+
-    '<div class="frBar"><div style="width:'+interest+'%;background:'+(interest>=62?"var(--green)":interest>=44?"var(--gold)":"var(--red2)")+'"></div></div>'+
-    '<div class="frBar dual"><div style="width:'+clamp(myVal/Math.max(1,myVal+theirVal)*100,0,100)+'%;background:var(--cyan)"></div></div>'+
-    (frCounter?'<div class="small" style="margin-top:4px">對方還價:再加 <b>'+frEsc(frCounter.add)+'</b> 就成交 '+
-      '<button class="btn frSm gold" onclick="frAcceptCounter()">接受還價</button></div>':"")+
-    '</div><button class="btn primary" style="flex:0 0 auto!important;width:auto!important;min-height:32px;height:34px;padding:2px 14px;font-size:13px" onclick="frProposeTrade()" '+(chk.deadline?"disabled":"")+'>提出交易 Propose</button></div>';
+  const ic=interest>=62?"var(--green)":interest>=44?"var(--gold)":"var(--red2)";
+  const stat=(k,v2)=>'<span class="frStat">'+k+' <b>'+v2+'</b></span>';
+  const meter='<div class="frMeter"><div class="frMeterCards">'+
+    stat(frTradePartner+' 興趣 Interest','<span style="color:'+ic+'">'+interest+'</span>')+
+    stat('包裹價值',myVal+' ⇄ '+theirVal)+
+    stat('薪資差',(chk.salDiff>=0?"+":"")+frMoney(chk.salDiff))+
+    stat('交易後40人','我'+chk.my40+'/40 對'+chk.pa40+'/40')+
+    stat('總薪資',frMoney(chk.payrollAfter)+'/'+frMoney(me.cap))+
+    (chk.deadline?stat('<span style="color:var(--red2)">已過交易截止日</span>',''):stat('截止日','第'+v.deadlineDay+'天'))+
+    '<div class="frBar"><div style="width:'+interest+'%;background:'+ic+'"></div></div>'+
+    (frCounter?'<span class="frStat">對方還價:再加 <b>'+frEsc(frCounter.add)+'</b> 就成交</span>'+
+      '<button class="btn frSm gold" onclick="frAcceptCounter()">接受還價</button>':"")+
+    '</div><button class="btn primary frPropose" onclick="frProposeTrade()" '+(chk.deadline?"disabled":"")+'>提出交易 Propose</button></div>';
   if(frView==="inbox")return '<div class="frScroll">'+(inbox||'<div class="small mut">收件匣空的,CPU 有提案會出現在這裡。</div>')+'</div>';
   return hub+'<div class="frTradeGrid">'+col(me,frTradeMine,"mine")+col(pa,frTradeTheirs,"theirs")+'</div>'+meter;
 }
@@ -7472,6 +7521,8 @@ function renderFranchise(){
     frView==="trade"||frView==="inbox"?frTradeHTML(v):
     frView==="fa"?frFaHTML2(v):frDraftHTML(v))+
    '</div>';
+  const onChip=el.querySelector('.frNav .frChip.on');
+  if(onChip)requestAnimationFrame(()=>{try{onChip.scrollIntoView({block:'nearest',inline:'center'})}catch(e){}});
 }
 
 
@@ -17743,8 +17794,10 @@ function drawScene(now){
    tx=ox+mx+DH*s; ty=oy+my; curMode='portrait-rot';
    r.style.transform='translate('+tx+'px,'+ty+'px) rotate(90deg) scale('+s+')';
   }else{ /* 橫向:等比縮放置中;fit73 PC(寬>=1000)設計高度照螢幕比例長高填滿 */
-   DH=(pw>=1000)?Math.max(390,Math.min(520,Math.round(DW*ph/pw))):390;
-   document.body.classList.toggle('pcWide',pw>=1000);
+   /* fit78: pcWide 要寬夠且高夠,矮螢幕(手機橫向/小視窗)走緊湊版面不誤判PC */
+   var pcW=pw>=1000&&ph>=600;
+   DH=pcW?Math.max(390,Math.min(520,Math.round(DW*ph/pw))):390;
+   document.body.classList.toggle('pcWide',pcW);
    s=Math.min(pw/DW,ph/DH);
    tx=Math.max(0,ox+(pw-DW*s)/2); ty=Math.max(0,oy+(ph-DH*s)/2); curMode='landscape'; /* fit74 root不推出左/上緣裁計分板 */
    r.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';
