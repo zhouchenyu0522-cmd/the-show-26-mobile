@@ -94,7 +94,7 @@ html,body{background:#040a17;margin:0;padding:0;color-scheme:dark}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="ts26-build" content="fit90">
+<meta name="ts26-build" content="fit91">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Show 26">
@@ -2728,7 +2728,7 @@ input[type=range]{height:30px}
 #sbPitchCt2 .sbVelo.fire{color:#ff3524;text-shadow:0 0 5px rgba(255,106,0,.9),0 0 11px rgba(255,42,0,.75)}
 /* fit63b 火焰在文字後方上方竄過,不遮數字 */
 #scorebug .sbPitcherBar{overflow:visible}
-/* fit90 體力條不塞計分板:計分板下方獨立一條,固定寬度不隨名字長;投手啟動消失照舊 */
+/* fit91 體力條不塞計分板:計分板下方獨立一條,固定寬度不隨名字長;投手啟動消失照舊 */
 #sbStam{position:absolute;left:6px;top:118px;z-index:10;width:299px;height:16px;display:flex;align-items:center;gap:6px;
   padding:0 8px;box-sizing:border-box;background:rgba(4,10,22,.88);border:1px solid rgba(126,231,255,.35);border-radius:3px;
   color:#d9e9fa;font-size:10px;font-weight:800;letter-spacing:.04em;pointer-events:none}
@@ -5533,10 +5533,36 @@ function commPump(){
     commDeviceSay(item,_fin85);
   },wait);
 }
+/* fit91 裝置語音 fallback 用音標式拼寫念名字(小寫+連字號),真名 Arraez 會被 iOS 拼字母;
+   大寫重音音節轉小寫、RY/BY 這種會被拼字母的改 rye/bye,含重音音節的連續音節串連字號 */
+function commPhonetic(text){
+  const MAP={ry:"rye",by:"bye",ez:"ezz",oh:"oh",ah:"ah",ee:"ee",oo:"oo"};
+  const toks=String(text).split(/(\s+)/);
+  const isSyl=t=>/^[A-Za-z]{2,4}[.,!]?$/.test(t)&&!/^(the|and|for|with|from|that|this|ball|home|run|first|second|third|batting|retired|strikes|double|triple|called|swing|miss|fouled|away|crushed|legs|out|rips|down|side|is|at|on|in|to|a)$/i.test(t.replace(/[.,!]$/,""));
+  let out="",i=0;
+  while(i<toks.length){
+    if(/^\s+$/.test(toks[i])||!isSyl(toks[i])){out+=toks[i];i++;continue}
+    /* 收集連續音節串(以空白分隔),串中至少一個全大寫重音音節才視為發音拼寫 */
+    const seq=[];let j=i,hasCaps=false;
+    while(j<toks.length&&isSyl(toks[j])){
+      const raw=toks[j].replace(/[.,!]$/,""),punct=toks[j].slice(raw.length);
+      if(/^[A-Z]{2,}$/.test(raw))hasCaps=true;
+      seq.push({raw,punct});j++;
+      if(j<toks.length&&/^\s+$/.test(toks[j])&&j+1<toks.length&&isSyl(toks[j+1]))j++;else break;
+    }
+    if(hasCaps){
+      out+=seq.map(x=>{const lw=x.raw.toLowerCase();return (MAP[lw]||lw)+x.punct}).join("-");
+    }else{
+      out+=seq.map(x=>x.raw+x.punct).join(" ");
+    }
+    i=j;
+  }
+  return out;
+}
 function commDeviceSay(item,fin){
     if(!window.speechSynthesis){fin();return}
     try{
-      const u=new SpeechSynthesisUtterance(commDisplay(item.text)); /* fit88 裝置語音念真名,不拼發音字母 */
+      const u=new SpeechSynthesisUtterance(commPhonetic(item.text)); /* fit91 裝置語音念音標拼寫,不拼字母 */
       if(_commVoice)u.voice=_commVoice;
       u.lang=(_commVoice&&_commVoice.lang)||"en-US";
       u.rate=1.12;u.pitch=0.92;u.volume=0.95;
@@ -8732,7 +8758,7 @@ function syncSbStamina(){
     &&!pitchMotionActive()&&["batWait","between","challengeWait","intro"].includes(G.phase);
   el.classList.toggle("off",!show);
   el.style.display=(typeof G!=="undefined"&&G&&userBatting())?"":"none"; /* 我方投球不顯示 */
-  const sb=$("#scorebug"); /* fit90 貼計分板正下方,寬度跟計分板(放大1.15)一致,固定不隨名字 */
+  const sb=$("#scorebug"); /* fit91 貼計分板正下方,寬度跟計分板(放大1.15)一致,固定不隨名字 */
   if(sb){el.style.left=sb.offsetLeft+"px";el.style.top=(sb.offsetTop+sb.offsetHeight*1.15+4)+"px";el.style.width=(sb.offsetWidth*1.15)+"px"}
   if(show){const p=curPitcher(),v=clamp(p.stamina,0,100),f=$("#sbStamFill"),pc=$("#sbStamPct");
     if(f){f.style.width=v+"%";f.style.background=v>55?"#3ddc68":v>30?"#ffc425":"#ff3524"}
@@ -8869,7 +8895,7 @@ function syncHUD(){
   /* fit65 球速顯示不壓縮投手名:全名+球速同時完整,字級自動微調塞進投手列 */
   {const _sv0=G.sbVelo,_showing=_sv0&&_sv0.until>nowG()&&G.phase!=="field";
    const _pr=$("#sbPitcherRow");
-   /* fit90 長名轉播式縮寫:Yoshinobu Yamamoto -> Y. YAMAMOTO,不擠爆計分板 */
+   /* fit91 長名轉播式縮寫:Yoshinobu Yamamoto -> Y. YAMAMOTO,不擠爆計分板 */
    const _parts=_p.name.trim().split(/\s+/);
    const _disp=(_p.name.length>15&&_parts.length>1)?(_parts[0][0]+". "+_parts.slice(1).join(" ")).toUpperCase():_p.name.toUpperCase();
    _pr.textContent="P  "+_disp;_pr.title=_p.name;
@@ -19151,7 +19177,7 @@ function drawScene(now){
    show an update pill when a newer build has been downloaded in background.
    Future releases: bump the ts26-build meta above AND BUILD below. */
 (function(){
-  var BUILD='fit90';
+  var BUILD='fit91';
   window.__TS26_BUILD__=BUILD;
   if(!('serviceWorker' in navigator))return;
   var h=location.hostname;
