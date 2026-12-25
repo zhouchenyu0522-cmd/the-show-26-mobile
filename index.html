@@ -94,7 +94,7 @@ html,body{background:#040a17;margin:0;padding:0;color-scheme:dark}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="ts26-build" content="fit81">
+<meta name="ts26-build" content="fit82">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Show 26">
@@ -144,6 +144,7 @@ html,body{background:#040a17;margin:0;padding:0;color-scheme:dark}
    計分板左緣防裁,左下面板往左移貼近左緣 */
 #zoneOverlay{transition:none!important}
 #stage.absMode #zoneOverlay{z-index:25!important}
+#stage.absMode #absOverlay{z-index:30!important} /* fit82 標題/宣布卡在框上面,不被遮 */
 #absZoom.on{opacity:1!important}
 body #stage #scorebug{left:14px!important;max-width:calc(100% - 28px)!important}
 body #stage #hitPanel{left:max(38px,calc(env(safe-area-inset-left,0px) - 18px))!important}
@@ -1282,7 +1283,7 @@ td{padding:6px 7px}
    板面只佔上下兩條，不蓋住場上動畫 */
 #absOverlay{position:absolute;inset:0;z-index:20;pointer-events:none}
 /* fit71 近球放大特寫:接觸點放大鏡,球邊與邊線間隙/重疊一眼看清 */
-#absZoom{position:absolute;right:16px;top:50%;transform:translateY(-50%) scale(.85);width:196px;
+#absZoom{display:none!important;position:absolute;right:16px; /* fit82 拿掉旁邊放大inset,改主螢幕放大 */top:50%;transform:translateY(-50%) scale(.85);width:196px;
   background:rgba(4,14,30,.92);border:2px solid rgba(245,197,66,.85);border-radius:14px;
   padding:6px 6px 4px;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;
   box-shadow:0 14px 40px rgba(0,0,0,.65)}
@@ -4264,11 +4265,29 @@ function stadiumDims(name){
    量級照 Statcast 平均 break：SWP 橫移約14吋、SL 約7吋、CB 橫6吋+落12吋、SNK run約7吋+沉、
    CH fade約7吋+落、SPL 落約11吋、CUT 橫約3吋、4SFB run約4吋+上竄。 */
 const PITCH_TYPES={
- "4SFB":{zh:"四縫線",velo:[93,99],bx:-.45,by:-.35}, "SNK":{zh:"伸卡球",velo:[92,97],bx:-.85,by:.55},
- "CUT":{zh:"卡特球",velo:[88,93],bx:.35,by:.15}, "SL":{zh:"滑球",velo:[83,89],bx:.85,by:.45},
- "SWP":{zh:"橫掃滑球",velo:[80,86],bx:1.65,by:.25}, "CB":{zh:"曲球",velo:[76,83],bx:.65,by:1.25},
- "CH":{zh:"變速球",velo:[82,88],bx:-.8,by:.7}, "SPL":{zh:"指叉球",velo:[84,90],bx:-.25,by:1.1},
- "2SFB":{zh:"二縫線",velo:[92,97],bx:-.95,by:.45}};
+ /* fit82 位移照Savant2026平均(bx單位8.5吋):SNK/CH run約12-14吋、
+    SWP glove約14吋、CB glove約8吋+落、SL glove約6吋、4SFB run約6吋 */
+ "4SFB":{zh:"四縫線",velo:[93,99],bx:-.65,by:-.55}, "SNK":{zh:"伸卡球",velo:[92,97],bx:-1.25,by:.75},
+ "CUT":{zh:"卡特球",velo:[88,93],bx:.35,by:.10}, "SL":{zh:"滑球",velo:[83,89],bx:.80,by:.55},
+ "SWP":{zh:"橫掃滑球",velo:[80,86],bx:1.75,by:.30}, "CB":{zh:"曲球",velo:[76,83],bx:.90,by:1.35},
+ "CH":{zh:"變速球",velo:[82,88],bx:-1.20,by:.85}, "SPL":{zh:"指叉球",velo:[84,90],bx:-.70,by:1.25},
+ "2SFB":{zh:"二縫線",velo:[92,97],bx:-1.30,by:.60}};
+/* fit82 左右打克制(platoon):真實量級左打同側OPS少約80點、右打
+   同側少約40-50點(Retrosheet 2000-25/2025-26)。回傳-1..+1:
+   同側負(左左-1、右右-.55)、反側正、左右開弓永遠反側小正。
+   滑球系同側往外角跑更剋;變速/指叉是打反側的武器 */
+function platoonAdj(batter,pitcher,key){
+  if(!batter||!pitcher)return 0;
+  const bats=batter.bats||batsOf(batter.name),throws=pitcher.throws||throwsOf(pitcher.name);
+  let adj;
+  if(bats==="S")adj=.35;
+  else if(bats===throws)adj=bats==="L"?-1:-.55;
+  else adj=bats==="L"?.8:.5;
+  if(/SL|SWP|CB|CUT/.test(key||""))adj+=adj<0?-.35:.15;
+  if(/CH|SPL/.test(key||""))adj+=adj>0?-.30:-.10;
+  if(key==="SNK"||key==="2SFB")adj+=adj<0?-.15:0;
+  return clamp(adj,-1.3,1);
+}
 function pitchBreak(key,pitcher){
   const pt=PITCH_TYPES[key];if(!pt)return 0;
   const throws=pitcher?(pitcher.throws||throwsOf(pitcher.name)):"R";
@@ -9005,6 +9024,8 @@ function swing(type,forcedDt){
     pciScore=Math.min(pciScore,_cap);
   }
   let q=timingScore*.5+pciScore*.5;
+  const _plat=platoonAdj(b,curPitcher(),G.pitch.key); /* fit82 同側吃虧/反側佔優 */
+  q=clamp(q+_plat*.045,0,1);
   if(_autoPci)q=Math.min(q,.86); /* fit77 自動q封頂,EV/長打上限低於手動 */
   if(type==="power")q*=.94; if(type==="contact")q=Math.min(1,q*1.05);
   const timingTxt=Math.abs(dt)<55?"PERFECT":dt<0?(dt<-160?"TOO EARLY":"EARLY"):(dt>160?"TOO LATE":"LATE");
@@ -9014,7 +9035,7 @@ function swing(type,forcedDt){
     setPanelFeed("SWING TIMING",timingTxt,"bad",{});
     return swingingStrike();
   }
-  if(q<.38||(q<.58&&Math.random()<(.58-q)*1.35)||(Math.abs(dt)>timingWin*.95&&Math.random()<.30)){
+  if(q<.38-_plat*.03||(q<.58&&Math.random()<(.58-q)*1.35)||(Math.abs(dt)>timingWin*.95&&Math.random()<.30)){
     if(Math.random()<.60)return foulBall(timingTxt,dist,rad);
     setPanelFeed("SWING TIMING",timingTxt,"bad",{});
     return swingingStrike();
@@ -9023,7 +9044,7 @@ function swing(type,forcedDt){
   const power=playerAttrs(b).pow+(type==="power"?6:type==="contact"?-6:0); /* audit22:力量照POW不照OVR,Arraez(POW58)不該跟Judge(98)同EV */
   /* audit22:EV改非線性——中段接觸維持/略降(打擊率不灌水),完美接觸(q>.8)
      才衝110+,強打者斜率加大;舊線性q要.84才摸到100,100打席只1轟 */
-  const ev=Math.round(clamp(65+q*37+100*Math.pow(Math.max(0,q-.66),2)+clamp((power-75)*.32,-8,8)+rnd(-3,3),60,122));
+  const ev=Math.round(clamp(65+q*37+100*Math.pow(Math.max(0,q-.66),2)+clamp((power-75)*.32,-8,8)+_plat*2.2+rnd(-3,3),60,122));
   sfx.crack(q,ev);impactFeel(q,ev);
   if(timingTxt==="PERFECT"&&q>.78)sfx.perfect();
   const under=G.pitch.fy-G.pci.y; /* pci below ball -> fly */
@@ -9047,9 +9068,13 @@ function estimateDistance(ev,la){
 }
 function fenceAt(dir){
   const d=stadiumDims(G.cfg.stadium||"Yankee Stadium");
-  /* 平滑曲線：中外野最深、往兩邊漸淺，牆面是一條連續弧線不是折線 */
-  const t=Math.pow(Math.sin(clamp(Math.abs(dir),0,45)/45*Math.PI/2),1.35);
-  return dir<0?d.cf+(d.lf-d.cf)*t:d.cf+(d.rf-d.cf)*t;
+  /* fit82 照真實球場三錨點平滑插值:中外 cf、power alley(22°) cf-28
+     (MLB 平均 alley 約373-380)、邊線 lf/rf(平均332/329,中外402)。
+     舊 sin^1.35 曲線 alley 只有約358,比真實淺15-20呎,牆看起來太近 */
+  const a=clamp(Math.abs(dir),0,45),line=dir<0?d.lf:d.rf,alley=Math.max(line+18,d.cf-28);
+  const sm=t=>t*t*(3-2*t);
+  if(a<=22)return d.cf+(alley-d.cf)*sm(a/22);
+  return alley+(line-alley)*sm((a-22)/23);
 }
 function resolveContact(c){
   clearChallenge(); /* 擊進場:揮棒了,不能挑戰好壞球 */
@@ -9293,6 +9318,31 @@ function umpireCall(absStrike,fx,fy,b){
   const p=.30*Math.exp(-Math.abs(gap)/1.05); /* fit64 誤判稍多:黏線30%/1吋12%/2吋4.5%/3吋1.7%,明顯球幾乎不誤判 */
   return Math.random()<p?!absStrike:absStrike;
 }
+/* fit82 暴投/捕逸:提早落地(fy<-1.35彈地)或偏到捕手搆不到(|fx|>1.75)有機率漏到後面,
+   跑者推進一壘。偏離大/誤差大=暴投WP(投手責任),球路可接捕手漏掉=捕逸PB。 */
+function wildPitchCheck(p,swung){
+  if(!G||G.cfg.derby||G.cfg.cotw||isHBP(p,curBatter()))return null;
+  const dirt=Math.max(0,-1.35-p.fy),side=Math.max(0,Math.abs(p.fx)-1.75),high=Math.max(0,p.fy-1.9);
+  let failP=dirt>0?clamp(.06+dirt*1.15,0,.92):0;
+  failP=Math.max(failP,side>0?clamp(.10+side*1.3,0,.95):0,high>0?clamp(.08+high*1.2,0,.9):0);
+  if(failP<=0||Math.random()>failP)return null;
+  const errMag=Math.hypot(p.errX||0,p.errY||0);
+  const isWP=dirt>.45||side>.35||high>.3||errMag>.28||Math.abs(p.fx)>2.05||p.fy<-1.95;
+  return isWP?"WP":"PB";
+}
+function applyWildPitch(kind,swungStrike){
+  const zh=kind==="WP"?"暴投 WILD PITCH":"捕逸 PASSED BALL";
+  G.ballAnim={from:{x:0,y:2.2,z:5.2},to:{x:rnd(-14,14),y:.5,z:30},t0:nowG(),dur:900};
+  G.catcherThrowAt=0;G.catcherReturn=null;
+  let advanced=false;
+  if(G.bases.some(Boolean)){advanced=true;
+    if(G.bases[2]){G.bases[2]=null;const _sd=battingSide();G.score[_sd]++;G.box[_sd][G.inning-1]=(G.box[_sd][G.inning-1]||0)+1}
+    if(G.bases[1]){G.bases[2]=G.bases[1];G.bases[1]=null}
+    if(G.bases[0]){G.bases[1]=G.bases[0];G.bases[0]=null}}
+  showBanner(zh,(advanced?"跑者推進一壘":"")+(swungStrike?" · 揮空好球照算":" · 壞球照算"),"gold",1700);
+  sfx.glove(60);
+  syncHUD();
+}
 function takePitch(){
   G.lastSwing=null; /* 沒揮棒不顯示 PCI */
   const p=G.pitch,b=curBatter();p.swung=true;
@@ -9308,6 +9358,10 @@ function takePitch(){
   G.pendingCall={callStrike,inZone,absStrike,close,fx:p.fx,fy:p.fy,bx:p.bx,by:p.by,zh:p.zh,key:p.key,velo:p.velo,samples:p.samples,byUser:true,challengeable:true,swung:false};
   setPanelFeed("TAKE",callStrike?"STRIKE":"BALL",callStrike?"bad":"good",
     {det:"主審判決"});
+  const _wp=!callStrike?wildPitchCheck(p,false):null; /* fit82 彈地/偏太遠捕手漏接 */
+  if(_wp){G.stealArmed=false;applyCall(false);applyWildPitch(_wp,false);
+    G.phase="between";G.phaseAt=nowG()+2100;G.pendingPlay=()=>{if(G.balls>=4)walkBatter();else nextPitch(1500)};
+    syncHUD();updateControls();return}
   if(G.stealArmed&&G.balls<3){
     startSteal(()=>{applyCall(callStrike);maybeChallengeWindow()});
   }else{
@@ -9502,7 +9556,7 @@ function updateAbsOverlay(){
   if(cap!==a.caption){a.caption=cap;$("#absCaption").innerHTML=cap;
     $("#absCaption").style.display=cap?"":"none"}
   {const az=$("#absZoom");
-   const showAz=a.closeCall&&(st.stage==="freeze"||st.stage==="announce");
+   const showAz=false; /* fit82 不用旁邊inset,主畫面框本身放大到接觸點 */
    az.classList.toggle("on",!!showAz);az.style.opacity=showAz?"1":"0"; /* fit74 放大鏡強制可見 */
    if(showAz){
      const zg2=zoneGeom(curBatter()),hhIn=zg2.hh*12;
@@ -10929,6 +10983,10 @@ function cpuSwingResolve(){
     G.pendingCall={callStrike,inZone,absStrike,close,fx:p.fx,fy:p.fy,bx:p.bx,by:p.by,zh:p.zh,key:p.key,velo:p.velo,samples:p.samples,byUser:false,challengeable:true,swung:false};
     setPanelFeed("TAKE",callStrike?"STRIKE":"BALL",callStrike?"good":"bad",
       {det:"主審判決"});
+    const _wp2=!callStrike?wildPitchCheck(p,false):null; /* fit82 我方投球暴投/捕逸 */
+    if(_wp2){applyCall(false);applyWildPitch(_wp2,false);
+      G.phase="between";G.phaseAt=nowG()+2100;G.pendingPlay=()=>{if(G.balls>=4)walkBatter();else nextPitch(1500)};
+      syncHUD();updateControls();return}
     if(G.cpuStealArmed&&G.balls<3){startCpuStealDefense(()=>{applyCall(callStrike);maybeChallengeWindow()});return}
     applyCall(callStrike);
     maybeChallengeWindow();
@@ -10937,7 +10995,8 @@ function cpuSwingResolve(){
   /* CPU swings */
   G.swingAt=nowG();G.swingType="normal";G.swingDur=470;sfx.swing();
   const quality=clamp((p.acc||.6)*.5+(edge>.8?.28:.05)+(p.bear?.22:0)+(p.velo-92)*.02,0,1);
-  const contactP=clamp(.87-quality*.48+(b.ovr-82)*.008+G.diff*.03,.08,.94);
+  const _platC=platoonAdj(b,curPitcher(),p.key); /* fit82 CPU同套克制 */
+  const contactP=clamp(.87-quality*.48+(b.ovr-82)*.008+G.diff*.03+_platC*.045,.08,.94);
   if(Math.random()>contactP){
     clearChallenge();
     G.absRevealed=true;
@@ -10961,8 +11020,8 @@ function cpuSwingResolve(){
     G.phase="between";G.phaseAt=nowG()+(frAutoNow()?900:2600);G.pendingPlay=()=>nextPitch(2100);
     syncHUD();return;
   }
-  const q=clamp(Math.random()*.75+(b.ovr-80)*.012-quality*.34+G.diff*.035,.05,.98);
-  const ev=Math.round(clamp(74+q*33+150*Math.pow(Math.max(0,q-.66),2)+clamp((playerAttrs(b).pow-75)*.32,-8,8)+rnd(-3,3),62,121)); /* audit22:CPU同非線性,完美接觸才有長打 */
+  const q=clamp(Math.random()*.75+(b.ovr-80)*.012-quality*.34+G.diff*.035+_platC*.05,.05,.98);
+  const ev=Math.round(clamp(74+q*33+150*Math.pow(Math.max(0,q-.66),2)+clamp((playerAttrs(b).pow-75)*.32,-8,8)+_platC*2.2+rnd(-3,3),62,121));
   sfx.crack(q,ev);impactFeel(q*.8,ev);
   const la=Math.round(clamp(rnd(-8,38)+(q-.5)*30,-12,52));
   const dir=clamp(rnd(-52,52),la>=14?-58:-46,la>=14?58:46); /* fit77 CPU界外高飛也可接 */
@@ -11133,14 +11192,14 @@ function aimDragMove(p){
   if(!stick.aimStart)return;
   const g=screenZoneGeom();
   const dx=(p.x-stick.ox)/(Math.max(g.zw,76)/2),dy=(p.y-stick.oy)/(Math.max(g.zh,88)/2); /* audit12:投球框小拖動不飛 */
-  G.aim={x:clamp(stick.aimStart.x-dx*.5,-2.7,2.7),y:clamp(stick.aimStart.y-dy*.5,-2.1,2.1)}; /* fit64 瞄準可拉到打者身上觸身 */
+  G.aim={x:clamp(stick.aimStart.x-dx*.5,-2.2,2.2),y:clamp(stick.aimStart.y-dy*.5,-1.9,1.9) /* fit82 瞄準距離限制,拉太偏暴投風險 */}; /* fit64 瞄準可拉到打者身上觸身 */
 }
 function aimFromPointer(e){
   const z=pointerToZone(e);
   const sel=G.selPitch>=0?G.meTeam.pitcherObj.pitches[G.selPitch]:null;
   const bx=sel?pitchBreak(sel.key,G.meTeam.pitcherObj):0;
   const by=sel?PITCH_TYPES[sel.key].by:0;
-  G.aim={x:clamp(-z.x-bx,-2.7,2.7),y:clamp(z.y+by,-2.1,2.1)}; /* fit64 PC/點選瞄準也可拉到人身上 */
+  G.aim={x:clamp(-z.x-bx,-2.2,2.2),y:clamp(z.y+by,-1.9,1.9)}; /* fit64 PC/點選瞄準也可拉到人身上 */
 }
 stickZone.addEventListener("pointerdown",e=>{
   if(!G||G.paused||G.over||isPCMode())return;
@@ -12363,9 +12422,15 @@ function decideRunners(sim,initial){
      想多跑自己點壘包/全體推進）。原則照真實球況：
      一壘安打打者只上一壘、壘上跑者進一個壘；深遠/漏接/球還 loose
      才多跑一個；高飛未落地留壘 tag up；內野滾地非強迫不亂跑。 */
-  const capUserDefault=()=>{if(!userBatting()||(typeof frAutoNow==="function"&&frAutoNow()))return;sim.runners.forEach(r=>{ /* fit59 我方預設只進一壘,手動才多跑 */
+  const capUserDefault=()=>{if(!userBatting()||(typeof frAutoNow==="function"&&frAutoNow()))return;
+    /* fit82 深遠/間隙/彈牆本來就是二壘安打,不套一壘上限(舊版把深遠球
+       也壓回一壘=永遠打不出二壘安打);淺落地才預設一壘,手動下令優先 */
+    const _bd=Math.hypot(sim.ball.x,sim.ball.z);
+    const _landed=sim.ballLanded||sim.ball.state==="held"||sim.ball.state==="roll";
+    const _deep=sim.offWall||c.distFt>=285; /* fit82 落點285+才承諾二壘,淺落地停一壘 */
+    sim.runners.forEach(r=>{
     if(r.manual||r.state==="out"||r.state==="scored")return;
-    if(sim.offWall)return; /* fit80 彈牆不套預設只進一壘,照二壘安打推進 */
+    if(_deep){r.target=Math.min(r.target,r.isBatter?2:Math.min(4,r.startBase+2));return}
     r.target=r.isBatter?1:Math.min(r.target,r.startBase+1);if(!r.isBatter&&r.target<=r.startBase+1&&!r.forced)r.committed=false;})};
   if(sim.catchOut){
     sim.runners.forEach(r=>{
@@ -12398,8 +12463,8 @@ function decideRunners(sim,initial){
   const loose=!held&&sim.ball.state!=="throw"&&nearest>40;
   /* audit18:一壘安打被誤判衝二壘的根因——230呎外野安打就觸發gap/deepOF。
      二壘安打要真的深遠(落點>270呎或擊球距離>295呎)才成立。 */
-  const deepOF=landed&&ballDist>272;
-  const gap=landed&&ballDist>258&&(loose||nearest>58);
+  const deepOF=landed&&c.distFt>285; /* fit82 深遠看落點距離,淺落地滾遠不算深遠 */
+  const gap=landed&&c.distFt>262&&(loose||nearest>50);
   const through=sim.throughInfield||(landed&&ballDist>185);
   sim.runners.forEach(r=>{
     if(r.state==="out"||r.state==="scored"||r.manual)return;
@@ -12430,8 +12495,8 @@ function decideRunners(sim,initial){
     if(r.isBatter){
       let t=1;
       if(sim.offWall){t=2;r.committed=true} /* fit80 彈牆穩衝二壘,不退壘 */
-      else if(landed&&((deepOF||gap)||c.distFt>=298))t=2;
-      if(landed&&ballDist>330&&loose&&nearest>62)t=3;
+      else if(landed&&((deepOF||gap)||c.distFt>=292))t=2; /* fit82 深遠間隙自動上二壘 */
+      if(landed&&c.distFt>345&&loose&&nearest>72)t=3; /* fit82 三壘要真的夠深夠loose,不亂衝 */
       if(held&&!ofHeld)t=Math.min(t,Math.max(1,r.progress)); /* 繞壘後不全速倒退回一壘;外野持球深遠球照衝二壘 */
       r.target=Math.max(1,t);
       /* 已衝過一壘大半且球還 loose，不突然煞車停在壘間 */
@@ -12974,6 +13039,10 @@ function stepFieldPlay(dt){
       if(landRad>165){tx=f.homeX+(land.x-f.homeX)*.35;tz=f.homeZ+(land.z-f.homeZ)*.35}
       else{tx=f.homeX*.94;tz=f.homeZ+16;spd=f.speed*.55}
     }
+    if(f.key==="C"&&!(f.key===sim.primaryKey&&Math.hypot(land.x,land.z)<75)&&f.coverBase!==4){
+      /* fit82 捕手固定本壘後小幅移位,不跑來跑去接球;短打/貼本壘球才趨前,補本壘照常 */
+      tx=clamp(tx,-14,14);tz=clamp(tz,-6,14);spd=Math.min(spd,f.speed*.7);
+    }
     const isUserFielder=userFielding()&&f.key===sim.selectedKey&&sim.ball.state!=="held";
     if(isUserFielder){
       const sv=stickVector();
@@ -13211,12 +13280,21 @@ function stepFieldPlay(dt){
     else if(b.state==="held"&&sim.holderKey&&sim.holderKey!=="P"&&!sim.returnedToPitcher){
       const holder=sim.fielders.find(f=>f.key===sim.holderKey);
       if(holder&&runnersSettled){
+        const _isOF=["LF","CF","RF"].includes(holder.key);
+        if(_isOF&&!sim.returnRelayDone){ /* fit82 外野接殺/撿球先傳中間野手relay,再給投手,不直傳 */
+          sim.returnRelayDone=true;sim.holderKey=null;sim.playEnding=true;
+          G._retForPitch=G.pitch;G.catcherReturn=null;G.catcherThrowAt=0;
+          syncFieldControls();
+          launchThrow(sim,holder,{fielder:holder.x<0?"SS":"2B"},.85,.99);
+          syncFieldControls();end=false;
+        }else{
         sim.returnedToPitcher=true;sim.holderKey=null;
         sim.playEnding=true; /* fit77 結算順序:跑壘/傳球按鈕先消失,再把球給投手 */
         G._retForPitch=G.pitch;G.catcherReturn=null;G.catcherThrowAt=0; /* fit77 球已回投手,捕手不再重複回傳 */
         syncFieldControls();
         launchThrow(sim,holder,{fielder:"P"},.7,.99); /* 回傳投手,acc拉滿不失誤 */
         syncFieldControls();
+        }
       }
       end=false;
     }
@@ -13409,7 +13487,12 @@ function finalizeFieldPlay(sim){
   const batterBase=batter.state==="scored"?4:batter.state==="out"?0:clamp(Math.round(batter.progress),0,3);
   const otherOut=sim.runners.some(r=>!r.isBatter&&r.state==="out");
   let hitType=null;
+  /* fit82 官方記分:外野落地安打衝二壘被觸殺=一壘安打+跑壘出局
+     (不是二壘安打、也不是沒安打);衝三壘被觸殺=二壘安打+出局 */
+  const _advOutHit=!sim.hr&&!sim.catchOut&&batter.state==="out"&&batter.progress>=1.35&&sim.errors===0
+    ?(batter.progress>=2.35?"2B":"1B"):null;
   if(sim.hr)hitType="HR";
+  else if(_advOutHit)hitType=_advOutHit;
   else if(batter.state!=="out"&&batterBase>=1){
     if(sim.errors>0&&batterBase===1&&c.la<16)hitType=null; /* reached on error */
     else if(otherOut&&batterBase===1&&sim.outsAdd>0)hitType=null; /* fielder's choice */
@@ -13426,8 +13509,8 @@ function finalizeFieldPlay(sim){
   let label=sim.label;
   if(sim.hr)label=sim.runs===4?"GRAND SLAM!!":sim.runs>1?sim.runs+"-RUN HOMER":"HOME RUN";
   else if(hitType==="3B")label="TRIPLE 三壘安打";
-  else if(hitType==="2B")label="DOUBLE 二壘安打";
-  else if(hitType==="1B")label=c.bunt?"BUNT SINGLE 短打安打":"BASE HIT 一壘安打";
+  else if(hitType==="2B")label=_advOutHit?"DOUBLE 二壘安打 · 衝三壘出局":"DOUBLE 二壘安打";
+  else if(hitType==="1B")label=_advOutHit?"BASE HIT 一壘安打 · 衝二壘出局":c.bunt?"BUNT SINGLE 短打安打":"BASE HIT 一壘安打";
   else if(batter.state!=="out"&&sim.errors>0)label="ERROR 失誤上壘";
   else if(batter.state!=="out")label="FIELDER'S CHOICE 野手選擇";
   else if(sim.catchOut&&sim.runs>0&&G.outs+sim.outsAdd<3)label="SAC FLY 高飛犧牲打";
@@ -16622,7 +16705,7 @@ function pitchPathPos(fx,fy,bx,by,e){
      終點=(fx,fy) 與判定/ABS/小框一致；bx 單位半寬(8.5吋)、by 單位半高(約10吋)。 */
   const zg=zoneGeom(),endX=fx*zg.hw,endY=zg.cy+fy*zg.hh;
   const st=lastReleasePos||{x:releaseX(),y:6.35,z:-57.7};
-  const bxFt=bx*zg.hw*1.7,byFt=by*zg.hh*1.55,late=Math.pow(e,3.4); /* audit13:位移放大+晚變化,打擊看得出彎,終點不變 */
+  const bxFt=bx*zg.hw*1.9,byFt=by*zg.hh*1.7,late=Math.pow(e,2.7); /* fit82 中段就看得出彎+晚段吃滿,終點不變 */
   return{x:st.x*(1-e)+(endX-bxFt)*e+bxFt*late,
          y:st.y+(endY+byFt-st.y)*e-byFt*late+Math.sin(e*Math.PI)*.35,
          z:st.z+(0.4-st.z)*e};
@@ -17293,14 +17376,14 @@ function syncActors(now,dt){
   const _landT=(sim&&sim.landing&&sim.landing.t>0)?sim.landing.t:0;
   const _flyP=_landT>0?clamp(((now-sim.t0)/1000)/_landT,0,1):1;
   const _landShow=!!sim&&(sim.contact.noDoubt||_flyP>.62||(sim.ball.vy<0&&sim.ball.y<13));
-  landingMarker.visible=!!loose&&sim.contact.la>=14&&!sim.landingOverWall&&(!sim.landingFoul||sim.contact.la>=14)&&!sim.hr&&_landShow; /* fit77 界外高飛落點圈照顯示,野手跑去接 */
+  landingMarker.visible=!!loose&&!sim.playEnding&&sim.contact.la>=14 /* fit82 回傳段不顯示黃圈 */&&!sim.landingOverWall&&(!sim.landingFoul||sim.contact.la>=14)&&!sim.hr&&_landShow; /* fit77 界外高飛落點圈照顯示,野手跑去接 */
   if(loose&&sim.landing){
     landingMarker.position.set(sim.landing.x,0,sim.landing.z);
     const s=1.35+Math.sin(now/110)*.16;
     landingMarker.scale.set(s,1,s);
   }
   const showSel=!!(inField&&userFielding()&&sim.ball.state!=="held"&&sim.ball.state!=="dead");
-  selectedRing.visible=showSel;selectedBeam.visible=showSel;guideLine.visible=false;
+  selectedRing.visible=showSel&&!sim.playEnding;selectedBeam.visible=showSel&&!sim.playEnding; /* fit82 回傳段藏控制圈 */guideLine.visible=false;
   if(showSel){
     const f=sim.fielders.find(x=>x.key===sim.selectedKey);
     if(f){
@@ -17379,14 +17462,18 @@ function zoneOverlayGeom(){
   if(G.absAnim&&typeof absStageOf==="function"){
     const _st=absStageOf(G.absAnim);
     if(_st.stage==="replay"||_st.stage==="freeze"||_st.stage==="announce"){
-      zh=H*.45;zw=zh*17/((zg.top-zg.bottom)*12);cx=W*.5;cy=H*.48; /* fit69 ABS框同步縮小 */
+      /* fit82 先正常顯示:框高40%置中;freeze/announce近球時主螢幕
+         本身放大(框長到62%高)並把接觸點移到畫面中央看黏線間隙,
+         不用旁邊inset。非近球維持正常大小 */
+      zh=H*.40;zw=zh*17/((zg.top-zg.bottom)*12);cx=W*.5;cy=H*.50;
       const _pc=G.absAnim.pc,_close=G.absAnim.closeCall&&(_st.stage==="freeze"||_st.stage==="announce");
       if(_close){
-        const _zt=_st.stage==="freeze"?clamp(_st.t*1.7,0,1):1,_ze=_zt*_zt*(3-2*_zt);
-        const _sc=1+.32*_ze;zh*= _sc;zw*=_sc; /* fit69 近球放大接觸點但不爆框 */
-        const _mir=!userBatting(),_mp=plateCoord(_pc.fx,_pc.fy,_mir);
-        cx=clamp(W*.5-(_mp.left/100-.5)*zw*_ze,zw/2+4,W-zw/2-4);
-        cy=clamp(H*.48-(_mp.top/100-.5)*zh*_ze,zh/2+4,H-zh/2-4);
+        const _zt=_st.stage==="freeze"?clamp(_st.t*1.6,0,1):1,_ze=_zt*_zt*(3-2*_zt);
+        const _sc=1+.55*_ze;zh*=_sc;zw*=_sc;
+        const _mp=plateCoord(_pc.fx,_pc.fy,false);
+        cx=W*.5-(_mp.left/100-.5)*zw*_ze;
+        cy=H*.50-(_mp.top/100-.5)*zh*_ze;
+        cx=clamp(cx,zw*.22,W-zw*.22);cy=clamp(cy,zh*.30,H-zh*.30);
       }
       return{W,H,zg,zw,zh,cx,cy};
     }
@@ -17426,11 +17513,13 @@ function zoneOverlayGeom(){
   return{W,H,zg,zw,zh,cx,cy};
 }
 function absTrajFxFy(pc,e){
-  /* fit79 ABS重播=同一顆球同一軌跡慢動作:pitchPathPos取樣投影,終點=(pc.fx,pc.fy) */
-  const zg=zoneGeom(curBatter());
-  const pos=pitchPathPos(pc.fx,pc.fy,pc.bx,pc.by,e);
-  const depth=58.4/Math.max(8,58.8-pos.z); /* 到本壘z=.4時=1,終點精確 */
-  return{fx:(pos.x/zg.hw)*depth,fy:((pos.y-zg.cy)/zg.hh)*depth};
+  /* fit82 同一顆球同一軌跡慢動作,但映射照轉播圖卡:出手點在框上方
+     中央附近、沿變化方向彎進落點,終點精確=(pc.fx,pc.fy)。
+     舊版用3D深度投影,出手點fy衝到2.5變成框邊垂直黃線 */
+  const late=Math.pow(clamp(e,0,1),2.7);
+  const relFx=clamp((pc.fx-(pc.bx||0))*.35,-.7,.7),relFy=1.38;
+  return{fx:relFx+(pc.fx-relFx)*e-(pc.bx||0)*.55*(e-late),
+         fy:relFy+(pc.fy-relFy)*e+(pc.by||0)*.45*(e-late)};
 }
 function updateZoneOverlay(now){
   const ov=$("#zoneOverlay");if(!ov||typeof G==="undefined"||!G)return;
@@ -18014,7 +18103,7 @@ function drawScene(now){
    show an update pill when a newer build has been downloaded in background.
    Future releases: bump the ts26-build meta above AND BUILD below. */
 (function(){
-  var BUILD='fit81';
+  var BUILD='fit82';
   window.__TS26_BUILD__=BUILD;
   if(!('serviceWorker' in navigator))return;
   var h=location.hostname;
