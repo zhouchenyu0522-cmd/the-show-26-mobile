@@ -94,6 +94,7 @@ html,body{background:#040a17;margin:0;padding:0;color-scheme:dark}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="ts26-build" content="fit81">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Show 26">
@@ -18004,6 +18005,84 @@ function drawScene(now){
  });
  apply(); setTimeout(apply,500); setTimeout(apply,1500);
  window.__hudLayout={get:function(){return JSON.parse(JSON.stringify(off))},edit:function(){setEdit(true,false)}};
+})();
+</script>
+
+<script>
+/* fit81 offline cache: register sw.js (GitHub Pages / localhost only),
+   fill cache from HTTP cache after first load (no second download),
+   show an update pill when a newer build has been downloaded in background.
+   Future releases: bump the ts26-build meta above AND BUILD below. */
+(function(){
+  var BUILD='fit81';
+  window.__TS26_BUILD__=BUILD;
+  if(!('serviceWorker' in navigator))return;
+  var h=location.hostname;
+  var local=(h==='localhost'||h==='127.0.0.1');
+  if(location.protocol!=='https:'&&!local)return;
+  if(!local&&!/(^|\.)github\.io$/.test(h))return;
+  var CACHE='ts26-game-cache-v1';
+  var INDEX_URL=new URL('./index.html',location.href).href;
+  var META_URL=new URL('./__ts26_meta__',location.href).href;
+  function toast(build){
+    if(!build||build===BUILD||document.getElementById('ts26UpdatePill'))return;
+    var d=document.createElement('div');
+    d.id='ts26UpdatePill';
+    d.setAttribute('style','position:fixed;left:50%;transform:translateX(-50%);'+
+      'bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:2147483647;'+
+      'background:#0b2a5b;color:#fff;border:1px solid #4da3ff;border-radius:999px;'+
+      'padding:10px 16px;font:600 14px system-ui,-apple-system,sans-serif;'+
+      'box-shadow:0 6px 24px rgba(0,0,0,.5);display:flex;gap:12px;align-items:center;'+
+      '-webkit-tap-highlight-color:transparent;user-select:none');
+    var b=document.createElement('button');
+    b.textContent='新版 '+build+' 已下載好，點我更新';
+    b.setAttribute('style','background:none;border:0;color:#fff;font:inherit;padding:0;cursor:pointer');
+    b.onclick=function(){location.reload();};
+    var x=document.createElement('button');
+    x.textContent='✕';x.setAttribute('aria-label','關閉');
+    x.setAttribute('style','background:none;border:0;color:#9fc6ff;font:inherit;padding:0;cursor:pointer');
+    x.onclick=function(){d.remove();};
+    d.appendChild(b);d.appendChild(x);
+    (document.body||document.documentElement).appendChild(d);
+  }
+  navigator.serviceWorker.addEventListener('message',function(e){
+    if(e.data&&e.data.type==='ts26-update-ready')toast(e.data.build);
+  });
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='visible'&&navigator.serviceWorker.controller){
+      try{navigator.serviceWorker.controller.postMessage({type:'ts26-check-update'});}catch(err){}
+    }
+  });
+  function fillCache(){
+    if(!('caches' in window))return;
+    caches.open(CACHE).then(function(cache){
+      return cache.match(INDEX_URL).then(function(hit){
+        if(hit)return null;
+        return fetch(location.href,{cache:'only-if-cached',mode:'same-origin'})
+          .then(function(r){return r&&r.ok?r.text():null;})
+          .then(function(t){
+            if(!t||t.indexOf('ts26-build')<0||t.length<100000)return null;
+            return cache.put(INDEX_URL,new Response(t,{headers:{'Content-Type':'text/html; charset=utf-8'}}))
+              .then(function(){
+                return cache.put(META_URL,new Response(
+                  JSON.stringify({build:BUILD,checkedAt:Date.now(),checkUrl:location.href}),
+                  {headers:{'Content-Type':'application/json'}}));
+              });
+          });
+      });
+    }).catch(function(){});
+  }
+  function register(){
+    navigator.serviceWorker.register('sw.js',{scope:'./'}).then(function(reg){
+      fillCache();
+      if(reg&&reg.update)reg.update().catch(function(){});
+    }).catch(function(){});
+    if(navigator.storage&&navigator.storage.persist){
+      navigator.storage.persist().catch(function(){});
+    }
+  }
+  if(document.readyState==='complete')setTimeout(register,1200);
+  else window.addEventListener('load',function(){setTimeout(register,1200);});
 })();
 </script>
 </body>
