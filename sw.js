@@ -1,5 +1,5 @@
 'use strict';
-/* The Show 26 offline cache (fit81).
+/* The Show 26 offline cache (fit81; fit85 commentary split files, 12 vols <=2.8MB).
    Strategy: cache-first for the game page (instant open, offline playable),
    background revalidation (ETag, 304 when unchanged) to pick up new builds,
    then notify open pages so they can offer "update" instead of forcing a reload
@@ -77,6 +77,15 @@ function checkForUpdate(force) {
       const cachedBuild = meta.build || null;
       if (build !== cachedBuild) {
         await storeGame(cache, text, build);
+        /* drop commentary parts from other builds; page loader refetches
+           the parts named by the new index and caches them for offline */
+        try {
+          const keys = await cache.keys();
+          await Promise.all(keys
+            .filter(r => /commentary-\d+\.txt/.test(r.url) &&
+              r.url.indexOf('v=' + buildNum(build)) < 0)
+            .map(r => cache.delete(r)));
+        } catch (e) { /* ignore */ }
         if (cachedBuild) await notifyUpdate(build);
       } else {
         meta.checkedAt = Date.now();
@@ -176,6 +185,25 @@ self.addEventListener('fetch', event => {
   try { url = new URL(req.url); } catch (e) { return; }
   if (url.origin !== self.location.origin) return; /* leave external alone */
   const path = url.pathname;
+  if (/\/commentary-\d+\.txt$/.test(path)) {
+    /* fit85 split commentary audio: cache-first, fill on first download */
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      const hit = await cache.match(req.url);
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res && res.ok) {
+        const clone = res.clone();
+        /* read fully before put: clone-tee of a multi-MB body while the page
+           reads it makes Cache.put fail with NetworkError */
+        event.waitUntil(clone.text().then(t =>
+          cache.put(req.url, new Response(t, { headers: { 'Content-Type': 'text/plain' } }))
+        ).catch(() => {}));
+      }
+      return res;
+    })());
+    return;
+  }
   const isGamePage = req.mode === 'navigate' ||
     path.endsWith('/') || path.endsWith('/index.html');
   if (!isGamePage) return; /* sw.js and anything else: plain network */
