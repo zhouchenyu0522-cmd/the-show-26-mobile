@@ -95,7 +95,7 @@ html,body{background:#040a17;margin:0;padding:0;color-scheme:dark}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="ts26-build" content="fit96">
+<meta name="ts26-build" content="fit97">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Show 26">
@@ -812,6 +812,42 @@ body.retroMode #cv{filter:contrast(1.18) saturate(1.45) hue-rotate(-8deg) bright
 .vsCard.t-B{background:linear-gradient(160deg,#f7d774,#c98d2b,#ffe9a8)}
 .vsCard.t-C{background:linear-gradient(160deg,#e8eef6,#93a7bf,#f4f8ff)}
 .vsCard.t-D{background:linear-gradient(160deg,#e0a56a,#9c5a2e,#f0c08a)}
+/* fit97 全遊戲統一豪華翅膀卡(DD收藏/詳情/抽卡/陣容/選秀) */
+.pcard.lux{overflow:visible;background:none;border:none;box-shadow:none;padding:0;min-height:0}
+.luxWrap{position:relative;animation:vsFloat 2.6s ease-in-out infinite}
+.luxWrap.sm{margin:0 6px}
+.luxWrap.sm .vsCard .art{height:102px}
+.luxWrap.sm .vsCard .ovr{font-size:27px}
+.luxWrap.sm .vsCard .tier{font-size:23px;bottom:30px}
+.luxWrap.sm .vsCard .ribbon{bottom:42px;width:56px}
+.luxWrap.sm .vsCard .nm{font-size:12.5px}
+.luxWrap.sm .vsCard .attrs{padding:4px 5px 5px}
+.luxWrap.sm .vsCard .attrs b{font-size:13px}
+.luxWrap.sm .vsWing{width:46px;height:78px;top:16px}
+.luxWrap.sm .vsWing.l{left:-22px}.luxWrap.sm .vsWing.r{right:-22px}
+.luxWrap.lg{width:252px;flex:none;margin:6px 22px}
+.luxWrap.lg .vsCard .art{height:208px}
+.luxWrap.lg .vsCard .ovr{font-size:52px}
+.luxWrap.lg .vsCard .pos{font-size:15px}
+.luxWrap.lg .vsCard .tier{font-size:44px;bottom:56px}
+.luxWrap.lg .vsCard .ribbon{bottom:78px;width:104px;height:16px}
+.luxWrap.lg .vsCard .nm{font-size:22px}
+.luxWrap.lg .vsCard .tm{font-size:12px}
+.luxWrap.lg .vsCard .stars{font-size:15px}
+.luxWrap.lg .vsCard .attrs b{font-size:19px}
+.luxWrap.lg .vsWing{width:86px;height:145px;top:34px}
+.luxWrap.lg .vsWing.l{left:-42px}.luxWrap.lg .vsWing.r{right:-42px}
+#cardVisual{overflow:visible}
+.vsCard .nm.long{font-size:13px;white-space:normal;line-height:1.08}
+.vsCard .nm.xlong{font-size:11px;white-space:normal;line-height:1.08}
+.luxWrap.lg .vsCard .nm.long{font-size:17px}
+.luxWrap.lg .vsCard .nm.xlong{font-size:14.5px}
+.vsCard .tm{white-space:normal;line-height:1.15}
+.luxWrap.lg .vsCard .art{height:172px}
+.luxWrap.lg .vsCard .tier{bottom:44px}
+.luxWrap.lg .vsCard .ribbon{bottom:64px}
+.vsCard .art .initBg{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--cond,Arial);font-size:56px;font-weight:900;color:rgba(255,255,255,.9);letter-spacing:.04em}
+.vsCard .art img{position:relative;z-index:1}
 #banner{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);z-index:6;text-align:center;pointer-events:none;width:94%}
 #banner .big{font-family:var(--cond);font-style:italic;font-weight:800;font-size:clamp(30px,9vw,84px);line-height:.92;text-transform:uppercase;text-shadow:0 4px 0 rgba(0,0,0,.45),0 10px 34px rgba(0,0,0,.8)}
 #banner .big.red{color:var(--red2)} #banner .big.gold{color:var(--gold)} #banner .big.cyan{color:var(--cyan)}
@@ -5260,7 +5296,7 @@ function umpBus(){ /* fit80 裁判聲專用匯流排直達輸出,不經主壓縮
     comp.threshold.value=-3;comp.knee.value=6;comp.ratio.value=12;comp.attack.value=.001;comp.release.value=.12;
     comp.connect(AC.destination);_umpBus=AC.createGain();_umpBus.gain.value=.95;_umpBus.connect(comp)}
   return _umpBus}
-function playUmp(kind,intensity){try{if(!S.sound)return;
+function playUmp(kind,intensity){try{if(!S.sound)return;window._umpLastAt=Date.now();try{if(typeof _comm85Gain!=="undefined"&&_comm85Gain&&AC){const g=_comm85Gain.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(Math.min(g.value,.25),t);g.setValueAtTime(.25,t+.7);g.linearRampToValueAtTime(.95,t+1.1)}}catch(e){} /* fit97 ducking播報不蓋裁判 */
   const inten=intensity||1;
   const gain=1.5*inten; /* 取樣已loudnorm,專用匯流排再推 */
   const rate=1; /* fit85 原始音高,不降調不變速 */
@@ -5318,7 +5354,7 @@ let _comm85Bytes=null,_comm85Cache={},_comm85Srcs=[],_comm85Gain=null;
 window.__comm85Log=window.__comm85Log||[];
 /* fit85 拆檔:線上版音檔拆 commentary-*.txt(base64 文字,部署連接器不接受 binary)
    同網域抓取解碼組裝+Cache Storage 離線快取;單檔版 COMM85_B64 內嵌完整,不抓外部檔 */
-const COMM85_PARTS=["commentary-1.txt?v=96","commentary-2.txt?v=96","commentary-3.txt?v=96","commentary-4.txt?v=96","commentary-5.txt?v=96","commentary-6.txt?v=96","commentary-7.txt?v=96","commentary-8.txt?v=96","commentary-9.txt?v=96","commentary-10.txt?v=96","commentary-11.txt?v=96","commentary-12.txt?v=96"];
+const COMM85_PARTS=["commentary-1.txt?v=97","commentary-2.txt?v=97","commentary-3.txt?v=97","commentary-4.txt?v=97","commentary-5.txt?v=97","commentary-6.txt?v=97","commentary-7.txt?v=97","commentary-8.txt?v=97","commentary-9.txt?v=97","commentary-10.txt?v=97","commentary-11.txt?v=97","commentary-12.txt?v=97"];
 let _comm85Promise=null;
 async function comm85Bytes(){
   if(_comm85Bytes)return _comm85Bytes;
@@ -5402,9 +5438,9 @@ async function comm85Play(text,done){
     window.__comm85Log.push({text,segs:seg.length,keys:seg.map(i=>COMM85_KEYS[i])});
     let t=AC.currentTime+0.03;const srcs=[];
     bufs.forEach((buf,j)=>{
-      const src=AC.createBufferSource();src.buffer=buf;src.playbackRate.value=1.12;src.connect(_comm85Gain);
+      const src=AC.createBufferSource();src.buffer=buf;src.playbackRate.value=/!/.test(text)?1.2:1.08+((text.length%5)*0.02); /* fit97 語氣:興奮快一點 */src.connect(_comm85Gain);
       src.start(t);srcs.push(src);
-      t+=Math.max(0.08,buf.duration/1.12-0.045); /* fit88 稍快跟上比賽 */
+      t+=Math.max(0.08,buf.duration/src.playbackRate.value-0.045); /* fit88 稍快跟上比賽 */
     });
     _comm85Srcs=srcs;
     const total=(t-AC.currentTime)*1000;
@@ -5573,7 +5609,7 @@ function commDisplay(text){let t=text;
   for(const[k,v]of rev)t=t.split(v).join(k);
   return t}
 function commShow(text,ms){const bar=document.getElementById("commBar"),tx=document.getElementById("commTxt");
-  if(!bar||!tx)return;tx.textContent=commDisplay(text);bar.classList.remove("hidden");
+  if(!bar||!tx)return;tx.textContent=commDisplay(text).replace(/\boh and (\d)\b/gi,"0-$1").replace(/\b(\d) and oh\b/gi,"$1-0").replace(/\boh and oh\b/gi,"0-0"); /* fit97 念oh字幕顯示0-1 */bar.classList.remove("hidden");
   clearTimeout(bar._h);bar._h=setTimeout(()=>bar.classList.add("hidden"),ms||4200)}
 function commStop(){_commQ=[];_commBusy=false;clearTimeout(_commTimer);if(typeof comm85Stop==="function")comm85Stop();
   try{if(window.speechSynthesis)speechSynthesis.cancel()}catch(e){}
@@ -5598,7 +5634,7 @@ function commPump(){
   _commQ=_commQ.filter(q=>now-q.at<(q.prio>=3?6500:4200)); /* fit88 過期跳過,不念舊聞 */
   if(!_commQ.length)return;
   const item=_commQ.shift();
-  const wait=Math.max(item.delay||0, _commLastAt+650-now, 0);
+  const wait=Math.max(item.delay||0, _commLastAt+650-now, (window._umpLastAt||0)+950-now, 0); /* fit97 裁判喊完播報再講 */
   _commBusy=true;
   _commTimer=setTimeout(()=>{
     if(!commEnabled()){_commBusy=false;return}
@@ -5651,7 +5687,7 @@ function commDeviceSay(item,fin){
       const u=new SpeechSynthesisUtterance(commRealText(item.text)); /* fit94 裝置語音念真名,音標連字號會被逐字念 */
       if(_commVoice)u.voice=_commVoice;
       u.lang="en-US"; /* fit93 永遠en-US,不跟中文語音lang走 */
-      u.rate=1.12;u.pitch=0.92;u.volume=0.95;
+      const _exc=/!/.test(item.text);u.rate=_exc?1.22:1.05+((item.text.length%5)*0.03);u.pitch=_exc?1.08:0.9+((item.text.length%3)*0.05); /* fit97 語氣變化 */u.volume=0.95;
       u.onend=fin;u.onerror=fin;
       try{speechSynthesis.resume()}catch(e){}
       speechSynthesis.speak(u);
@@ -5702,11 +5738,11 @@ function commPlayResult(res,batterName){
     else if(/HOME RUN|HOMER/.test(label)||res.outcome==="HR")text="That ball is crushed! Home run! "+who+"!";
     else if(res.outcome==="3B"||/TRIPLE/.test(label))text=who+" legs out a triple!";
     else if(res.outcome==="2B"||/DOUBLE/.test(label)&&!/PLAY/.test(label))text=who+" rips a double.";
-    else if(res.outcome==="1B"||/BASE HIT|BUNT SINGLE/.test(label))text="Base hit for "+who+".";
+    else if(res.outcome==="1B"||/BASE HIT|BUNT SINGLE/.test(label))text=["Base hit for "+who+".",who+" rips a base hit.","Base hit! "+who+"."][Math.floor(Math.random()*3)]; /* fit97 多模板 */
     else if(/TRIPLE PLAY/.test(label))text="Triple play!";
     else if(/DOUBLE PLAY/.test(label))text="Double play! Grounds into two.";
-    else if(res.label==="K")text="Strike three! "+who+" is down on strikes.";
-    else if(/FLY OUT|LINE OUT|GROUND OUT|FOUL OUT|OUT/.test(label))text=who+" is retired.";
+    else if(res.label==="K")text=["Strike three! "+who+" is down on strikes.","Strike three! "+who+".",who+" is down on strikes."][Math.floor(Math.random()*3)];
+    else if(/FLY OUT|LINE OUT|GROUND OUT|FOUL OUT|OUT/.test(label))text=[who+" is retired.","Out in the "+"outfield. "+who+" is retired.",who+" is retired. "].slice(0,2)[Math.floor(Math.random()*2)];
     else if(/ERROR/.test(label))text="An error and "+who+" reaches base."; /* fit93 對得上預錄片段 */
     else if(runs>0)text=runs+" run"+(runs>1?"s":"")+" score.";
     if(text)commSay(text,prio,"play",500); /* fit88 一句約3秒內 */
@@ -5763,8 +5799,8 @@ const sfx={
   diamond:()=>{[784,988,1175,1568].forEach((f,i)=>setTimeout(()=>tone(f,.3,"triangle",.12),i*110))},
   umpStrike:(i)=>playUmp("strike",i),
   umpBall:(i)=>playUmp("ball",i),
-  safe:()=>{},umpStrike3:()=>{}, /* fit88 主審只喊strike/ball */
-  outCall:()=>{},
+  safe:(i)=>playUmp("safe",i),umpStrike3:(i)=>playUmp("strike3",i||1.2), /* fit97 主審喊基本判決 */
+  outCall:(i)=>playUmp("out",i),
   /* 拍頭盔/面罩：兩下清脆敲擊 */
   tapHelmet:()=>{[0,.42].forEach(d=>{
     burst({dur:.045,g:.32,type:"bandpass",f0:1750,f1:1100,q:2.4,atk:.001,delay:d});
@@ -5940,7 +5976,7 @@ $("#dailyBtn").addEventListener("click",()=>{
   S.dailyClaimed=true;S.dailyDate=new Date().toDateString();addStubs(1000,"每日登入獎勵");sfx.pack();scheduleSave();
   $("#dailyBtn").textContent="已領取 · 明天再來";$("#dailyBtn").disabled=true;
 });
-$("#top10").innerHTML=TOP10.map((p,i)=>'<div class="row"><span class="rk">'+(i+1)+'</span><span>'+p[0]+' <span class="tm">'+p[1]+'</span></span><span class="ovr">'+p[2]+'</span></div>').join("");
+$("#top10").innerHTML=TOP10.map((p,i)=>'<div class="row"><span class="rk">'+(i+1)+'</span><span>'+p[0]+' <span class="tm">'+p[1]+'</span></span><span class="ovr">'+Math.min(150,Math.round(p[2]*150/99))+'</span></div>').join("");
 </script>
 <script>
 /* ================= PLAY NOW ================= */
@@ -6047,19 +6083,26 @@ $("#saveImport").addEventListener("change",e=>{
 
 /* ================= CARD RENDER ================= */
 function initials(name){return name.replace(/[^A-Za-z ]/g,"").split(" ").filter(Boolean).slice(0,2).map(w=>w[0]).join("")||"★"}
+/* fit97 統一豪華卡:所有入口共用(vs對決卡同款翅膀/彩虹/評價左上/緞帶不擋頭/姓名襯底) */
+const PHOTO_ID={"Luis Arraez":650333,"Aaron Judge":592450,"Cody Bellinger":641355,"Ben Rice":700250,"Luis García Jr.":671277,"Spencer Jones":682987,"Anthony Volpe":683011,"Ryan McMahon":641857,"Austin Wells":669224,"Heliot Ramos":671218,"Jasson Domínguez":691176,"George Lombard Jr.":806146,"Giancarlo Stanton":519317,"Ali Sánchez":645305,"Max Fried":608331,"Cam Schlittler":693645,"Will Warren":701542,"Ryan Weathers":677960,"Gerrit Cole":543037,"David Bednar":670280,"Brent Headrick":687396,"Paul Blackburn":621112,"Jonathan Loáisiga":642528,"Tim Hill":657612,"Michael Rucker":621074,"Brent Suter":608718,"Dylan Beavers":687637,"Gunnar Henderson":683002,"Pete Alonso":624413,"Carlos Narváez":665966,"Samuel Basallo":694212,"Tyler O'Neill":641933,"Colton Cowser":681297,"Coby Mayo":691723,"Blaze Alexander":677942,"Jackson Holliday":702616,"Jeremiah Jackson":669236,"Luis Robert Jr.":673357,"Christian Encarnacion-Strand":687952,"Christian Franklin":681047,"Brandon Young":687064,"Freddy Peralta":642547,"Shane Baz":669358,"Kyle Bradish":680694,"Trey Gibson":694346,"Rico Garcia":670329,"Yennier Cano":666974,"Grant Wolfram":664991,"Ryan Helsley":664854,"Alex Hoppe":695380,"Cam Sanders":676742,"Anthony Nunez":689296,"Roman Anthony":701350,"Trevor Story":596115,"Adley Rutschman":668939,"Willson Contreras":575929,"Caleb Durbin":702332,"Wilyer Abreu":677800,"Jake Bauers":641343,"Nick Sogard":686765,"Ceddanne Rafaela":678882,"Andruw Monasterio":655316,"Curtis Mead":678554,"Nick Fortes":663743,"Masataka Yoshida":807799,"Mickey Gasper":681508,"Garrett Crochet":676979,"Ranger Suarez":624133,"Payton Tolle":801139,"Jake Bennett":687562,"Aaron Civale":650644,"Aroldis Chapman":547973,"Garrett Whitlock":676477,"Erik Miller":669062,"Tyron Guerrero":594027,"Justin Slaten":686580,"Greg Weissert":669711,"Jovani Morán":663558,"Yandy Díaz":650490,"Ryan Vilade":668723,"Jonathan Aranda":666018,"Junior Caminero":691406,"Ben Williamson":810938,"Jonny DeLuca":676356,"Chandler Simpson":802415,"Liam Hicks":689414,"Carson Williams":700246,"Taylor Walls":670764,"Richie Palacios":680700,"Victor Mesa Jr.":683748,"Christian Koss":683766,"Kenny Piper":700652,"Drew Rasmussen":656876,"Jeffrey Springs":605488,"Shane McClanahan":663556,"Griffin Jax":643377,"Matthew Boyd":571510,"Bryan Baker":641329,"Kevin Kelly":687330,"Garrett Cleavinger":664076,"Cam Booser":592155,"Casey Legumina":668984,"Mason Englert":669438,"Tyler Wells":669330,"Brett Bateman":703520,"Nathan Lukes":664770,"Vladimir Guerrero Jr.":665489,"Addison Barger":680718,"Alejandro Kirk":672386,"Jazz Chisholm Jr.":665862,"Kazuma Okamoto":672960,"Ernie Clement":676391,"Andrés Giménez":665926,"Brandon Valenzuela":678218,"Josh Smith":669701,"Yohendrick Piñango":682818,"Charles McAdoo":807727,"Sean Keys":815873,"Dylan Cease":656302,"José Soriano":667755,"Trey Yesavage":702056,"Spencer Arrighetti":681293,"Braydon Fisher":680755,"Louis Varland":686973,"Tyler Rogers":643511,"Adrian Morejon":670970,"Carson Seymour":693313,"Brendon Little":663893,"Chad Dallas":689149,"Mason Fluharty":689254,"Chase Meidroth":805367,"Colson Montgomery":695657,"Miguel Vargas":678246,"Andrew Benintendi":643217,"Sam Antonacci":803011,"Munetaka Murakami":808959,"Braden Montgomery":695731,"Edgar Quero":700337,"Tristan Peters":671976,"Tyrone Taylor":621438,"Luisangel Acuña":682668,"Brenton Doyle":686668,"Drew Romo":691011,"Graham Pauley":688363,"Shane Smith":681343,"Nick Martinez":607259,"Anthony Kay":641743,"Dustin May":669160,"Sean Burke":680732,"Grant Taylor":691799,"Jordan Hicks":663855,"Huascar Brazobán":623211,"Chris Murphy":669684,"Hagen Smith":696146,"Tyler Davis":699823,"Tyler Schweitzer":805326,"Steven Kwan":680757,"Chase DeLauter":800050,"José Ramírez":608070,"Kyle Manzardo":700932,"Patrick Bailey":672275,"CJ Kayfus":692216,"Jo Adell":666176,"Milan Tolentino":675455,"Brayan Rocchio":677587,"Travis Bazzana":683953,"Angel Martínez":682657,"Daniel Schneemann":682177,"Petey Halpin":690984,"Cooper Ingle":694876,"Tanner Bibee":676440,"Parker Messick":800048,"Gavin Williams":668909,"Foster Griffin":656492,"Joey Cantillo":676282,"Cade Smith":671922,"Hunter Gaddis":683769,"Erik Sabrowski":681870,"Tim Herrin":682120,"Colin Holderman":670059,"Craig Yoho":684974,"Matt Festa":670036,"Kerry Carpenter":681481,"Hao-Yu Lee":701678,"Colt Keith":690993,"Riley Greene":682985,"Spencer Torkelson":679529,"Kevin McGonigle":805808,"Dillon Dingler":693307,"Parker Meadows":678009,"Javier Báez":595879,"Zach McKinstry":656716,"Max Clark":703601,"Wenceel Pérez":672761,"Ha-Seong Kim":673490,"Eduardo Valencia":680664,"Troy Melton":675512,"Kevin Gausman":592332,"Framber Valdez":664285,"Keider Montero":672456,"Drew Anderson":623454,"Emilio Pagán":641941,"Tyler Holton":663947,"Kyle Finnegan":640448,"Drew Sommers":805427,"Will Vest":676684,"Enmanuel De Jesus":646241,"Jacob Waguespack":621097,"Alec Bohm":664761,"Bobby Witt Jr.":677951,"Jac Caglianone":695506,"Salvador Perez":521692,"Vinnie Pasquantino":686469,"Michael Massey":686681,"Myles Straw":664702,"Isaac Collins":686555,"Carter Jensen":695600,"Nick Loftin":679845,"John Rave":670231,"Tyler Tolbert":686475,"Matthew Lugo":683090,"Jack Brannigan":687394,"Cole Ragans":666142,"Michael Wacha":608379,"Seth Lugo":607625,"Noah Cameron":702070,"Bryce Miller":682243,"Lucas Erceg":668674,"José A. Ferrer":678606,"Steven Cruz":674444,"Nate Pearson":663878,"Craig Kimbrel":518886,"Jose Cuas":621016,"Caleb Thielbar":573204,"Austin Martin":668885,"Byron Buxton":621439,"Luke Keaschall":807712,"Ryan Jeffers":680777,"Kody Clemens":665019,"Alan Roden":702176,"Victor Caratini":605170,"Ryan Fitzgerald":680837,"Brooks Lee":686797,"Ryan Kreidler":668952,"Edmundo Sosa":624641,"Kaelen Culpepper":701785,"Walker Jenkins":805805,"Emmanuel Rodriguez":691181,"Joe Ryan":657746,"Taj Bradley":671737,"Sonny Gray":543243,"Zebby Matthews":805673,"Connor Prielipp":687570,"Yoendrys Gómez":672782,"Andrew Morris":702193,"Jeff Hoffman":656546,"Kody Funderburk":681892,"Kevin Ginkel":656464,"Tommy Nance":667297,"Steven Okert":595345,"Jose Altuve":514888,"Yordan Alvarez":670541,"Isaac Paredes":670623,"Jeremy Peña":665161,"Brice Matthews":694728,"Cam Smith":701358,"Christian Walker":572233,"Yainer Diaz":673237,"Zach Dezenzo":701305,"Jorge Barrosa":678489,"Nick Allen":669397,"Carlos Correa":621043,"Lucas Spence":828599,"César Salazar":663967,"Hunter Brown":686613,"Peter Lambert":663567,"Mike Burrows":681347,"Tatsuya Imai":837227,"Cristian Javier":664299,"Josh Hader":623352,"Bryan King":687911,"AJ Blubaugh":805123,"Bennett Sousa":656986,"Ronel Blanco":669854,"Miguel Ullola":699044,"Ethan Pecko":814490,"Zach Neto":687263,"Mike Trout":545361,"Nolan Schanuel":694384,"Moisés Ballesteros":694208,"Wade Meckler":685133,"Denzer Guzman":694203,"Josh Lowe":666139,"Vaughn Grissom":687093,"Oswald Peraza":672724,"Jose Siri":642350,"Tyler Heineman":623168,"Christian Moore":695681,"Bryce Teodosio":669326,"Gustavo Campero":672569,"Walbert Ureña":700712,"Reid Detmers":672282,"Grayson Rodriguez":680570,"Ryan Johnson":696270,"Yusei Kikuchi":579328,"Ben Joyce":690829,"Sam Bachman":696147,"Ryan Watson":670245,"Tayler Saucedo":642048,"José Fermin":665877,"Samy Natera Jr.":696519,"Mitch Farris":815083,"Nick Kurtz":701762,"Shea Langeliers":669127,"Tyler Soderstrom":691016,"Henry Bolte":703607,"Jacob Wilson":805779,"Lawrence Butler":671732,"Max Muncy":571970,"Donovan Walton":622268,"Denzel Clarke":672016,"Zack Gelof":680869,"Alika Williams":675961,"Brent Rooker":667670,"Tommy White":695720,"Cole Conn":813833,"Luis Severino":622663,"J.T. Ginn":669372,"Jacob Lopez":682052,"Gage Jump":695611,"Jack Perkins":678022,"Hogan Harris":663687,"Elvis Alvarado":665660,"Luis Medina":665622,"Justin Sterner":686993,"Hunter Bigge":685801,"Chris Roycroft":688297,"Mason Barnett":686930,"Brendan Donovan":680977,"Cal Raleigh":663728,"Julio Rodríguez":677594,"Josh Naylor":647304,"Grant McCray":687529,"Lazaro Montes":703155,"Dominic Canzone":686527,"Cole Young":702284,"José Caballero":676609,"Maikel Garcia":672580,"Colt Emerson":806068,"Leo Rivas":660844,"Jhonny Pereda":640902,"Brock Rodden":801126,"Logan Gilbert":669302,"George Kirby":669923,"Bryan Woo":693433,"Emerson Hancock":676106,"Kade Anderson":807739,"Andrés Muñoz":662253,"Eduard Bazardo":660825,"Gabe Speier":642100,"Isaac Mattson":676755,"Matt Brash":666374,"Cooper Criswell":681867,"Seranthony Domínguez":622554,"Brandon Nimmo":607043,"Wyatt Langford":694671,"Corey Seager":608369,"Jake Burger":669394,"Ezequiel Duran":677649,"Josh Jung":673962,"Justin Foscue":679822,"Danny Jansen":643376,"Alejandro Osuna":696030,"Cedric Mullins":656775,"Evan Carter":694497,"Luke Raley":670042,"Logan O'Hoppe":681351,"Cody Freeman":683227,"Nathan Eovaldi":543135,"MacKenzie Gore":669022,"Shota Imanaga":684007,"Jacob deGrom":594798,"Kumar Rocker":677958,"Jacob Latz":656641,"Chase Silseth":681217,"Cole Winn":668390,"Robby Ahlstrom":695239,"Adam Macko":671936,"Robert Garcia":676395,"Peyton Gray":682608,"Ronald Acuña Jr.":660670,"Drake Baldwin":686948,"Ozzie Albies":645277,"Matt Olson":621566,"Austin Riley":663586,"Mike Yastrzemski":573262,"Mauricio Dubón":643289,"Sean Murphy":669221,"Michael Harris II":671739,"José Tena":677588,"Jim Jarvis":805347,"Brewer Hicklen":676551,"Brett Wisely":689172,"Jurickson Profar":595777,"Chris Sale":519242,"Grant Holmes":656550,"Tyler Mahle":641816,"Bryce Elder":693821,"Reynaldo López":625643,"Robert Suarez":663158,"Dylan Lee":669276,"Didier Fuentes":800311,"Evan Phillips":623465,"Mitchell Parker":680730,"Victor Mederos":682989,"Dylan Dodd":689266,"Kyle Stowers":669065,"Agustín Ramírez":682663,"Jakob Marsee":805300,"Otto Lopez":672640,"Griffin Conine":665052,"Heriberto Hernández":681715,"Xavier Edwards":669364,"Owen Caissie":683357,"Javier Sanoja":691594,"Ildemaro Vargas":545121,"Joe Mack":691788,"Randal Grichuk":545341,"Gary Sánchez":596142,"Esteury Ruiz":665923,"Sandy Alcantara":645261,"Eury Pérez":691587,"Janson Junk":676083,"Tyler Phillips":663969,"Max Meyer":676974,"Victor Vodnik":680767,"Michael Petersen":656848,"Calvin Faucher":676534,"Anthony Bender":669622,"Andrew Nardi":677053,"Josh Ekness":694795,"Cade Gibson":806188,"Francisco Lindor":596019,"Juan Soto":665742,"Bo Bichette":666182,"Jorge Polanco":593871,"A.J. Ewing":805999,"Brett Baty":683146,"Marcus Semien":543760,"Carson Benge":701807,"Francisco Alvarez":682626,"Paul Goldschmidt":502671,"Jared Young":676724,"Mark Vientos":668901,"Luis Torrens":620443,"Ronny Mauricio":677595,"Tarik Skubal":669373,"Nolan McLean":690997,"Christian Scott":681035,"Sean Manaea":640455,"Zac Thornton":804267,"Devin Williams":642207,"Alex Vesia":681911,"Gus Varland":681402,"Nate Lavender":681320,"Daniel Duarte":650960,"Cionel Pérez":672335,"Tobias Myers":668964,"Trea Turner":607208,"Kyle Schwarber":656941,"Bryce Harper":547180,"Shay Whitcomb":694376,"Bryson Stott":681082,"Daulton Varsho":662139,"Brandon Marsh":669016,"J.T. Realmuto":592663,"Justin Crawford":702222,"Gleyber Torres":650402,"Derek Hill":656537,"Ramón Laureano":657656,"Colby Thomas":687515,"Rafael Marchán":665561,"Cristopher Sánchez":650911,"Aaron Nola":605400,"Jesús Luzardo":666200,"Zack Wheeler":554430,"Andrew Painter":691725,"Jhoan Duran":661395,"Orion Kerkering":689147,"Jonathan Bowlan":680742,"Brad Keller":641745,"Caleb Kilian":668873,"Alex McFarlane":686934,"Tim Mayza":641835,"James Wood":695578,"Andrés Chaparro":665953,"Brady House":691781,"Daylen Lile":695734,"Dylan Crews":686611,"CJ Abrams":682928,"Nasim Nuñez":683083,"Keibert Ruiz":660688,"Jacob Young":696285,"Jorbit Vivas":678391,"Drew Millas":686452,"Abimelec Ortiz":694673,"Harry Ford":695670,"Yohandy Morales":691002,"Cade Cavalli":676917,"Jake Irvin":663623,"Connelly Early":813349,"Andrew Alvarez":674841,"Nick Pivetta":601713,"Clayton Beeter":690925,"Orlando Ribalta":687377,"Brad Lord":695418,"Erik Tolman":680899,"Jake Bird":656234,"Yovanny Cruz":672442,"Will Dion":702021,"Michael Busch":683737,"Alex Bregman":608324,"Miguel Amaya":665804,"Pete Crow-Armstrong":691718,"Nico Hoerner":663538,"Joey Bart":663698,"Kevin Alcántara":682634,"Dansby Swanson":621020,"Matt Shaw":807713,"Pedro Ramírez":699393,"BJ Murray Jr.":681230,"James Triantos":701649,"Teruaki Sato":831664,"Trevor Rogers":669432,"Edward Cabrera":665795,"Javier Assad":665871,"Ben Brown":676962,"Ryan Zeferjahn":666171,"Jacob Webb":657097,"Ryan Rolison":669020,"Eric Orze":679358,"Daniel Palencia":694037,"Phil Maton":664208,"Tyler Ferguson":621053,"Ryan Yarbrough":642232,"JJ Bleday":668709,"Matt McLain":680574,"Elly De La Cruz":682829,"Sal Stewart":701398,"Dane Myers":667472,"Spencer Steer":668715,"Tyler Stephenson":663886,"Noelvi Marte":682622,"Ke'Bryan Hayes":663647,"Edwin Arroyo":695490,"Jose Trevino":624431,"Blake Dunn":694362,"Héctor Rodríguez":699302,"Juan Brito":682877,"Andrew Abbott":671096,"Chase Burns":695505,"Rhett Lowder":695076,"Nick Lodolo":666157,"Brandon Williamson":682227,"Tony Santillan":663574,"Enyel De Los Santos":660853,"Cole Sulser":642121,"Jimmy Herget":623474,"Graham Ashcraft":668933,"Julian Garcia":670062,"Tejay Antone":622088,"Brice Turang":668930,"William Contreras":661388,"Christian Yelich":592885,"Andrew Vaughn":683734,"Jackson Chourio":694192,"Sal Frelick":686217,"David Hamilton":666152,"Garrett Mitchell":669003,"Joey Ortiz":687401,"Cooper Pratt":806198,"Luis Lara":800325,"Brandon Lockridge":663604,"Bo Naylor":666310,"Jeferson Quero":691620,"Jacob Misiorowski":694819,"Kyle Harrison":690986,"Michael Soroka":647336,"Robert Gasser":688107,"Shane Drohan":675660,"Trevor Megill":656730,"Abner Uribe":682842,"Aaron Ashby":676879,"Antonio Senzatela":622608,"Ryan Walker":676254,"DL Hall":669084,"Chad Patrick":694477,"Oneil Cruz":665833,"Jake Mangum":663968,"Bryan Reynolds":668804,"Konnor Griffin":804606,"Ryan O'Hearn":656811,"Jared Triolo":669707,"Spencer Horwitz":687462,"Nick Gonzales":693304,"Connor Wong":657136,"Tim Tawa":694374,"Esmerlyn Valdez":699013,"Jacob Gonzalez":694378,"Rafael Flores Jr.":804668,"Endy Rodríguez":682848,"Paul Skenes":694973,"Bubba Chandler":696149,"Braxton Ashcraft":677952,"Mitch Keller":656605,"Jared Jones":683003,"Mason Montgomery":682254,"Luke Weaver":596133,"Yohan Ramírez":670990,"Wilber Dotel":696062,"Nolan Hoffman":676510,"Brandon Eisert":685126,"Evan Sisk":681895,"JJ Wetherholt":802139,"Iván Herrera":671056,"Alec Burleson":676475,"Masyn Winn":691026,"Blaze Jordan":691458,"Jordan Walker":691023,"Nathan Church":701675,"Pedro Pagés":686780,"Victor Scott II":687363,"José Fermín":665877,"Bryan Torres":663494,"Thomas Saggese":695336,"Jimmy Crooks":699625,"Everson Pereira":677592,"Matthew Liberatore":669461,"Michael McGreevy":700241,"Kyle Leahy":681517,"Andre Pallante":669467,"Griffin Canning":656288,"Riley O'Brien":676617,"George Soriano":666277,"Pete Fairbanks":664126,"Justin Bruihl":677865,"Matt Svanson":694335,"Luis Gastelum":703725,"Gordon Graceffo":700669,"Ketel Marte":606466,"Corbin Carroll":682998,"Geraldo Perdomo":672695,"Gabriel Moreno":672515,"Nolan Arenado":571448,"Ryan Waldschmidt":814439,"Jordan Lawlar":691783,"Jose Fernandez":699912,"LuJames Groover":694410,"Lars Nootbaar":663457,"Henry Davis":680779,"Adrian Del Castillo":680728,"Tommy Troy":694371,"Cristofer Torin":800198,"Eduardo Rodriguez":593958,"Merrill Kelly":518876,"Brandon Pfaadt":694297,"Ryne Nelson":669194,"Mitch Bratt":683352,"Brandyn Garcia":805299,"Juan Morillo":666661,"Justin Martinez":679885,"Kohl Drake":684442,"Drey Jameson":686753,"Gerardo Carrillo":672629,"Jose Cabrera":703615,"Jake McCarthy":664983,"Hunter Goodman":696100,"Willi Castro":650489,"Ezequiel Tovar":678662,"TJ Rumfield":681198,"Troy Johnston":687859,"Cole Carrigg":694249,"Mickey Moniak":666160,"Kyle Karros":691720,"Connor Norby":681393,"Brett Sullivan":664954,"Jordan Beck":687597,"Adael Amador":691182,"Braxton Fulford":690924,"David Peterson":656849,"Davis Martin":663436,"Luis Castillo":622491,"Ryan Feltner":663372,"Patrick Sandoval":663776,"Juan Mejia":675848,"Brennan Bernardino":657514,"Jaden Hill":677955,"Chase Dollander":801403,"Mason Adams":690279,"Nick Frasso":693308,"Zach Agnos":688642,"Shohei Ohtani":660271,"Kyle Tucker":663656,"Mookie Betts":605141,"Freddie Freeman":518692,"Will Smith":669257,"Teoscar Hernández":606192,"Andy Pages":681624,"Tommy Edman":669242,"Royce Lewis":668904,"Alex Freeland":690976,"Dalton Rushing":687221,"Hunter Feduccia":676439,"Alex Call":669743,"Yoshinobu Yamamoto":808967,"Roki Sasaki":808963,"Justin Wrobleski":680736,"Emmet Sheehan":686218,"Clay Holmes":605280,"Tanner Scott":656945,"Will Klein":694361,"Jack Dreyer":676263,"Kyle Hurt":669165,"Brock Stewart":592779,"Edwin Díaz":621242,"Edgardo Henriquez":683618,"Fernando Tatis Jr.":665487,"Xander Bogaerts":593428,"Manny Machado":592518,"Jackson Merrill":701538,"Seiya Suzuki":673548,"Ty France":664034,"Will Wagner":695238,"Freddy Fermin":666023,"Jake Cronenworth":630105,"Jarren Duran":680776,"Gavin Sheets":657757,"Luis Campusano":669134,"Samad Taylor":669392,"Sung-Mun Song":823550,"Michael King":650633,"Randy Vásquez":681190,"Shane Bieber":669456,"Wandy Peralta":593974,"Bradgley Rodriguez":699134,"Mason Miller":695243,"Bryan Abreu":650556,"JoJo Romero":668941,"Jeremiah Estrada":669093,"Kyle Hart":606996,"David Morgan":688158,"Yuki Matsui":673513,"Marcelo Mayer":691785,"Matt Chapman":656305,"Rafael Devers":646240,"Willy Adames":642715,"Jung Hoo Lee":808982,"Drew Cavanaugh":701852,"Casey Schmitt":669477,"Drew Gilbert":687551,"Harrison Bader":664056,"Bryce Eldridge":805811,"Jonah Cox":813841,"Daniel Susac":691740,"Turner Hill":806367,"Jesus Rodriguez":683679,"Logan Webb":657277,"Landen Roupp":694738,"Adrian Houser":605288,"Trevor McDonald":686790,"Blade Tidwell":694918,"Kenley Jansen":445276,"Keaton Winn":676775,"Dylan Smith":681916,"Sam Hentges":656529,"Trent Harris":805345,"Anthony Molina":683627,"Camilo Doval":666808,"Albert Pujols":405395,"Brooks Baldwin":681460,"Tyler Freeman":671289,"Kyle Isbel":664728,"Drew Waters":671221,"Roy Campanella":111915,"Andruw Jones":116662,"Félix Hernández":433587,"Dustin Pedroia":456030,"Satchel Paige":120181,"Josh Gibson":492568,"Cool Papa Bell":492555,"Monte Irvin":116403,"Hank Aaron":110001,"Babe Ruth":121578,"Willie Mays":118495,"Ted Williams":124341,"Barry Bonds":111188,"Mickey Mantle":118258,"Ty Cobb":112431,"Ken Griffey Jr.":115135,"Roberto Clemente":112391,"Hiromi Itoh":808955,"Tomoyuki Sugano":608372,"Kaima Taira":838343,"Carlos Santana":467793,"Amed Rosario":642708,"Johan Rojas":679032,"Sandy Alcántara":645261,"Cristopher Sanchez":650911,"Brayan Bello":678394,"Carlos Estévez":608032,"Gregory Soto":642397,"Stuart Fairchild":656413,"Jahmai Jones":663330,"Dane Dunning":641540,"Randy Arozarena":668227,"Rowdy Tellez":642133,"Ramón Urías":602104,"Alek Thomas":677950,"Joey Meneses":608841,"Luis Urías":649966,"Jared Serna":691858,"Taijuan Walker":592836,"José Urquidy":664353,"Gerardo Reyes":622103,"Eugenio Suárez":553993,"Pablo López":641154,"Ranger Suárez":624133,"Eduardo Rodríguez":593958,"Germán Márquez":608566,"José Alvarado":621237,"Angel Zerpa":672582,"José Buttó":676130,"Eddie Rosario":592696,"Emmanuel Rivera":656896,"MJ Melendez":669004,"Christian Vázquez":543877,"Martín Maldonado":455117,"Orlando Arcia":606115,"Carlos Cortes":666126,"Vimael Machín":605353,"Elmer Rodríguez":695684,"José De León":592254,"Fernando Cruz":518585,"Jorge Lopez":605347,"Yacksel Ríos":605441,"Lyle Lin":670076};
+function cardArtHTML(pl,team,isP){const tp=(window.__titlePhotos||[]).find(x=>x.name.replace(/^#\d+\s+/,"")===pl.name.toUpperCase());const ini=pl.name.split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();const bg='<div class="initBg" style="background:linear-gradient(160deg,'+(team?team.c1:"#1b2f52")+',#081426)">'+ini+'</div>';if(tp)return bg+'<img src="'+tp.src+'" alt="">';const id=PHOTO_ID[pl.name];if(!id)return bg;return bg+'<img src="https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:67:current.png/w_426,q_auto:best/v1/people/'+id+'/headshot/67/current" alt="" onerror="this.remove()">'}
+function luxCardHTML(pl,team,isP,size,meta){
+  const covr=cardOVR(pl.ovr),tt=vsTier(covr),tier=tt[0],stars=tt[1],rows=vsRows(pl,isP);
+  const photo=(window.__titlePhotos||[]).find(x=>x.name.replace(/^#\d+\s+/,"")===pl.name.toUpperCase());
+  const art=cardArtHTML(pl,team,isP);
+  return '<div class="luxWrap '+size+'">'+(tier==="SS"?vsWingSVG("l")+vsWingSVG("r"):"")+
+   '<div class="vsCard t-'+tier+'" style="--tc1:'+(team?team.c1:"#1b2f52")+'"><div class="in">'+
+   '<div class="art">'+art+'<div class="shine"></div><div class="ovrBox"><div class="ovr">'+covr+'</div><span class="pos">'+(pl.pos||(isP?"SP":"DH"))+'</span></div>'+
+   '<div class="ribbon"></div><div class="tier">'+tier+'</div></div>'+
+   '<div class="nameBar"><div class="nm'+(pl.name.length>22?' xlong':pl.name.length>16?' long':'')+'">'+pl.name+'</div><div class="tm">'+meta+'</div></div>'+
+   '<div class="stars">'+"★".repeat(stars)+'</div>'+
+   '<div class="attrs">'+rows.map(r=>'<div><b>'+r[1]+'</b><span>'+r[0]+'</span></div>').join("")+'</div>'+
+   '</div></div></div>';
+}
 function cardHTML(c,extra){
-  const t=teamByAbbr(c.team),r=rarity(c.ovr);
-  const _ca=v=>clamp(Math.round(v*150/99),1,150);
-  const con=_ca(clamp(c.ovr+((hash(c.name)%9)-4),40,99)),pow=_ca(clamp(c.ovr+((hash(c.name+"p")%11)-5),40,99)),
-        spd=clamp(c.ovr+((hash(c.name+"s")%13)-7),35,99),fld=_ca(clamp(c.ovr+((hash(c.name+"f")%9)-4),40,99));
-  const isP=isPitcherCard(c);
-  return '<div class="pcard r-'+r+'" data-cardid="'+c.id+'" title="點看球員卡">'+'<div class="top"><div class="ovr">'+clamp(Math.round(c.ovr*150/99),1,150)+'</div><div class="pos">'+c.pos+'</div></div>'+
-    '<div class="face"><div class="init" style="background:linear-gradient(150deg,'+(t?t.c1:"#123")+',#0a1830)">'+initials(c.name)+'</div></div>'+
-    '<div class="name">'+c.name+'</div><div class="meta">'+(t?t.name:c.team)+' · '+RARITY_ZH[r]+(S.collection[c.id]>1?' · ×'+S.collection[c.id]:'')+'</div>'+
-    '<div class="attrs">'+(isP
-      ?'<div><b>'+pow+'</b><span>H/9</span></div><div><b>'+con+'</b><span>K/9</span></div><div><b>'+fld+'</b><span>CTRL</span></div><div><b>'+spd+'</b><span>VEL</span></div>'
-      :'<div><b>'+con+'</b><span>CON</span></div><div><b>'+pow+'</b><span>PWR</span></div><div><b>'+spd+'</b><span>SPD</span></div><div><b>'+fld+'</b><span>FLD</span></div>')+
-    '</div><div class="series">'+c.series.toUpperCase()+'</div>'+(extra||"")+'</div>';
+  const t=teamByAbbr(c.team),isP=isPitcherCard(c);
+  const meta=(t?t.abbr:c.team)+' · '+(c.series||"Live Series").toUpperCase()+(S.collection[c.id]>1?' · ×'+S.collection[c.id]:'');
+  return '<div class="pcard lux" data-cardid="'+c.id+'" title="點看球員卡">'+luxCardHTML(c,t,isP,"sm",meta)+(extra||"")+'</div>';
 }
 
 /* 球員大卡：形象用球隊色剪影+背號（非照片），屬性照 playerAttrs/投手換算 */
@@ -6073,23 +6116,16 @@ function cardSilhouette(isP,c1,c2,num){
     '<rect x="8" y="8" width="104" height="110" rx="10" fill="none" stroke="'+c2+'" stroke-opacity=".35" stroke-width="2"/></svg>';
 }
 function showPlayerCard(o){
-  const t=teamByAbbr(o.team),r=rarity(o.ovr),isP=o.isPitcher||/SP|RP|CP|^P$/.test(o.pos||"");
-  const a=playerAttrs({name:o.name,ovr:o.ovr,attrs:o.attrs});
-  const h=hash(o.name);
-  const rows=isP?[
-    ["H/9",clamp(o.ovr+((h>>>3)%11)-5,40,99)],["K/9",clamp(o.ovr+((h>>>6)%13)-6,40,99)],
-    ["BB/9",clamp(o.ovr+((h>>>9)%11)-5,40,99)],["HR/9",clamp(o.ovr+((h>>>12)%11)-5,40,99)],
-    ["CTRL",clamp(o.ovr+((h>>>15)%9)-4,40,99)],["VEL",o.velo||clamp(88+Math.round((o.ovr-80)*.5),82,102)]]
-   :[["CON",a.con],["POW",a.pow],["VIS",a.vis],["SPD",a.spd],["FLD",a.fld],["ARM",a.arm]];
-  $("#cardVisual").innerHTML='<div class="bigCard r-'+r+'" style="background:linear-gradient(165deg,'+(t?t.c1:"#1b2f52")+',#0a1830 74%)">'+
-    '<div class="bcTop"><div class="bcOvr">'+o.ovr+'</div><div class="bcPos">'+(o.pos||"")+'</div></div>'+
-    '<div class="bcArt">'+cardSilhouette(isP,t?t.c1:"#2563eb",t?t.c2:"#f5c542",o.num)+'</div>'+
-    '<div class="bcName">'+o.name+'</div>'+
-    '<div class="bcMeta">'+(t?t.name:(o.team||""))+(o.num!=null?" · #"+o.num:"")+' · '+RARITY_ZH[r]+'</div>'+
-    '<div class="bcSeries">'+(o.series||"LIVE SERIES").toUpperCase()+'</div></div>';
-  $("#cardAttrs").innerHTML='<h3>'+o.name+' <span class="mut small">'+(o.pos||"")+' · '+(o.team||"")+' · '+o.ovr+' OVR</span></h3>'+
-    rows.map(([k,v])=>'<div class="attrRow"><span>'+k+'</span><span class="av">'+v+'</span>'+
-      '<span class="attrBar"><i class="'+(v>=88?"hot":"")+'" style="width:'+clamp(isP&&k==="VEL"?(v-75)*4:v,4,100)+'%"></i></span></div>').join("")+
+  const t=teamByAbbr(o.team),isP=o.isPitcher||/SP|RP|CP|^P$/.test(o.pos||"");
+  const covr=cardOVR(o.ovr),rows=vsRows(o,isP);
+  const meta=(t?t.name:(o.team||""))+(o.num!=null?" · #"+o.num:"")+' · '+(o.series||"LIVE SERIES").toUpperCase();
+  $("#cardVisual").innerHTML=luxCardHTML(o,t,isP,"lg",meta);
+  $("#cardAttrs").innerHTML='<h3>'+o.name+' <span class="mut small">'+(o.pos||"")+' · '+(o.team||"")+' · '+covr+' OVR</span></h3>'+
+    rows.map(function(rw){const k=rw[0],v=rw[1];
+      const w=k==="VEL"?clamp((v-75)*4,4,100):(k==="SPD"||k==="STL")?clamp(v,4,100):clamp(v/150*100,4,100);
+      const hot=(k==="SPD"||k==="STL")?v>=88:v>=130;
+      return '<div class="attrRow"><span>'+k+'</span><span class="av">'+v+'</span>'+
+      '<span class="attrBar"><i class="'+(hot?"hot":"")+'" style="width:'+w+'%"></i></span></div>'}).join("")+
     (o.pitches?'<p class="small mut" style="line-height:1.6;margin:10px 0 0">球種：'+o.pitches+'</p>':"")+
     (o.note?'<p class="small mut" style="line-height:1.6;margin:8px 0 0">'+o.note+'</p>':"")+
     '<div style="flex:1"></div><button class="btn primary" id="cardCloseBtn" style="align-self:flex-end">關閉</button>';
@@ -6203,7 +6239,7 @@ function renderSquad(){
   }
   $("#dd-squad").innerHTML=
    '<div class="card ddHead">'+
-   '<div><div class="tiny mut" style="font-weight:800;letter-spacing:.2em">TEAM OVR</div><div class="ovrBig">'+ovr+'</div></div>'+
+   '<div><div class="tiny mut" style="font-weight:800;letter-spacing:.2em">TEAM OVR</div><div class="ovrBig">'+cardOVR(ovr)+'</div></div>'+
    '<div style="flex:1;min-width:180px"><div class="cond" style="font-size:23px;font-weight:700">MY SQUAD 我的夢幻隊</div>'+
    '<div class="small mut">點打線球員換人（下一步選板凳）· 板凳 '+bench.length+' 人 · Parallel XP 上場累積。</div></div>'+
    '<button class="btn primary" onclick="ddPlayCpu()">用這隊開打</button></div>'+
@@ -8988,8 +9024,8 @@ function syncHUD(){
    const _disp=(_p.name.length>15&&_parts.length>1)?(_parts[0][0]+". "+_parts.slice(1).join(" ")).toUpperCase():_p.name.toUpperCase();
    _pr.textContent="P  "+_disp;_pr.title=_p.name;
    const _len=_pr.textContent.length;
-   _pr.style.fontSize=(_showing&&_len>16)?"11px":(_len>19?"10.5px":_len>16?"11.5px":"");
-   _pr.style.letterSpacing=(_showing||_len>16)?"0":"";}
+   _pr.style.fontSize=""; /* fit97 固定字體,球速顯示不縮放 */
+   _pr.style.letterSpacing="";}
   {const _sv=G.sbVelo,_rem=_sv?_sv.until-nowG():0;
    const _show=_sv&&_rem>0&&G.phase!=="field"; /* fit64:球到本壘才顯示,守備不掛 */
    const _op=_rem<450?Math.max(0,_rem/450):1;
@@ -10322,7 +10358,7 @@ function afterCalledPitch(){
   nextPitch(700); /* fit79 */
 }
 function strikeout(swinging){
-  /* fit88 定版:主審只喊好壞球,三振由播報主播喊(endPA->commPlayResult K) */
+  sfx.umpStrike3(); /* fit97 主審喊strike three */
   const b=curBatter();
   recordBatLine(b,{pa:1,ab:1,k:1});
   curPitcher().k=(curPitcher().k||0)+1;
@@ -10449,13 +10485,13 @@ function vsRows(pl,isP){
 function vsCardHTML(pl,team,isP,cls,from){
  const covr=cardOVR(pl.ovr),[tier,stars]=vsTier(covr),rows=vsRows(pl,isP);
  const photo=(window.__titlePhotos||[]).find(x=>x.name.replace(/^#\d+\s+/,"")===pl.name.toUpperCase());
- const art=photo?'<img src="'+photo.src+'" alt="">':cardSilhouette(isP,team?team.c1:"#2563eb",team?team.c2:"#f5c542",pl.num);
+ const art=cardArtHTML(pl,team,isP);
  const pos=isP?(pl.pos||"SP"):(pl.pos||"DH");
  const card='<div class="vsCardWrap '+cls+' '+from+'">'+(tier==="SS"?vsWingSVG("l")+vsWingSVG("r"):"")+
   '<div class="vsCard t-'+tier+'" style="--tc1:'+(team?team.c1:"#1b2f52")+'"><div class="in">'+
   '<div class="art">'+art+'<div class="shine"></div><div class="ovrBox"><div class="ovr">'+covr+'</div><span class="pos">'+pos+'</span></div>'+
   '<div class="ribbon"></div><div class="tier">'+tier+'</div></div>'+
-  '<div class="nameBar"><div class="nm">'+pl.name+'</div><div class="tm">'+(team?team.abbr+" · ":"")+(pl.num!=null?"#"+pl.num+" · ":"")+(isP?"PITCHER":"BATTER")+'</div></div>'+
+  '<div class="nameBar"><div class="nm'+(pl.name.length>22?' xlong':pl.name.length>16?' long':'')+'">'+pl.name+'</div><div class="tm">'+(team?team.abbr+" · ":"")+(pl.num!=null?"#"+pl.num+" · ":"")+(isP?"PITCHER":"BATTER")+'</div></div>'+
   '<div class="stars">'+"★".repeat(stars)+'</div>'+
   '</div></div></div>';
  const panel='<div class="vsPanel"><h4>'+(isP?"PITCHER":"BATTER")+' · '+covr+'</h4>'+
@@ -13569,7 +13605,7 @@ function recordOut(sim,runner,label,force){
   /* fit72 連按鎖:已判安全上壘的跑者不可被重複傳球翻成出局(appeal除外) */
   if(!force&&runner._decidedBase!=null&&runner.progress<=runner._decidedBase+.12)return;
   const wasForced=!!runner.forced||runner.isBatter;
-  runner.state="out";sim.outsAdd++;
+  runner.state="out";sim.outsAdd++;if(typeof sfx!=="undefined")sfx.outCall(); /* fit97 主審喊out */
   /* fit85 出局跑完「該壘包」就停:已在壘包上出局(outRunTo=該壘)不可再跑下一壘
      (舊版ceil(3.06)=4,三壘出局還跑本壘);往目標壘衝刺中出局才滑進該壘 */
   const _gap=(runner.target||0)-runner.progress;
@@ -13722,6 +13758,9 @@ function throwArrived(sim){
       }else if(runner.isBatter&&t.base===1&&(sim.throughInfield||sim.ballLanded&&
           Math.hypot(b.fromX,b.fromZ)>170)){
         showCallout("SAFE 安全上壘","cyan");sfx.safe();runner._decidedBase=t.base;
+      }else if(pt==="force"&&!runner.isBatter&&(sim.throughInfield||sim.offWall||sim.ballLanded)&&runner.progress>t.base-.5){
+        /* fit97 安打已成立:強迫進壘跑者照常安全進壘,傳往該壘不封殺(除非跑太慢離壘>45呎) */
+        showCallout("SAFE 安全上壘","cyan");sfx.safe();runner._decidedBase=t.base;runner.progress=Math.max(runner.progress,t.base);
       }else if(pt==="force"){
         /* 封殺:接球者已踩在壘包上(上方snap),球先到=出局 */
         recordOut(sim,runner,"FORCE OUT 封殺");
@@ -13807,9 +13846,11 @@ function stepFieldPlay(dt){
         }
         if(b.state==="flight"&&b.y<=.35&&b.vy<0){
           b.y=.35;sim.ballLanded=true;
-          const foul=Math.abs(ang)>45&&(radial>92||sim.contact.la>=7);
+          const _ld=(Math.abs(b.x)-Math.abs(b.z))/1.4142; /* fit97 壓線=界內:球邊碰線算界內,中心越線0.12呎(球半徑)才界外 */
+          const foul=_ld>0.12&&(radial>92||sim.contact.la>=7);
+          if(Math.abs(_ld)<=1.2&&!sim._lineCall){sim._lineCall=true;showCallout(_ld<=0.12?"壓線！界內 FAIR":"差一點界外 FOUL",_ld<=0.12?"gold":"cyan")}
           if(foul&&!sim.fairBall&&!sim.derby){sim.foul=true;b.state="dead";return finishFoul(sim)}
-          if(Math.abs(ang)<=45)sim.fairBall=true; /* audit20:界內落地=活球,之後滾/傳進界外不可變FOUL */
+          if(_ld<=0.12)sim.fairBall=true; /* fit97 壓線界內落地=活球 */
           if(Math.abs(b.vy)>15){b.vy=-b.vy*(sim.contact.la<8?.22:.40);b.vx*=.84;b.vz*=.84;b.bounced=true;sfx.glove(78)}
           else{b.vy=0;b.state="roll";b.bounced=true}
           if(radial>150)sim.throughInfield=true;
@@ -13828,8 +13869,9 @@ function stepFieldPlay(dt){
           if(dot>0){b.vx=(b.vx-2*dot*nx)*.35;b.vz=(b.vz-2*dot*nz)*.35}
           b.x=nx*_f;b.z=nz*_f;
         }
-        if(Math.abs(ang)<=45&&radial>92)sim.fairBall=true; /* 滾過一/三壘界內 */
-        if(!sim.fairBall&&Math.abs(ang)>45&&!sim.derby&&(radial>92||sim.contact.la<7)){
+        const _ld2=(Math.abs(b.x)-Math.abs(b.z))/1.4142;
+        if(_ld2<=0.12&&radial>92)sim.fairBall=true; /* fit97 壓線滾過壘包界內 */
+        if(!sim.fairBall&&_ld2>0.12&&!sim.derby&&(radial>92||sim.contact.la<7)){if(Math.abs(_ld2)<=1.2)showCallout("差一點界外 FOUL","cyan");
           sim.foul=true;b.state="dead";return finishFoul(sim);
         }
         if(!sim.fairBall&&Math.abs(b.x)-Math.abs(b.z)>44&&!sim.derby){
@@ -18661,11 +18703,11 @@ function zoneOverlayGeom(){
         /* fit85 停格放到最大:整個畫面只剩球跟邊框(框高92%畫面),接觸點置中,
            不再看到投手丘全景;非近球也一樣放大,間隙一清二楚 */
         const _zt=_st.stage==="freeze"?clamp(_st.t*1.6,0,1):1,_ze=_zt*_zt*(3-2*_zt);
-        const _zh2=H*.92,_sc=1+(_zh2/zh-1)*_ze;zh*=_sc;zw*=_sc; /* fit88 近球停格主螢幕放大到92%看黏線/間隙 */
+        const _zh2=H*.78, /* fit97 順九宮格放大整格入鏡不裁球真比例 */_sc=1+(_zh2/zh-1)*_ze;zh*=_sc;zw*=_sc; /* fit88 近球停格主螢幕放大到92%看黏線/間隙 */
         const _mp=plateCoord(_pc.fx,_pc.fy,false);
         cx=W*.5-(_mp.left/100-.5)*zw*_ze;
         cy=H*.50-(_mp.top/100-.5)*zh*_ze;
-        cx=clamp(cx,W*.05,W*.95);cy=clamp(cy,H*.02,H*1.05); /* 接觸點置中不被夾限推走 */
+        cx=clamp(cx,zw/2+10,W-zw/2-10);cy=clamp(cy,zh/2+10,H-zh/2-10); /* fit97 九宮格不裁 */ /* 接觸點置中不被夾限推走 */
       }
       return{W,H,zg,zw,zh,cx,cy};
     }
@@ -19323,7 +19365,7 @@ function drawScene(now){
    show an update pill when a newer build has been downloaded in background.
    Future releases: bump the ts26-build meta above AND BUILD below. */
 (function(){
-  var BUILD='fit96';
+  var BUILD='fit97';
   window.__TS26_BUILD__=BUILD;
   if(!('serviceWorker' in navigator))return;
   var h=location.hostname;
