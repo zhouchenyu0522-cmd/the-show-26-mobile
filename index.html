@@ -94,7 +94,7 @@ html,body{background:#040a17;margin:0;padding:0;color-scheme:dark}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="ts26-build" content="fit91">
+<meta name="ts26-build" content="fit92">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Show 26">
@@ -428,6 +428,22 @@ body.pcWide .frStat{font-size:12.5px}body.pcWide .frStat b{font-size:13px}
 #zoBall{box-shadow:0 2px 6px rgba(0,0,0,.45)!important}
 #hitPanel .hpZone{border-width:1.5px!important}
 #hitPanel .hpZone .pd{border-width:1px!important}
+</style>
+<style id="fit92">
+/* fit92 deep audit fixes */
+#hitPanel{height:auto!important;max-height:none!important;bottom:6px!important;width:104px!important}
+#hitPanel .hpAttr{grid-template-columns:31px 1fr 15px!important}
+#hitPanel .hpAttr .k{font-size:7.5px!important;white-space:nowrap}
+#hitPanel .hpName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#scorebug{width:min(214px,54dvh)!important}
+#sbInn{font-size:10.5px!important;white-space:nowrap}
+#luPenSel{flex:0 0 104px!important;min-width:104px!important}
+#pciBatUI{transform:scale(.74)}
+#dd-squad,#panel-settings .card,#homeStepNews .card,#subSheet,#statsSheet{overflow-y:auto!important;scrollbar-width:thin}
+#panel-settings .card p.small{display:block!important}
+#subOverlay .sheet{max-height:96%!important;overflow-y:auto!important}#subList{max-height:38vh!important}
+#bootLoad{margin-top:14px}
+.bpRow .mt{white-space:normal!important}
 </style>
 </head>
 <body>
@@ -2728,7 +2744,7 @@ input[type=range]{height:30px}
 #sbPitchCt2 .sbVelo.fire{color:#ff3524;text-shadow:0 0 5px rgba(255,106,0,.9),0 0 11px rgba(255,42,0,.75)}
 /* fit63b 火焰在文字後方上方竄過,不遮數字 */
 #scorebug .sbPitcherBar{overflow:visible}
-/* fit91 體力條不塞計分板:計分板下方獨立一條,固定寬度不隨名字長;投手啟動消失照舊 */
+/* fit92 體力條不塞計分板:計分板下方獨立一條,固定寬度不隨名字長;投手啟動消失照舊 */
 #sbStam{position:absolute;left:6px;top:118px;z-index:10;width:299px;height:16px;display:flex;align-items:center;gap:6px;
   padding:0 8px;box-sizing:border-box;background:rgba(4,10,22,.88);border:1px solid rgba(126,231,255,.35);border-radius:3px;
   color:#d9e9fa;font-size:10px;font-weight:800;letter-spacing:.04em;pointer-events:none}
@@ -5533,7 +5549,7 @@ function commPump(){
     commDeviceSay(item,_fin85);
   },wait);
 }
-/* fit91 裝置語音 fallback 用音標式拼寫念名字(小寫+連字號),真名 Arraez 會被 iOS 拼字母;
+/* fit92 裝置語音 fallback 用音標式拼寫念名字(小寫+連字號),真名 Arraez 會被 iOS 拼字母;
    大寫重音音節轉小寫、RY/BY 這種會被拼字母的改 rye/bye,含重音音節的連續音節串連字號 */
 function commPhonetic(text){
   const MAP={ry:"rye",by:"bye",ez:"ezz",oh:"oh",ah:"ah",ee:"ee",oo:"oo"};
@@ -5562,7 +5578,7 @@ function commPhonetic(text){
 function commDeviceSay(item,fin){
     if(!window.speechSynthesis){fin();return}
     try{
-      const u=new SpeechSynthesisUtterance(commPhonetic(item.text)); /* fit91 裝置語音念音標拼寫,不拼字母 */
+      const u=new SpeechSynthesisUtterance(commPhonetic(item.text)); /* fit92 裝置語音念音標拼寫,不拼字母 */
       if(_commVoice)u.voice=_commVoice;
       u.lang=(_commVoice&&_commVoice.lang)||"en-US";
       u.rate=1.12;u.pitch=0.92;u.volume=0.95;
@@ -5798,7 +5814,7 @@ document.addEventListener("click",e=>{
   $("#shell").classList.remove("hidden");syncTop();
   /* audit-full:封面那一下的 click 不可穿透點到主選單卡片 */
   const _sh=$("#shell");_sh.style.pointerEvents="none";
-  setTimeout(()=>{_sh.style.pointerEvents=""},450);
+  setTimeout(()=>{_sh.style.pointerEvents=""},950); /* fit92 title tap penetration */
   };
   const t=$("#title");
   $("#pressStart").addEventListener("click",()=>window.__enterFromTitle());
@@ -8758,7 +8774,7 @@ function syncSbStamina(){
     &&!pitchMotionActive()&&["batWait","between","challengeWait","intro"].includes(G.phase);
   el.classList.toggle("off",!show);
   el.style.display=(typeof G!=="undefined"&&G&&userBatting())?"":"none"; /* 我方投球不顯示 */
-  const sb=$("#scorebug"); /* fit91 貼計分板正下方,寬度跟計分板(放大1.15)一致,固定不隨名字 */
+  const sb=$("#scorebug"); /* fit92 貼計分板正下方,寬度跟計分板(放大1.15)一致,固定不隨名字 */
   if(sb){el.style.left=sb.offsetLeft+"px";el.style.top=(sb.offsetTop+sb.offsetHeight*1.15+4)+"px";el.style.width=(sb.offsetWidth*1.15)+"px"}
   if(show){const p=curPitcher(),v=clamp(p.stamina,0,100),f=$("#sbStamFill"),pc=$("#sbStamPct");
     if(f){f.style.width=v+"%";f.style.background=v>55?"#3ddc68":v>30?"#ffc425":"#ff3524"}
@@ -8895,7 +8911,7 @@ function syncHUD(){
   /* fit65 球速顯示不壓縮投手名:全名+球速同時完整,字級自動微調塞進投手列 */
   {const _sv0=G.sbVelo,_showing=_sv0&&_sv0.until>nowG()&&G.phase!=="field";
    const _pr=$("#sbPitcherRow");
-   /* fit91 長名轉播式縮寫:Yoshinobu Yamamoto -> Y. YAMAMOTO,不擠爆計分板 */
+   /* fit92 長名轉播式縮寫:Yoshinobu Yamamoto -> Y. YAMAMOTO,不擠爆計分板 */
    const _parts=_p.name.trim().split(/\s+/);
    const _disp=(_p.name.length>15&&_parts.length>1)?(_parts[0][0]+". "+_parts.slice(1).join(" ")).toUpperCase():_p.name.toUpperCase();
    _pr.textContent="P  "+_disp;_pr.title=_p.name;
@@ -14395,7 +14411,7 @@ function openSub(kind){
   $("#subOverlay").classList.add("on");
   $("#pauseOverlay").classList.remove("on");
 }
-function closeSub(){$("#subOverlay").classList.remove("on");if(G)G._sub=null;updateControls()}
+function closeSub(){$("#subOverlay").classList.remove("on");if(G){G._sub=null;if(G.paused){G.pauseAccum+=performance.now()-G.pauseStart;G.paused=false;resetPitchClockFull()}}updateControls()} /* fit92 closeSub must unpause */
 function renderSub(){
   const sub=G._sub;if(!sub)return;
   const batter=curBatter(),runner=G.bases[sub.base-1];
@@ -18135,7 +18151,7 @@ function syncActors(now,dt){
         Math.atan2(-side*2.55,-60)*(1-we)+Math.atan2(63.6-wx,-63.6-wz)*we,
         tt<.62?"hbp":"walk",tt,now,dt,true);
     }
-    const _tr=_hbp?null:G.batterTrans;
+    const _tr=_hbp?null:G.batterTrans; if(_tr&&_tr.colored==="prev"&&["pitchFlight","cpuFlight","delivery"].includes(G.phase)){_tr.colored="next";actorSig="";recolorActor(actors.batter,batTeam,batter,{helmet:true,bat:true,away:battingSide()==="away"});actors.batter.batSide=side;actors.batter.batBaseX=side*-.62} /* fit92 pitch started during transition: model must be current batter */
     if(_tr&&now<_tr.t0+_tr.dur&&["between","batWait","pitchAim","pinpoint"].includes(G.phase)){
       /* 換打者順序：舊打者走下打擊區 → 下一棒走上來 → 就位 */
       const tt=now-_tr.t0;
@@ -19177,7 +19193,7 @@ function drawScene(now){
    show an update pill when a newer build has been downloaded in background.
    Future releases: bump the ts26-build meta above AND BUILD below. */
 (function(){
-  var BUILD='fit91';
+  var BUILD='fit92';
   window.__TS26_BUILD__=BUILD;
   if(!('serviceWorker' in navigator))return;
   var h=location.hostname;
