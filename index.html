@@ -94,7 +94,7 @@ html,body{background:#040a17;margin:0;padding:0;color-scheme:dark}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="ts26-build" content="fit92">
+<meta name="ts26-build" content="fit93">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Show 26">
@@ -5265,8 +5265,8 @@ async function comm85Bytes(){
     for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);_comm85Bytes=u;return u}
   if(_comm85Promise)return _comm85Promise;
   _comm85Promise=(async()=>{
-    const chunks=[];window.__comm85PartsDone=0;
-    for(const part of COMM85_PARTS){const chunk=await (async part=>{
+    window.__comm85PartsDone=0;
+    const chunks=await Promise.all(COMM85_PARTS.map(async part=>{const chunk=await (async part=>{
       const url=new URL(part,location.href).href;
       let b64=null;
       try{ if('caches' in window){const c=await caches.open('ts26-game-cache-v1');
@@ -5283,8 +5283,7 @@ async function comm85Bytes(){
       const u8=new Uint8Array(bin.length);
       for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
       return u8;
-    })(part);chunks.push(chunk);window.__comm85PartsDone=chunks.length;
-      await new Promise(r=>setTimeout(r,0)); /* fit87 每卷讓出主執行緒,按鍵不卡 */}
+    })(part);window.__comm85PartsDone++;return chunk})); /* fit93 12卷平行抓,不再逐卷等27MB */
     const total=chunks.reduce((a,c)=>a+c.length,0);
     const u=new Uint8Array(total);let off=0;
     for(const c of chunks){u.set(c,off);off+=c.length}
@@ -5298,9 +5297,9 @@ if(!COMM85_B64&&location.protocol!=='file:'){
   const pre=()=>{try{toast("播報載入中…")}catch(e){}
     comm85Bytes().then(()=>{try{toast("播報就緒")}catch(e){}})
       .catch(()=>{try{toast("播報音檔未載入,改用裝置語音")}catch(e){}})};
-  const idle=()=>{if(window.requestIdleCallback)requestIdleCallback(pre,{timeout:8000});else setTimeout(pre,6000)};
-  if(document.readyState==='complete')setTimeout(idle,4000);
-  else window.addEventListener('load',()=>setTimeout(idle,4000));
+  /* fit93 開頁立刻預抓(平行),不要閒置延遲害前幾局全走裝置語音 */
+  if(document.readyState==='complete')setTimeout(pre,300);
+  else window.addEventListener('load',()=>setTimeout(pre,300));
 }
 const _comm85Idx={};COMM85_KEYS.forEach((k,i)=>{_comm85Idx[k.replace(/-/g," ")]=i});
 const _comm85MaxW=Math.max.apply(null,COMM85_KEYS.map(k=>k.split(" ").length));
@@ -5357,12 +5356,13 @@ let _audioUnlocked=false;
 function unlockAudioOnce(){
   try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){} /* fit88 iOS:playback類別不受側邊靜音開關影響 */
   if(_audioLeaveMute){_audioLeaveMute=false;try{if(AC&&AC.state==="suspended")AC.resume()}catch(e){}} /* fit87 回到遊戲點一下就恢復聲音 */
+  try{if(AC&&AC.state==="suspended")AC.resume()}catch(e){} /* fit93 每次手勢都resume,iOS中斷後不再永久suspended害預錄播不出 */
   if(_audioUnlocked)return;_audioUnlocked=true;
   try{const ctx=audio();if(ctx){ctx.resume();
     const b=ctx.createBuffer(1,1,22050),src=ctx.createBufferSource();
     src.buffer=b;src.connect(ctx.destination);src.start(0);}}catch(e){}
   try{if(window.speechSynthesis){speechSynthesis.resume();
-    const u=new SpeechSynthesisUtterance(" ");u.volume=0;u.rate=2;speechSynthesis.speak(u);}}catch(e){}
+    const u=new SpeechSynthesisUtterance(" ");u.volume=0;u.rate=2;u.lang="en-US";if(typeof commPickVoice==="function"){commPickVoice();if(_commVoice)u.voice=_commVoice}speechSynthesis.speak(u);}}catch(e){}
   try{if(typeof comm85Bytes==="function")comm85Bytes().catch(()=>{})}catch(e){}
 }
 document.addEventListener("pointerdown",unlockAudioOnce,{capture:true});
@@ -5499,7 +5499,8 @@ function commTeam(t){if(!t)return "";const n=t.displayName||t.name||t.abbr||"";
 let _commQ=[],_commBusy=false,_commTimer=null,_commVoice=null,_commLastAt=0,_commSeq=0;
 window.__commLog=window.__commLog||[];
 function commEnabled(){return S.sound&&S.settings&&S.settings.commentary!==false}
-function commPickVoice(){try{const vs=speechSynthesis.getVoices()||[];
+function commPickVoice(){try{const vs=(speechSynthesis.getVoices()||[]).filter(v=>/^en([-_]|$)/i.test(v.lang||""));
+  /* fit93 只准英文語音:舊版沒英文時挑到中文語音+lang=zh-TW,英文名字被逐字拼出來 */
   const score=v=>{let sc=0;const n=(v.name||"").toLowerCase(),l=(v.lang||"").toLowerCase();
     if(l==="en-us")sc+=40;else if(l.startsWith("en"))sc+=25;
     if(/samantha|alex|daniel|google us english|microsoft (aria|guy|christopher|eric|jenny)|natural|premium|enhanced/.test(n))sc+=30;
@@ -5578,9 +5579,10 @@ function commPhonetic(text){
 function commDeviceSay(item,fin){
     if(!window.speechSynthesis){fin();return}
     try{
+      if(!_commVoice||!/^en([-_]|$)/i.test(_commVoice.lang||""))commPickVoice(); /* fit93 iOS voices晚到,每次念之前重挑英文語音 */
       const u=new SpeechSynthesisUtterance(commPhonetic(item.text)); /* fit92 裝置語音念音標拼寫,不拼字母 */
       if(_commVoice)u.voice=_commVoice;
-      u.lang=(_commVoice&&_commVoice.lang)||"en-US";
+      u.lang="en-US"; /* fit93 永遠en-US,不跟中文語音lang走 */
       u.rate=1.12;u.pitch=0.92;u.volume=0.95;
       u.onend=fin;u.onerror=fin;
       try{speechSynthesis.resume()}catch(e){}
@@ -5618,7 +5620,7 @@ function commPitchResult(kind){
     if(kind==="takenStrike")commSay("Called strike. "+G.balls+" and "+G.strikes+".",1,"count",450);
     else if(kind==="takenBall")commSay("Ball. "+G.balls+" and "+G.strikes+".",1,"count",450);
     else if(kind==="swingMiss")commSay("Swing and a miss!",1,"count",450);
-    else if(kind==="foul")commSay("Fouled away.",1,"count",400); /* fit88 短句跟上節奏 */
+    else if(kind==="foul")commSay("Fouled away by "+commName(b.name)+".",1,"count",400); /* fit93 照The Show短句+對得上預錄片段(fit88縮太短拼不起來永遠掉裝置語音) */
   }catch(e){}
 }
 function commPlayResult(res,batterName){
@@ -5636,7 +5638,7 @@ function commPlayResult(res,batterName){
     else if(/DOUBLE PLAY/.test(label))text="Double play! Grounds into two.";
     else if(res.label==="K")text="Strike three! "+who+" is down on strikes.";
     else if(/FLY OUT|LINE OUT|GROUND OUT|FOUL OUT|OUT/.test(label))text=who+" is retired.";
-    else if(/ERROR/.test(label))text="Error. "+who+" safe.";
+    else if(/ERROR/.test(label))text="An error and "+who+" reaches base."; /* fit93 對得上預錄片段 */
     else if(runs>0)text=runs+" run"+(runs>1?"s":"")+" score.";
     if(text)commSay(text,prio,"play",500); /* fit88 一句約3秒內 */
   }catch(e){}
@@ -9853,7 +9855,7 @@ function hitByPitch(){
   setPanelFeed("HBP","HBP","cyan",{});
   recordBatLine(b,{pa:1,bb:1});
   if(userBatting()){G.myStats.pa++;G.events.reached++}
-  showBanner("HIT BY PITCH 觸身球",b.name+" · 保送上一壘","cyan",2200);if(typeof commSay==="function")commSay(commName(b.name)+" hit by pitch.",3,"play",500);
+  showBanner("HIT BY PITCH 觸身球",b.name+" · 保送上一壘","cyan",2200);if(typeof commSay==="function")commSay(commName(b.name)+" is hit by the pitch and takes first base.",3,"play",500); /* fit93 對得上預錄片段 */
   if(G._intentHBP){G._intentHBP=false;
     if(G._hbpWarned){ /* fit88 警告後再犯:驅逐動畫(主審手勢+投手離場),替補自己選不系統幫選 */
       const old=curPitcher();
@@ -10227,7 +10229,7 @@ function updateAbsOverlay(){
         (a.byUser?"你的":"對手")+"挑戰剩 <b>"+a.leftAfter+"</b> 次";
       if(a.overturned){sfx.diamond();sfx.cheer(false)}else{sfx.boo();crowdSwell(.06,1.2)}
       playUmp(a.pc.absStrike?"strike":"ball",1.3); /* 宣布喊新判決,加大力道 */
-       if(typeof commSay==="function")commSay(a.overturned?"Overturned. "+(a.pc.absStrike?"Strike":"Ball")+"!":"Confirmed. "+(a.pc.absStrike?"Strike":"Ball")+".",3,"challenge",500);
+       if(typeof commSay==="function")commSay(a.overturned?"The call is overturned. It is a "+(a.pc.absStrike?"strike":"ball")+"!":"The call is confirmed. It remains a "+(a.pc.absStrike?"strike":"ball")+".",3,"challenge",500); /* fit93 */
       vibrate(a.overturned?[30,40,60]:30);
     }
   }
@@ -10418,7 +10420,7 @@ function endPA(res){
   syncHUD();
 }
 function endHalf(){
-  if(typeof commSay==="function"&&G&&!G.over)commSay("End of the "+commOrdinal(G.inning)+".",2,"inning",500);
+  if(typeof commSay==="function"&&G&&!G.over)commSay("That ends the "+commOrdinal(G.inning)+".",2,"inning",500); /* fit93 */
   saveGameProgress(); /* fit41 每半局自動存進度 */
   const _oldFldSide=fieldingSide(),_lastKind=G._lastOutKind||"play";G._lastOutKind=null;
   const totalInnings=G.cfg.innings||9;
@@ -11767,7 +11769,7 @@ function cpuSwingResolve(){
     startFoulAnim(Math.random()<.5?"EARLY":"LATE");
     setPanelFeed("FOUL BALL","界外球","cyan",{});
     if(G.strikes<2)G.strikes++;
-    showBanner("FOUL","","cyan",1000);
+    showBanner("FOUL","","cyan",1000);if(typeof commPitchResult==="function")commPitchResult("foul"); /* fit93 CPU界外也要播報(原本沒觸發) */
     G.phase="between";G.phaseAt=nowG()+(frAutoNow()?900:2600);G.pendingPlay=()=>nextPitch(2100);
     syncHUD();return;
   }
@@ -12653,6 +12655,7 @@ $("#ibbBtn").addEventListener("click",()=>{
   const b=curBatter();
   recordBatLine(b,{pa:1,bb:1});
   showBanner("INTENTIONAL WALK 敬遠",b.name+" · 直接保送上一壘","cyan",1900);
+  if(typeof commSay==="function")commSay("Ball four. "+commName(b.name)+" draws the walk.",3,"play",500); /* fit93 敬遠播報 */
   sfx.umpBall();vibrate(20);
   G.phase="between";G.phaseAt=nowG()+2000;
   G.pendingPlay=()=>applyPlay("BB",{dir:0,la:0,ev:0,distFt:0,noAnim:true});
@@ -13465,8 +13468,8 @@ function ballCaught(sim,fielder){
   sim.holderSince=nowG();sim.aiThrowAt=nowG()+(["LF","CF","RF"].includes(fielder.key)?rnd(460,700):rnd(260,440));
   fielder.catchPoseAt=nowG();sim.animUntil=nowG()+1100; /* fit79 接殺動畫跑完,少等 */
   sfx.glove(88);vibrate(25);
-  if(fielder.diveUntil>nowG()){sfx.cheer(false);showCallout("DIVING CATCH 撲接成功","gold");if(typeof commSay==="function")commSay("What a diving catch!",3,"play",400)}
-  if(fielder.jumpUntil>nowG()&&b.y>8.6){sfx.cheer(false);showCallout("JUMP CATCH 跳躍接殺","gold");if(typeof commSay==="function")commSay("Leaping catch!",3,"play",400)}
+  if(fielder.diveUntil>nowG()){sfx.cheer(false);showCallout("DIVING CATCH 撲接成功","gold");if(typeof commSay==="function")commSay("What a diving catch by "+commName(fielder.player&&fielder.player.name)+".",3,"play",400) /* fit93 */}
+  if(fielder.jumpUntil>nowG()&&b.y>8.6){sfx.cheer(false);showCallout("JUMP CATCH 跳躍接殺","gold");if(typeof commSay==="function")commSay("Leaping catch by "+commName(fielder.player&&fielder.player.name)+".",3,"play",400) /* fit93 */}
   const batter=sim.runners.find(r=>r.isBatter);
   if(!b.bounced&&batter&&batter.state!=="out"){
     sim.catchOut=true;sim.flyCaughtAt=nowG();
@@ -14130,7 +14133,7 @@ function finishFoul(sim){
      t0:nowG(),dur:1200,arc:5,side:_b.x>=0?1:-1};
    G.ballAnim=G.foulAnim;}
   showBanner("FOUL","界外球 · "+G.balls+"-"+Math.min(2,G.strikes+ (G.strikes<2?1:0)),"cyan",1100);
-  if(G.strikes<2)G.strikes++;
+  if(G.strikes<2)G.strikes++;if(typeof commPitchResult==="function")commPitchResult("foul"); /* fit93 擊球界外也要播報(原本沒觸發) */
   clearChallenge();
   {const l=G.pitchHistory[G.pitchHistory.length-1];
    if(l&&G.pitch&&l.x===G.pitch.fx&&l.y===G.pitch.fy)l.call="F";else pushPitchDot("F");}
@@ -14192,7 +14195,7 @@ function replayCloseCall(sim,byUser,resume){
         showBanner("CALL CONFIRMED 維持原判",challengeDesc(cc)+" · 原判 "+(cc.calledOut?"OUT 出局":"SAFE 安全")+" → 維持 "+(cc.calledOut?"OUT 出局":"SAFE 安全上壘")+" · 現在 "+(G.outs+sim.outsAdd)+" 出局","red",3000);
       }
       /* fit88 safe/out挑戰宣布交播報(commSay overturned/confirmed),主審不喊 */
-       if(typeof commSay==="function")commSay(cc.overturned?"Overturned. "+(cc.truthOut?"Out":"Safe")+"!":"Confirmed. "+(cc.truthOut?"Out":"Safe")+".",3,"challenge",500);
+       if(typeof commSay==="function")commSay(cc.overturned?"After review the call is overturned. The runner is "+(cc.truthOut?"out":"safe")+"!":"After review the call stands. The runner is "+(cc.truthOut?"out":"safe")+".",3,"challenge",500); /* fit93 */
       syncHUD();
       G.phase="between";G.phaseAt=nowG()+2600;
       G.pendingPlay=resume;
@@ -14456,7 +14459,7 @@ function doSub(benchIdx){
   if(sub.kind==="run")G.bases[sub.base-1]=incoming;
   const label=sub.kind==="hit"?"PINCH HITTER 代打":"PINCH RUNNER 代跑";
   showBanner(label,incoming.name+" 換下 "+outgoing.name,"cyan",1900);
-  if(typeof commSay==="function")commSay("Now "+(sub.kind==="hit"?"batting":"running")+", "+commName(incoming.name)+".",3,"sub",400);
+  if(typeof commSay==="function")commSay(commName(incoming.name)+(sub.kind==="hit"?" batting.":" on first."),3,"sub",400); /* fit93 對得上預錄片段 */
   if(typeof actorSig!=="undefined")actorSig="";
   G._commIntroKey=null;
   closeSub();syncHUD();updateControls();
@@ -19193,7 +19196,7 @@ function drawScene(now){
    show an update pill when a newer build has been downloaded in background.
    Future releases: bump the ts26-build meta above AND BUILD below. */
 (function(){
-  var BUILD='fit92';
+  var BUILD='fit93';
   window.__TS26_BUILD__=BUILD;
   if(!('serviceWorker' in navigator))return;
   var h=location.hostname;
