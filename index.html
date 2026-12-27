@@ -115,7 +115,7 @@ html,body{background:#040a17;margin:0;padding:0;color-scheme:dark}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="ts26-build" content="fit105">
+<meta name="ts26-build" content="fit106">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Show 26">
@@ -4645,17 +4645,19 @@ function arsenalOf(name){
   const norm=x=>x.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   const hit=Object.keys(ARSENAL).find(k=>norm(k)===norm(name));
   return hit?ARSENAL[hit]:null;}
+function veloRangeOf(sel){const avg=sel.veloAvg!=null?sel.veloAvg:sel.velo;
+  return{avg,lo:Math.round(avg-1),hi:Math.round(avg+2)}} /* fit106 照均速誤差3-4英里:山本均96.1=95-98,變化球照自己均速一樣 */
 function sampleVelo(sel,pitcher,bear){
-  const avg=sel.veloAvg!=null?sel.veloAvg:sel.velo;
-  const max=sel.veloMax!=null?sel.veloMax:avg+3.2;
-  const sigma=(sel.key==="4SFB"||sel.key==="SNK"||sel.key==="2SFB")?1.15:.9;
+  const{avg,lo,hi}=veloRangeOf(sel);
+  const max=sel.veloMax!=null?sel.veloMax:hi;
   let v;
-  if(Math.random()<.015)v=rnd(avg+2.2,max);
+  const _realMax=pitcher&&VELO_MAX_REAL[pitcher.name]&&VELO_MAX_REAL[pitcher.name][0]===sel.key;
+  if(_realMax&&max>hi+.5&&Math.random()<.015)v=rnd(hi,max); /* 稀有真實極速(Misiorowski105)保留;估計max不突破均速範圍(山本95-98) */
   else{let u=0,w=0;while(!u)u=Math.random();while(!w)w=Math.random();
-    v=avg+Math.sqrt(-2*Math.log(u))*Math.cos(6.283*w)*sigma;}
-  const fatigue=pitcher&&pitcher.stamina<55?(55-pitcher.stamina)*.05:0;
-  v=v-fatigue+(bear?.8:0);
-  return Math.round(clamp(v,avg-3.4,max+(bear?.3:0)));}
+    v=avg+Math.sqrt(-2*Math.log(u))*Math.cos(6.283*w)*.8;}
+  const fatigue=pitcher&&pitcher.stamina<55?(55-pitcher.stamina)*.03:0;
+  v=v-fatigue+(bear?.7:0);
+  return Math.round(clamp(v,lo,_realMax?Math.max(hi,Math.min(max,v)):hi));}
 function pitchCapFor(name,ovr,role){ /* fit87 先發體力每人不同80-105球 */
   const r=String(role||"SP");
   if(r.startsWith("CL")||r.startsWith("SU"))return 18+(hash(name)%9);
@@ -5466,7 +5468,7 @@ let _comm85Bytes=null,_comm85Cache={},_comm85Srcs=[],_comm85Gain=null,_comm85Gen
 window.__comm85Log=window.__comm85Log||[];
 /* fit85 拆檔:線上版音檔拆 commentary-*.txt(base64 文字,部署連接器不接受 binary)
    同網域抓取解碼組裝+Cache Storage 離線快取;單檔版 COMM85_B64 內嵌完整,不抓外部檔 */
-const COMM85_PARTS=["commentary-1.txt?v=105","commentary-2.txt?v=105","commentary-3.txt?v=105","commentary-4.txt?v=105","commentary-5.txt?v=105","commentary-6.txt?v=105","commentary-7.txt?v=105","commentary-8.txt?v=105","commentary-9.txt?v=105","commentary-10.txt?v=105","commentary-11.txt?v=105","commentary-12.txt?v=105"];
+const COMM85_PARTS=["commentary-1.txt?v=106","commentary-2.txt?v=106","commentary-3.txt?v=106","commentary-4.txt?v=106","commentary-5.txt?v=106","commentary-6.txt?v=106","commentary-7.txt?v=106","commentary-8.txt?v=106","commentary-9.txt?v=106","commentary-10.txt?v=106","commentary-11.txt?v=106","commentary-12.txt?v=106"];
 let _comm85Promise=null;
 async function comm85Bytes(){
   if(_comm85Bytes)return _comm85Bytes;
@@ -5837,7 +5839,7 @@ function commBatterIntro(){
   try{const b=curBatter(),p=curPitcher();if(!b||!p)return;
     const side=battingSide(),team=G[side];
     const _ik=side+"|"+G.inning+"|"+G.half+"|"+G.idx[side]+"|"+b.name;
-    if(G._commIntroKey===_ik)return;G._commIntroKey=_ik;
+    if(G._commIntroKey===_ik)return;G._commIntroKey=_ik;G._foulLineIdx=0;
     const order=(G.idx[side]%9)+1;
     const line=(typeof batterTodayText==="function")?batterTodayText(b):"";
     const lineTxt=line&&line!=="首打席"?(" He is "+line.replace(/,/g,",")+" today."):"";
@@ -5850,10 +5852,19 @@ function commPitchResult(kind){
   try{const b=curBatter(),p=curPitcher();if(!b||!p)return;
     const _pn={"4SFB":"four-seam fastball","2SFB":"two-seam fastball","SNK":"sinker","CUT":"cutter","SPL":"splitter","CB":"curveball","SL":"slider","CH":"changeup","SWP":"sweeper","KC":"knuckle curve"};
     const pitch=G.pitch?(" "+(G.pitch.velo||"")+" mile per hour "+(_pn[G.pitch.key]||G.pitch.en||"pitch")):"";
+    if(kind!=="foul")G._foulLineIdx=0; /* fit106 非界外重置界外台詞輪替 */
     if(kind==="takenStrike")commSay("Called strike. "+commCount(G.balls)+" and "+commCount(G.strikes)+".",1,"count",450) /* fit96 0念oh */;
     else if(kind==="takenBall")commSay("Ball. "+commCount(G.balls)+" and "+commCount(G.strikes)+".",1,"count",450);
     else if(kind==="swingMiss")commSay("Swing and a miss!",1,"count",450);
-    else if(kind==="foul")commSay("Fouled away by "+commName(b.name)+".",1,"count",400); /* fit93 照The Show短句+對得上預錄片段(fit88縮太短拼不起來永遠掉裝置語音) */
+    else if(kind==="foul"){ /* fit106 連續界外換台詞,不一直同一句;全用既有預錄片段拼,不掉裝置語音 */
+      const _fi=(G._foulLineIdx=(G._foulLineIdx||0)+1)-1;
+      const _cnt=commCount(G.balls)+" and "+commCount(G.strikes);
+      const _lines=["Fouled away by "+commName(b.name)+".",
+        "Fouled away by "+commName(b.name)+". The count goes to "+_cnt+".",
+        "The count goes to "+_cnt+".",
+        commName(b.name)+". "+_cnt+"."];
+      commSay(_lines[_fi%_lines.length],1,"count",400);
+    }
   }catch(e){}
 }
 function commPlayResult(res,batterName){
@@ -9307,7 +9318,7 @@ function buildPitchBtns(){
     $("#pitchBtns").innerHTML=p.pitches.map((x,i)=>{
     const cls=chosen?(i===G.selPitch?" on chosenLabel":" ghostSlot"):(i===G.selPitch?" on":"");
     const lbl=chosen&&i===G.selPitch?'✓ ':'';
-    return '<button class="pitchBtn'+cls+'" data-pitch="'+i+'"><b>'+lbl+(PITCH_ABBR[x.key]||x.key)+'</b><span>'+Math.round((x.veloAvg!=null?x.veloAvg:x.velo)-2)+'-'+Math.round(x.veloMax!=null?x.veloMax:x.velo+2)+' MPH</span>'+'<i class="psym p'+i+'">'+PSYM[i]+'</i></button>'}).join("");
+    return '<button class="pitchBtn'+cls+'" data-pitch="'+i+'"><b>'+lbl+(PITCH_ABBR[x.key]||x.key)+'</b><span>'+veloRangeOf(x).lo+'-'+veloRangeOf(x).hi+' MPH</span>'+'<i class="psym p'+i+'">'+PSYM[i]+'</i></button>'}).join("");
   const _ec=$("#engCfd");
   if(_ec){_ec.style.display=chosen?"none":"";
     $("#engFill").style.width=clamp(p.stamina,0,100)+"%";
@@ -9636,7 +9647,7 @@ function launchCpuPitch(){
     const _list=userStealList().filter(b=>stealBaseEligible(b,userStealList()));
     setUserStealList(_list);
     G.stealAnims=_list.map((lead,ix)=>{const runner=G.bases[lead-1];
-      const dur=clamp(36000/runnerSpeedFt(playerAttrs(runner).spd),1050,1650);
+      const dur=clamp(82000/runnerSpeedFt(playerAttrs(runner).spd),2400,3400); /* fit106 全程時間軸:出手起跑到滑壘觸殺,不先跑到壘等宣判 */
       return{base:lead,runner,success:null,from:lead+.12,to:lead+1,
         t0:nowG()+ix*130,dur,early:true}});
     G.stealAnim=G.stealAnims[0]||null;
@@ -12154,7 +12165,8 @@ function launchUserPitch(power,acc,biasY){
   G._intentHBP=(G.aim.x+pitchBreak(sel.key,p))*batterSideSign(curBatter())>=1.95; /* fit87 自己瞄身上=故意 */
   G._intentHead=G._intentHBP&&(G.aim.y-PITCH_TYPES[sel.key].by)>=1.45; /* fit100 瞄頭部=直接驅逐 */
   G.pitch=makePitch(sel,G.aim.x+errX,G.aim.y+errY,p,bear);
-  G.pitch.velo=Math.round(clamp(G.pitch.velo+veloBoost,(sel.veloAvg||sel.velo)-4,(sel.veloMax||sel.velo+3)+.5)); /* fit73 出力不超過真實極速 */
+  {const _vr=veloRangeOf(sel);
+   G.pitch.velo=Math.round(clamp(G.pitch.velo+veloBoost,_vr.lo,Math.max(_vr.hi,G.pitch.velo)));} /* fit106 出力也在均速95-98這類範圍內 */
   /* 出力加成後的球速也要反映在飛行時間上（同樣 55 英尺換算） */
   if(!G.cfg.derby&&!G.cfg.cotw){
     G.pitch.dur=Math.round(82500/(G.pitch.velo*5280/3600));
@@ -12606,7 +12618,7 @@ function pcRunnerOrder(base,back){
   const sim=G.field;if(!sim||sim.over)return;
   /* fit72 手動下令往下一壘=解除該跑者安全鎖(自己貪壘被抓照算) */
   sim.runners.forEach(r=>{if(r._decidedBase!=null&&base>r._decidedBase)r._decidedBase=null});
-  const cands=sim.runners.filter(r=>!r.isBatter&&r.state!=="out"&&r.state!=="scored");
+  const cands=sim.runners.filter(r=>r.state!=="out"&&r.state!=="scored"); /* fit106 PC打者也可下令多跑(停一壘後自己按2) */
   let r=null;
   if(back){ /* fit72 Shift+1234=退回該壘 */
     r=cands.filter(r=>r.target>base||r.progress>base+.05).sort((a,b)=>b.progress-a.progress)[0];
@@ -13768,16 +13780,14 @@ function decideRunners(sim,initial){
      一壘安打打者只上一壘、壘上跑者進一個壘；深遠/漏接/球還 loose
      才多跑一個；高飛未落地留壘 tag up；內野滾地非強迫不亂跑。 */
   const capUserDefault=()=>{if(!userBatting()||(typeof frAutoNow==="function"&&frAutoNow()))return;
-    /* fit82 深遠/間隙/彈牆本來就是二壘安打,不套一壘上限(舊版把深遠球
-       也壓回一壘=永遠打不出二壘安打);淺落地才預設一壘,手動下令優先 */
-    const _bd=Math.hypot(sim.ball.x,sim.ball.z);
-    const _landed=sim.ballLanded||sim.ball.state==="held"||sim.ball.state==="roll";
-    const _deep=sim.offWall||c.distFt>=285; /* fit82 落點285+才承諾二壘,淺落地停一壘 */
+    /* fit106 我方跑者自動只到下一個壘包就停(打者一壘/R1二壘/R2三壘/R3本壘),
+       多跑玩家自己點菱形/1234下令(r.manual不覆蓋);CPU智慧跑壘與Franchise自動不套。
+       全壘打/場地二壘安打是死球規則,在上面已return不套上限。 */
     sim.runners.forEach(r=>{
-    if(r.manual||r.state==="out"||r.state==="scored")return;
-    /* fit101 確定進壘就跑:壘上跑者照智慧判斷不壓回+1,只打者淺落地停一壘 */
-    if(r.isBatter&&!_deep&&!(sim.ballLanded&&c.distFt>=255&&Math.hypot(sim.ball.x,sim.ball.z)>230))r.target=Math.min(r.target,1);
-    if(r.target>r.startBase+1||(r.startBase===2&&r.target>=4))r.committed=true;})};
+      if(r.manual||r.state==="out"||r.state==="scored")return;
+      const _cap=Math.min(4,r.startBase+1);
+      if(r.target>_cap){r.target=_cap;r.committed=false} /* 被上限停下不算承諾衝壘,傳球來可退 */
+    })};
   if(sim.catchOut){
     sim.runners.forEach(r=>{
       if(r.isBatter||r.state==="out"||r.state==="scored"||r.manual)return;
@@ -14105,7 +14115,8 @@ function ballCaught(sim,fielder){
        已經離壘往下一壘跑 = 提早離壘，必須回壘重踩，否則 appeal 出局 */
     sim.runners.forEach(r=>{
       if(r.isBatter||r.state==="out"||r.state==="scored")return;
-      r.leftEarly=r.progress>r.startBase+.08;
+      /* fit106 兩出局擊球本來就起跑,飛球接殺=第三出局半局結束,不判提早離壘、不appeal成雙殺 */
+      r.leftEarly=G.outs<2&&r.progress>r.startBase+.08;
       r.taggedUp=!r.leftEarly;
       if(r.leftEarly)showCallout("提早離壘！回"+BASE_ZH[r.startBase]+"重踩","red");
     });
@@ -14177,8 +14188,8 @@ function throwArrived(sim){
   receiver.catchPoseAt=nowG();sim.animUntil=nowG()+1100; /* fit79 接球/觸殺/封殺動畫跑完,少等 */sfx.glove();
   if(t.base){
     /* Appeal：提早離壘的跑者還沒回原壘，球傳回原壘 = 出局（雙殺） */
-    const appealRunner=sim.runners.find(r=>!r.isBatter&&r.leftEarly&&
-      t.base===r.startBase&&r.progress>r.startBase+.08&&r.state!=="out"); /* fit79 回到壘邊=重踩完成 */
+    const appealRunner=G.outs+sim.outsAdd>=3?null:sim.runners.find(r=>!r.isBatter&&r.leftEarly&&
+      t.base===r.startBase&&r.progress>r.startBase+.08&&r.state!=="out"); /* fit106 已三出局不appeal */
     if(appealRunner){
       if(appealRunner.state==="scored")sim.runs=Math.max(0,sim.runs-1);
       appealRunner.leftEarly=false;
@@ -14760,6 +14771,14 @@ function stepFieldPlay(dt){
   /* fit64:不管哪一隊,守備動畫全部跑完才結算——接球/傳球/觸殺封殺/回傳投手
      都播完才換下一球,不可中途切走。跑者停壘且球在野手手上時,先把球
      回傳投手(使用者守備沒按傳也自動回傳投手,不影響判決),接穩才結算。 */
+  /* fit106 跑者停在下一個壘包後留1.7秒給玩家下令多跑,不停壘就被結算切走;
+     只在真的進到上限壘(或接殺tag up機會)才留,一般滾地出局不拖節奏 */
+  const _userOrderWindow=userBatting()&&!(typeof frAutoNow==="function"&&frAutoNow())&&
+    !sim.derby&&!sim.hr&&sim.deadBall!=="GRD"&&!sim.deadPlay&&runnersSettled&&sim.settledAt&&
+    sim.runners.some(r=>r.state!=="out"&&r.state!=="scored"&&
+      ((Math.abs(r.target-(r.startBase+1))<.01&&Math.abs(r.progress-r.target)<.05&&r.target<4)||
+       (sim.catchOut&&!r.isBatter&&r.startBase>=2&&Math.abs(r.progress-r.startBase)<.05)));
+  if(_userOrderWindow&&now-sim.settledAt<1700)end=false;
   if(end&&!sim.derby&&!sim.hr&&sim.deadBall!=="GRD"&&elapsed<60000){
     if(b.state==="throw"||b.state==="flight"||b.state==="roll"||now<(sim.animUntil||0)||
        sim.runners.some(r=>r.outRunning&&r.closeOut))end=false; /* fit88 close出局跑完,明顯出局不拖 */
@@ -14955,6 +14974,7 @@ function finalizeFieldPlay(sim){
   /* 守方在下一球前 appeal：提早離壘沒回壘重踩的跑者出局，不能沒事站在下一壘 */
   sim.runners.forEach(r=>{
     if(r.isBatter||!r.leftEarly||r.state==="out")return;
+    if(G.outs+sim.outsAdd>=3){r.leftEarly=false;return} /* fit106 兩出局飛球出局就是三出局,不再加appeal出局變雙殺 */
     /* fit79 已按回壘回到原壘附近/回壘途中=重踩完成,不自動appeal;停在下一壘/得分才appeal */
     if(r.state!=="scored"&&(r.progress<=r.startBase+.12||(r.target<=r.startBase&&r.progress<r.startBase+.55))){
       r.leftEarly=false;r.taggedUp=true;r.progress=Math.max(r.progress,r.startBase);return}
@@ -15213,22 +15233,25 @@ function startSteal(continuation){
     const runner=G.bases[lead-1];
     const race=stealRace(lead,runner,{jumpBonus:G._manualJump!=null?G._manualJump:.05,
       flight:G.pitch?clamp(G.pitch.dur/1000,.38,.6):.45});
-    const dur=clamp(36000/runnerSpeedFt(playerAttrs(runner).spd),1050,1650);
+    const dur=clamp(82000/runnerSpeedFt(playerAttrs(runner).spd),2400,3400);
     const early=(G.stealAnims||[]).find(a=>a.base===lead&&a.early);
     return{lead,runner,success:race.success,dur,
-      anim:early?Object.assign(early,{success:race.success,to:race.success?lead+1:lead+.82})
+      anim:early?Object.assign(early,{success:race.success,to:race.success?lead+1:lead+.88})
         :{base:lead,runner,success:race.success,from:lead+.12,
-          to:race.success?lead+1:lead+.82,t0:nowG(),dur}};
+          to:race.success?lead+1:lead+.88,t0:nowG(),dur}}; /* fit106 失敗滑到壘前.88被觸殺,不倒退 */
   });
   G._manualJump=null;setUserStealList([]);
   G.phase="steal";
   const lead=leads[0];
-  G.ballAnim={from:{x:0,y:4,z:5},to:{x:BASE_XZ[lead+1>3?4:lead+1].x,y:3,z:BASE_XZ[lead+1>3?4:lead+1].z},
-    t0:nowG(),dur:1050};
   G.stealAnims=steals.map(x=>x.anim);G.stealAnim=G.stealAnims[0];
-  G._stealCover={lead,key:stealCoverKey(lead),until:nowG()+3000};
-  const _remain=Math.max(...steals.map(x=>(x.anim.t0+x.anim.dur)-nowG()));
-  G.phaseAt=nowG()+Math.max(650,_remain)+950;
+  const _arrive=Math.max(...steals.map(x=>x.anim.t0+x.anim.dur));
+  const _leadArrive=steals[0].anim.t0+steals[0].anim.dur;
+  /* fit106 捕手傳球球到壘=跑者滑到壘同一刻,宣判在接觸後250ms,不到了等半天才知道 */
+  G.ballAnim={from:{x:0,y:4,z:5},to:{x:BASE_XZ[lead+1>3?4:lead+1].x,y:3,z:BASE_XZ[lead+1>3?4:lead+1].z},
+    t0:Math.max(nowG(),_leadArrive-850),dur:850};
+  G.catcherThrowAt=G.ballAnim.t0-200;
+  G._stealCover={lead,key:stealCoverKey(lead),until:_arrive+2600,arriveAt:_leadArrive};
+  G.phaseAt=_arrive+250;
   G.pendingPlay=()=>{
     G.ballAnim=null;G.stealAnim=null;G.stealAnims=null;stealReturnThrow(lead);
     steals.forEach(({lead,runner,success})=>{
@@ -15239,7 +15262,7 @@ function startSteal(continuation){
           G.box[side][G.inning-1]=(G.box[side][G.inning-1]||0)+1;
           showBanner("STEAL OF HOME 盜本壘成功",runner.name,"gold",1500)}
         else{G.bases[lead]=runner;
-          showBanner("STOLEN BASE 盜壘成功",runner.name+" → "+(lead+1)+"壘","cyan",1300);
+          showBanner("STOLEN BASE 盜壘成功",runner.name+" → "+(lead+1)+"壘","cyan",1300);sfx.safe();
           if(typeof commSay==="function")commSay(commName(runner.name)+" steals "+
             ["second","third","home"][lead-1]+" base!",3,"steal",700)}
         if(userBatting())G.events.reached++;
@@ -15248,7 +15271,7 @@ function startSteal(continuation){
         if(typeof pitchLineOf==="function")pitchLineOf(fieldingSide(),curPitcher().name).outs++;
         showBanner("CAUGHT STEALING 盜壘失敗",runner.name+" 出局","red",1500);
         if(typeof commSay==="function")commSay(commName(runner.name)+" is caught stealing!",3,"steal",700);
-        sfx.glove();
+        sfx.outCall();
       }
     });
     syncHUD();G.phase="between";G.phaseAt=nowG()+1600;
@@ -15574,36 +15597,39 @@ function startCpuStealDefense(continuation){
   if(typeof frAutoNow==="function"&&frAutoNow()){
     /* 自動半局:捕手直接傳,成功率照跑者速度(快腿約85%/平均72%/慢腿50%) */
     G.cpuStealArmed=false;G.cpuStealList=[];
-    const steals=leads.map(lead=>({lead,runner:G.bases[lead-1]}));
-    G._stealCover={lead:leads[0],key:stealCoverKey(leads[0]),until:nowG()+3000};
+    const steals=leads.map(lead=>{const runner=G.bases[lead-1];
+      const spd=playerAttrs(runner).spd;
+      return{lead,runner,success:Math.random()<clamp(.72+(spd-80)*.012,.42,.90)}}); /* fit106 先定結果,動畫照結果滑到壘/壘前觸殺 */
     showCallout("STEAL ATTEMPT 對方盜壘！","red");sfx.swing();
-    G.stealAnims=steals.map(x=>({base:x.lead,runner:x.runner,success:null,
-      from:x.lead+.12,to:x.lead+.9,t0:nowG()+300,
+    G.stealAnims=steals.map(x=>({base:x.lead,runner:x.runner,success:x.success,
+      from:x.lead+.12,to:x.success?x.lead+1:x.lead+.88,t0:nowG()+300,
       dur:clamp(82000/runnerSpeedFt(playerAttrs(x.runner).spd),2400,3400)}));
     G.stealAnim=G.stealAnims[0];
     const tb=leads[0]+1>3?4:leads[0]+1;
+    const _arrive=Math.max(...G.stealAnims.map(a=>a.t0+a.dur));
+    const _leadArrive=G.stealAnims[0].t0+G.stealAnims[0].dur;
     G.ballAnim={from:{x:0,y:4,z:5},to:{x:BASE_XZ[tb].x,y:3,z:BASE_XZ[tb].z},
-      t0:nowG()+500,dur:950};
-    G.phase="steal";G.phaseAt=nowG()+Math.max(...G.stealAnims.map(a=>(a.t0-nowG())+a.dur))+950; /* fit88 跑完才切 */
+      t0:Math.max(nowG(),_leadArrive-850),dur:850};
+    G.catcherThrowAt=G.ballAnim.t0-200;
+    G._stealCover={lead:leads[0],key:stealCoverKey(leads[0]),until:_arrive+2600,arriveAt:_leadArrive};
+    G.phase="steal";G.phaseAt=_arrive+250; /* fit106 接觸後250ms宣判 */
     G.pendingPlay=()=>{
       G.ballAnim=null;G.stealAnim=null;G.stealAnims=null;
       steals.forEach(x=>{
         if(G.bases[x.lead-1]!==x.runner)return;
-        const spd=playerAttrs(x.runner).spd;
-        const pSucc=clamp(.72+(spd-80)*.012,.42,.90);
         G.bases[x.lead-1]=null;
-        if(Math.random()<pSucc){
+        if(x.success){
           if(x.lead===3){const sd=battingSide();G.score[sd]++;
             G.box[sd][G.inning-1]=(G.box[sd][G.inning-1]||0)+1;
             if(typeof pitchLineOf==="function")pitchLineOf(fieldingSide(),curPitcher().name).er++;
             showBanner("STEAL OF HOME 盜本壘成功",x.runner.name,"red",1400)}
           else{G.bases[x.lead]=x.runner;
-            showBanner("STOLEN BASE 盜壘成功",x.runner.name,"red",1300)}
+            showBanner("STOLEN BASE 盜壘成功",x.runner.name,"red",1300);sfx.safe()}
         }else{
           G.outs++;
           if(typeof pitchLineOf==="function")pitchLineOf(fieldingSide(),curPitcher().name).outs++;
           showBanner("CAUGHT STEALING 盜壘失敗",x.runner.name+" 出局","cyan",1400);
-          sfx.glove();
+          sfx.outCall();
         }
       });
       syncHUD();
@@ -15638,7 +15664,7 @@ function startCpuStealDefense(continuation){
   sfx.swing();
   /* fit55:先提示(紅色警戒)再跑;跑者起跑與選壘/進度條同時進行,傳球與盜壘同框 */
   G.stealAnims=throwMeter.steals.map(x=>({base:x.lead,runner:x.runner,success:null,
-    from:x.lead+.12,to:x.lead+.9,t0:nowG()+450,
+    from:x.lead+.12,to:x.lead+1,t0:nowG()+450,
     dur:clamp(82000/runnerSpeedFt(playerAttrs(x.runner).spd),2600,3700)})); /* 慢腿跑得慢,阻殺時間多 */
   G.stealAnim=G.stealAnims[0];
   updateControls();
@@ -15673,7 +15699,7 @@ function noThrowSteal(){
       if(x.lead===3){const sd=battingSide();G.score[sd]++;
         G.box[sd][G.inning-1]=(G.box[sd][G.inning-1]||0)+1}
       else if(!G.bases[x.lead])G.bases[x.lead]=x.runner;}
-    showBanner("STOLEN BASE 盜壘成功",x.runner.name+" → "+(x.lead+1>3?"本壘":(x.lead+1)+"壘"),"red",1400);
+    showBanner("STOLEN BASE 盜壘成功",x.runner.name+" → "+(x.lead+1>3?"本壘":(x.lead+1)+"壘"),"red",1400);sfx.safe();
   });
   G.stealAnim=null;G.stealAnims=null;syncHUD();
   G.phase="between";G.phaseAt=nowG()+1200;
@@ -15725,14 +15751,16 @@ function finishCatcherThrow(pos,throwAdj,grade){
     flight:G.pitch?clamp(G.pitch.dur/1000,.38,.6):.45});
   G.ballAnim={from:{x:0,y:3,z:5},to:{x:BASE_XZ[lead+1>3?4:lead+1].x,y:3,z:BASE_XZ[lead+1>3?4:lead+1].z},
     t0:nowG(),dur:800};
+  G.catcherThrowAt=nowG()-150;
+  G._stealCover={lead,key:stealCoverKey(lead),until:nowG()+3400,arriveAt:nowG()+800}; /* fit106 球到=滑到=觸殺同一刻 */
   const _cur=(G.stealAnims||[]).find(a=>a.base===lead);
   const _ct=_cur?clamp((nowG()-_cur.t0)/_cur.dur,0,1):0;
   const _from=_cur?_cur.from+(_cur.to-_cur.from)*_ct:lead+.12;
   G.stealAnims=(G.stealAnims||[]).map(a=>a.base===lead?
-    {base:lead,runner,success:race.success,from:_from,to:race.success?lead+1:Math.max(lead+.82,_from),t0:nowG(),dur:800}:
+    {base:lead,runner,success:race.success,from:_from,to:race.success?lead+1:Math.max(lead+.88,_from),t0:nowG(),dur:800}:
     {...a,to:a.base+1,t0:nowG(),dur:800});
   G.stealAnim=G.stealAnims.find(a=>a.base===lead);
-  G.phase="steal";G.phaseAt=nowG()+1950; /* fit88 傳球+滑壘+觸殺/安全宣判跑完才切 */
+  G.phase="steal";G.phaseAt=nowG()+1050; /* fit106 接觸(800ms)後250ms宣判,不等1秒才知道 */
   G.pendingPlay=()=>{
     G.ballAnim=null;G.stealAnim=null;G.stealAnims=null;stealReturnThrow(lead);
     /* fit52:雙盜壘沒被傳的跑者進壘 */
@@ -15748,11 +15776,11 @@ function finishCatcherThrow(pos,throwAdj,grade){
         G.box[side][G.inning-1]=(G.box[side][G.inning-1]||0)+1;
         showBanner("STEAL OF HOME 對方盜本壘",runner.name+" · "+grade,"red",1500)}
       else{G.bases[lead]=runner;
-        showBanner("STOLEN BASE 對方盜壘成功",runner.name+" → "+(lead+1)+"壘 · "+grade,"red",1400)}
+        showBanner("STOLEN BASE 對方盜壘成功",runner.name+" → "+(lead+1)+"壘 · "+grade,"red",1400);sfx.safe()}
     }else{
       G.bases[lead-1]=null;G.outs++;
       showBanner("CAUGHT STEALING 阻殺成功！",runner.name+" 出局 · "+grade,"gold",1600);
-      sfx.glove();vibrate(30);
+      sfx.outCall();vibrate(30);
     }
     syncHUD();
     G.phase="between";G.phaseAt=nowG()+1200;
@@ -19081,10 +19109,11 @@ function syncActors(now,dt){
       }
       if(G._stealCover&&now<G._stealCover.until&&k===G._stealCover.key&&k!=="C"){
         const tb=G._stealCover.lead+1>3?4:G._stealCover.lead+1,bp2=BASE_XZ[tb];
-        const tt=G.stealAnim?clamp((now-(G.ballAnim?G.ballAnim.t0:now))/900,0,1):1;
+        const _arr=G._stealCover.arriveAt||(G.ballAnim?G.ballAnim.t0+G.ballAnim.dur:now);
+        const tt=clamp((now-(_arr-1500))/1200,0,1); /* fit106 補位先到壘邊等,球/跑者到才觸殺 */
         const ee=tt*tt*(3-2*tt);
         _hx=h.x+(bp2.x-h.x)*ee;_hz=h.z+(bp2.z+2.2-h.z)*ee;
-        pose=tt<.85?"run":"tag";pt=clamp((tt-.85)/.15,0,1);
+        pose=now<_arr-120?"run":"tag";pt=clamp((now-(_arr-120))/420,0,1);
         face=Math.atan2(bp2.x-_hx,bp2.z-_hz);
       }
       if(G.wpAnim&&k==="C"){
@@ -20337,7 +20366,7 @@ function drawScene(now){
    show an update pill when a newer build has been downloaded in background.
    Future releases: bump the ts26-build meta above AND BUILD below. */
 (function(){
-  var BUILD='fit105';
+  var BUILD='fit106';
   window.__TS26_BUILD__=BUILD;
   if(!('serviceWorker' in navigator))return;
   var h=location.hostname;
