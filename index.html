@@ -115,7 +115,7 @@ html,body{background:#040a17;margin:0;padding:0;color-scheme:dark}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="ts26-build" content="fit104">
+<meta name="ts26-build" content="fit105">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Show 26">
@@ -5466,7 +5466,7 @@ let _comm85Bytes=null,_comm85Cache={},_comm85Srcs=[],_comm85Gain=null,_comm85Gen
 window.__comm85Log=window.__comm85Log||[];
 /* fit85 拆檔:線上版音檔拆 commentary-*.txt(base64 文字,部署連接器不接受 binary)
    同網域抓取解碼組裝+Cache Storage 離線快取;單檔版 COMM85_B64 內嵌完整,不抓外部檔 */
-const COMM85_PARTS=["commentary-1.txt?v=104","commentary-2.txt?v=104","commentary-3.txt?v=104","commentary-4.txt?v=104","commentary-5.txt?v=104","commentary-6.txt?v=104","commentary-7.txt?v=104","commentary-8.txt?v=104","commentary-9.txt?v=104","commentary-10.txt?v=104","commentary-11.txt?v=104","commentary-12.txt?v=104"];
+const COMM85_PARTS=["commentary-1.txt?v=105","commentary-2.txt?v=105","commentary-3.txt?v=105","commentary-4.txt?v=105","commentary-5.txt?v=105","commentary-6.txt?v=105","commentary-7.txt?v=105","commentary-8.txt?v=105","commentary-9.txt?v=105","commentary-10.txt?v=105","commentary-11.txt?v=105","commentary-12.txt?v=105"];
 let _comm85Promise=null;
 async function comm85Bytes(){
   if(_comm85Bytes)return _comm85Bytes;
@@ -10720,10 +10720,10 @@ function cardAttr(v){return clamp(Math.round((v||70)*150/99),1,150)}
 function cardSpd(v){return clamp(Math.round(v||70),1,99)}
 function vsTier(covr){/* fit101 帥卡分級照名單身價:明星(原始OVR>=87)SS翅膀流光,主力82-86 S,先發77-81 A,弱71-76 B,替補<=70 C/D;非明星不SS,快速比賽也看得到帥卡 */
  return covr>=132?["SS",10]:covr>=124?["S",9]:covr>=116?["A",8]:covr>=108?["B",7]:covr>=100?["C",6]:["D",5]}
-function vsWingSVG(side){const f=side==="l"?1:-1;let p="";
- for(let i=0;i<3;i++){const y=14+i*26,len=58-i*9;
-  p+='<path d="M'+(side==="l"?58:0)+' '+y+' Q '+(side==="l"?58-len*f:len)+' '+(y-12)+' '+(side==="l"?58-len:len)+' '+(y+26)+' Q '+(side==="l"?42:16)+' '+(y+23)+' '+(side==="l"?58:0)+' '+(y+17)+' Z" fill="rgba(255,246,214,'+(0.95-i*0.16)+')" stroke="rgba(245,197,66,.75)"/>'}
- return '<svg class="vsWing '+side+'" viewBox="0 0 70 118" aria-hidden="true">'+p+'</svg>'}
+function vsWingSVG(side){let p=""; /* fit105 左右翅膀完全鏡像:同一組左翼路徑,右翼scale(-1,1)翻面,露出寬度對稱不裁 */
+ for(let i=0;i<3;i++){const y=14+i*26,len=66-i*10;
+  p+='<path d="M68 '+y+' Q '+(68-len)+' '+(y-12)+' '+(68-len)+' '+(y+26)+' Q 50 '+(y+23)+' 68 '+(y+17)+' Z" fill="rgba(255,246,214,'+(0.95-i*0.16)+')" stroke="rgba(245,197,66,.75)"/>'}
+ return '<svg class="vsWing '+side+'" viewBox="0 0 70 118" aria-hidden="true">'+(side==="r"?'<g transform="translate(70 0) scale(-1 1)">'+p+'</g>':p)+'</svg>'}
 function vsRows(pl,isP){
  const ovr=pl.ovr||75,a=playerAttrs({name:pl.name,ovr,attrs:pl.attrs}),h=hash(pl.name);
  if(isP)return[["H/9",cardAttr(clamp(ovr+((h>>>3)%11)-5,40,99))],["K/9",cardAttr(clamp(ovr+((h>>>6)%13)-6,40,99))],
@@ -13784,7 +13784,9 @@ function decideRunners(sim,initial){
       if(r.leftEarly){r.target=r.startBase;return}
       if(now<r.overrideUntil)return;
       const deep=c.distFt>(playerAttrs(r.player).spd>=78?205:218); /* fit101 犧牲打積極 */
-      if(r.startBase===3&&deep&&G.outs+sim.outsAdd<3)r.target=4;
+      const _userManual=userBatting()&&!(typeof frAutoNow==="function"&&frAutoNow()); /* fit105 犧牲打玩家自己操控tag up,不自動跑;CPU照智慧 */
+      if(_userManual)r.target=r.startBase;
+      else if(r.startBase===3&&deep&&G.outs+sim.outsAdd<3)r.target=4;
       else if(r.startBase===2&&deep)r.target=3;
       else r.target=r.startBase;
       if(r.target>r.startBase){
@@ -20335,7 +20337,7 @@ function drawScene(now){
    show an update pill when a newer build has been downloaded in background.
    Future releases: bump the ts26-build meta above AND BUILD below. */
 (function(){
-  var BUILD='fit104';
+  var BUILD='fit105';
   window.__TS26_BUILD__=BUILD;
   if(!('serviceWorker' in navigator))return;
   var h=location.hostname;
