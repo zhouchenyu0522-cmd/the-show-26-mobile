@@ -115,7 +115,7 @@ html,body{background:#040a17;margin:0;padding:0;color-scheme:dark}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="ts26-build" content="fit102">
+<meta name="ts26-build" content="fit103">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Show 26">
@@ -4485,19 +4485,60 @@ const EXTRA_STADIUMS=[
  {name:"Terrapin Park（26 新增）",lf:335,cf:410,rf:335,wall:10,team:"NEW"},
  {name:"Field of Dreams",lf:335,cf:400,rf:335,wall:8,team:"CLASSIC"},
  {name:"Charles Schwab Field Omaha（CWS）",lf:335,cf:408,rf:335,wall:8,team:"NCAA"}];
+/* fit103 30座球場真距離(2026官方標記:左線/中外/右線)+牆高+座椅/立面色+招牌特徵
+   lca/rca=power alley距離(有查證的才寫,其餘 fenceAt 用 cf-28 插值) */
+const PARK_DIMS={
+ "Yankee Stadium":{lf:318,cf:408,rf:314,wall:8,lca:399,rca:385,seat:0x1b2f5e,facade:0xd8d3c4,feat:"frieze"},
+ "Oriole Park at Camden Yards":{lf:333,cf:400,rf:318,wall:7,seat:0x1e5c3a,facade:0x8a4a34,feat:"warehouse"},
+ "Fenway Park":{lf:310,cf:389,rf:302,wall:8,rca:410,seat:0x1e5c3a,facade:0x6e3a2c,feat:"monster"},
+ "Tropicana Field":{lf:315,cf:404,rf:322,wall:9,seat:0x1b3a6e,facade:0xb8c4cc,feat:"dome"},
+ "Rogers Centre":{lf:328,cf:400,rf:328,wall:10,seat:0x1b4a8e,facade:0x9aa8b4,feat:"dome"},
+ "Rate Field":{lf:330,cf:400,rf:335,wall:8,seat:0x2a4a3a,facade:0x8a8f96,feat:"pinwheels"},
+ "Progressive Field":{lf:325,cf:405,rf:325,wall:8,seat:0x1e4a6e,facade:0xb0a890,feat:"lf19"},
+ "Comerica Park":{lf:342,cf:412,rf:330,wall:7,seat:0x1b3a5e,facade:0xc4b498,feat:"tigers"},
+ "Kauffman Stadium":{lf:330,cf:410,rf:330,wall:9,seat:0x1b4a8e,facade:0xa8b4bc,feat:"fountains"},
+ "Target Field":{lf:339,cf:404,rf:328,wall:8,seat:0x1e5c3a,facade:0xcabfa4,feat:"rf23"},
+ "Daikin Park":{lf:315,cf:399,rf:326,wall:10,lca:409,seat:0x1e5c3a,facade:0x9a6a4a,feat:"crawford"},
+ "Angel Stadium":{lf:330,cf:396,rf:330,wall:8,lca:389,rca:365,seat:0x8e2432,facade:0xd8c8b0,feat:"rockpile"},
+ "Sutter Health Park":{lf:330,cf:403,rf:325,wall:8,seat:0x1e5c3a,facade:0xb8a888,feat:"minor"},
+ "T-Mobile Park":{lf:331,cf:401,rf:326,wall:8,seat:0x14424e,facade:0x7a8a94,feat:"retract"},
+ "Globe Life Field":{lf:329,cf:407,rf:326,wall:8,lca:410,rca:410,seat:0x1b3a6e,facade:0xc0b49c,feat:"dome"},
+ "Truist Park":{lf:335,cf:400,rf:325,wall:6,seat:0x1b2f5e,facade:0xa89880,feat:"chop"},
+ "loanDepot park":{lf:345,cf:400,rf:335,wall:11,seat:0x1b6e8e,facade:0xe8e4da,feat:"dome"},
+ "Citi Field":{lf:335,cf:408,rf:330,wall:8,seat:0x1e5c3a,facade:0x9a4a34,feat:"apple"},
+ "Citizens Bank Park":{lf:329,cf:401,rf:330,wall:10,seat:0x1e4a6e,facade:0xa85a3c,feat:"bell"},
+ "Nationals Park":{lf:336,cf:402,rf:335,wall:8,seat:0x8e2432,facade:0xb4bcc4,feat:"monument"},
+ "Wrigley Field":{lf:355,cf:400,rf:353,wall:11,seat:0x1e5c3a,facade:0x7a3a2c,feat:"ivy"},
+ "Great American Ball Park":{lf:328,cf:404,rf:325,wall:8,seat:0x8e2432,facade:0xc4b498,feat:"stacks"},
+ "American Family Field":{lf:342,cf:400,rf:345,wall:8,seat:0x1b3a6e,facade:0xb8a888,feat:"retract"},
+ "PNC Park":{lf:325,cf:399,rf:320,wall:10,seat:0x1e4a6e,facade:0xcabfa4,feat:"clemente"},
+ "Busch Stadium":{lf:336,cf:400,rf:335,wall:8,seat:0x8e2432,facade:0x9a4a34,feat:"arch"},
+ "Chase Field":{lf:330,cf:407,rf:335,wall:7,seat:0x5e2432,facade:0xc8b498,feat:"pool"},
+ "Coors Field":{lf:347,cf:415,rf:350,wall:8,seat:0x2a3a5e,facade:0x9a5a3c,feat:"purple"},
+ "Dodger Stadium":{lf:330,cf:395,rf:330,wall:8,seat:0x7aa8c8,facade:0xe4ddcc,feat:"pavilion"},
+ "Petco Park":{lf:336,cf:396,rf:322,wall:8,seat:0x1e4a5e,facade:0xc8b08a,feat:"metal"},
+ "Oracle Park":{lf:339,cf:391,rf:309,wall:8,rca:415,seat:0x1e5c3a,facade:0x8a4a34,feat:"brick"}};
 function stadiumDims(name){
   const ex=EXTRA_STADIUMS.find(s=>s.name===name); if(ex)return ex;
-  const t=TEAMS.find(t=>t.stadium===name);
-  const base={lf:330,cf:405,rf:330,wall:8};
-  if(name==="Fenway Park")return{lf:310,cf:390,rf:302,wall:37};
-  if(name==="Yankee Stadium")return{lf:318,cf:408,rf:314,wall:8};
-  if(name==="Coors Field")return{lf:347,cf:415,rf:350,wall:8};
-  if(name==="Oracle Park")return{lf:339,cf:391,rf:309,wall:24};
-  if(name==="Petco Park")return{lf:336,cf:396,rf:322,wall:8};
-  if(name==="Wrigley Field")return{lf:355,cf:400,rf:353,wall:11};
-  if(name==="Dodger Stadium")return{lf:330,cf:395,rf:330,wall:8};
+  if(PARK_DIMS[name])return PARK_DIMS[name];
   if(S.customStadium&&S.customStadium.name===name)return S.customStadium;
-  return base;
+  return{lf:330,cf:405,rf:330,wall:8,seat:0x1b3a6e,facade:0x9aa8b4,feat:""};
+}
+/* fit103 牆高依角度:綠色怪物37/右外磚牆24/Clemente21/Crawford21等招牌高牆只在該側 */
+function wallHAt(dir){
+  const d=stadiumDims((typeof G!=="undefined"&&G&&G.cfg.stadium)||"Yankee Stadium");
+  const base=d.wall||8;
+  switch(d.feat){
+    case "monster": return dir<-14?37:(dir<6?12:6);
+    case "brick": return dir>22?24:8;
+    case "clemente": return dir>20?21:10;
+    case "crawford": return dir<-22?21:10;
+    case "warehouse": return dir<-16?13:7;
+    case "lf19": return dir<-20?19:8;
+    case "rf23": return dir>24?23:8;
+    case "pool": return dir>26?25:7;
+    default: return base;
+  }
 }
 /* Canonical 本壘座標（全遊戲唯一）：fx 正值 = 打擊畫面右邊（一壘側、左打站的那側），
    fx 負值 = 打擊畫面左邊（三壘側、右打站的那側）；fy 正值 = 上。
@@ -5425,7 +5466,7 @@ let _comm85Bytes=null,_comm85Cache={},_comm85Srcs=[],_comm85Gain=null,_comm85Gen
 window.__comm85Log=window.__comm85Log||[];
 /* fit85 拆檔:線上版音檔拆 commentary-*.txt(base64 文字,部署連接器不接受 binary)
    同網域抓取解碼組裝+Cache Storage 離線快取;單檔版 COMM85_B64 內嵌完整,不抓外部檔 */
-const COMM85_PARTS=["commentary-1.txt?v=102","commentary-2.txt?v=102","commentary-3.txt?v=102","commentary-4.txt?v=102","commentary-5.txt?v=102","commentary-6.txt?v=102","commentary-7.txt?v=102","commentary-8.txt?v=102","commentary-9.txt?v=102","commentary-10.txt?v=102","commentary-11.txt?v=102","commentary-12.txt?v=102"];
+const COMM85_PARTS=["commentary-1.txt?v=103","commentary-2.txt?v=103","commentary-3.txt?v=103","commentary-4.txt?v=103","commentary-5.txt?v=103","commentary-6.txt?v=103","commentary-7.txt?v=103","commentary-8.txt?v=103","commentary-9.txt?v=103","commentary-10.txt?v=103","commentary-11.txt?v=103","commentary-12.txt?v=103"];
 let _comm85Promise=null;
 async function comm85Bytes(){
   if(_comm85Bytes)return _comm85Bytes;
@@ -9930,7 +9971,7 @@ function fenceAt(dir){
   /* fit82 照真實球場三錨點平滑插值:中外 cf、power alley(22°) cf-28
      (MLB 平均 alley 約373-380)、邊線 lf/rf(平均332/329,中外402)。
      舊 sin^1.35 曲線 alley 只有約358,比真實淺15-20呎,牆看起來太近 */
-  const a=clamp(Math.abs(dir),0,45),line=dir<0?d.lf:d.rf,alley=Math.max(line+18,d.cf-28);
+  const a=clamp(Math.abs(dir),0,45),line=dir<0?d.lf:d.rf,alley=Math.max(line+18,(dir<0?d.lca:d.rca)||d.cf-28); /* fit103 alley照各球場 */
   const sm=t=>t*t*(3-2*t);
   if(a<=22)return d.cf+(alley-d.cf)*sm(a/22);
   return alley+(line-alley)*sm((a-22)/23);
@@ -9940,7 +9981,7 @@ function resolveContact(c){
   pushPitchDot("P");
   const fence=fenceAt(c.dir);
   let outcome;
-  const wallH=(stadiumDims(G.cfg.stadium||"Yankee Stadium").wall)||8;
+  const wallH=wallHAt(c.dir); /* fit103 高牆側門檻照該側牆高 */
   if(Math.abs(c.dir)>45){c.foulFly=true;outcome="OUT"} /* fit77 界外高飛:接殺出局/落地界外 */
   else if(c.la>=15&&c.distFt>fence+2+Math.max(0,wallH-10)*.5)outcome="HR"; /* audit22:舊fence+6+la>=16把牆邊球全擋下,高牆球場另加門檻 */
   else if(c.la>=16&&c.distFt>fence-14&&Math.random()<.7)outcome="2B";
@@ -13398,7 +13439,7 @@ function ballPath(sim){
       x+=vx*sdt;y+=vy*sdt;z+=vz*sdt;
       const ang=ballAngleDeg({x,z}),radial=Math.hypot(x,z)||1;
       const fence=fenceAt(clamp(ang,-45,45));
-      const wallH=(stadiumDims(G.cfg.stadium||"Yankee Stadium").wall)||8;
+      const wallH=wallHAt(ang); /* fit103 */
       if(Math.abs(ang)<=45&&radial>fence+1){
         if(y>wallH){samples.push({x,z,y,t,vx,vz,bounced,state,overWall:true});break}
         const nx=x/radial,nz=z/radial,dot=vx*nx+vz*nz;
@@ -14243,7 +14284,7 @@ function stepFieldPlay(dt){
         b.x+=b.vx*sdt;b.y+=b.vy*sdt;b.z+=b.vz*sdt;
         const ang=ballAngleDeg(b),radial=Math.hypot(b.x,b.z);
         const fence=fenceAt(clamp(ang,-45,45));
-        const wallH=(stadiumDims(G.cfg.stadium||"Yankee Stadium").wall)||8;
+        const wallH=wallHAt(ang); /* fit103 */
         /* 爬牆沒收：球要出牆前，跳起的野手在牆邊把球摘回來 */
         if(Math.abs(ang)<=45&&!b.bounced&&radial>fence-7&&radial<fence+4&&
            b.y>wallH-1.5&&b.y<wallH+7.5&&b.vy<26){
@@ -16142,6 +16183,9 @@ function buildStadium(){
     new THREE.MeshStandardMaterial({map:grassTex,color:0x8fb0a0,roughness:.94}));
   grass.rotation.x=-Math.PI/2;grass.position.y=-.03;grass.receiveShadow=true;
   S3.add(grass);
+  const apron=new THREE.Mesh(new THREE.CircleGeometry(1050,48),
+    new THREE.MeshStandardMaterial({color:0x14241c,roughness:1}));
+  apron.rotation.x=-Math.PI/2;apron.position.y=-.09;S3.add(apron); /* fit103 看台外地面不留空 */
   const dirtTex=dirtTexture("#7d4a2a");
   dirtTex.wrapS=dirtTex.wrapT=THREE.RepeatWrapping;dirtTex.repeat.set(7,7);
   const dirtMat=new THREE.MeshStandardMaterial({map:dirtTex,roughness:.96});
@@ -16347,14 +16391,7 @@ function buildStadium(){
   stepStand(-1.18,1.18,150,44,11,3.6,2.6,13.2);
   /* fit77 左右兩側觀眾席:沿一/三壘線外側延伸到外野角落,
      前緣距界外線約65呎+,界外高飛接殺區(野手可進界外)在看台前 */
-  stepStand(1.28,1.92,150,5,11,3.4,2.4,15);
-  stepStand(-1.92,-1.28,150,5,11,3.4,2.4,15);
-  stepStand(1.30,1.85,192,36,8,3.6,2.6,17);
-  stepStand(-1.85,-1.30,192,36,8,3.6,2.6,17);
-  /* 外野三層 */
-  stepStand(Math.PI-1.16,Math.PI+1.16,452,15,9,4.2,2.9,26);
-  stepStand(Math.PI-1.10,Math.PI+1.10,502,50,9,4.4,3.1,27);
-  stepStand(Math.PI-1.02,Math.PI+1.02,556,88,7,4.6,3.3,29);
+  /* fit103 外野/兩側看台改 buildWall 依球場動態貼牆建,不再通用遠圈 */
   /* 包廂玻璃層(窗框+暖色室內光)+廣告帶 */
   const suiteTex=canvasTex(1024,128,(g,w,h)=>{
     g.fillStyle="#101c30";g.fillRect(0,0,w,h);
@@ -16374,24 +16411,19 @@ function buildStadium(){
   const suiteMat=new THREE.MeshStandardMaterial({map:suiteTex,roughness:.25,metalness:.35,
     emissive:0x7a5024,emissiveIntensity:.72});
   ribbon(-1.22,1.22,144,33.5,43.5,suiteMat,3);
-  ribbon(Math.PI-1.08,Math.PI+1.08,494,39,49,suiteMat,4);
   const fasciaTex=adTexture("THE SHOW 26","#0d2c52");
   fasciaTex.wrapS=THREE.RepeatWrapping;
   const fasciaMat=new THREE.MeshStandardMaterial({map:fasciaTex,roughness:.7,side:THREE.DoubleSide});
   ribbon(-1.24,1.24,143,30.5,33.5,fasciaMat,5);
   /* fit63 外野只留一圈全壘打牆,牆後不再疊廣告立面形成第二面牆 */
   ribbon(-1.32,1.32,95,1.2,5,fasciaMat,6); /* 界外低牆廣告 */
-  ribbon(1.28,1.92,147,1,4.6,fasciaMat,4); /* fit77 右側看台前低牆 */
-  ribbon(-1.92,-1.28,147,1,4.6,fasciaMat,4); /* fit77 左側看台前低牆 */
   /* 屋頂棚架+柱子 */
   const roofMat=new THREE.MeshStandardMaterial({color:0x22334c,roughness:.8,side:THREE.DoubleSide});
   slopeRoof(-1.22,1.22,140,76,196,88,roofMat);
-  slopeRoof(Math.PI-1.04,Math.PI+1.04,548,116,600,126,roofMat);
   ribbon(-1.22,1.22,140,72.5,76,fasciaMat,5);
   { /* 屋頂支柱 instanced */
     const cols=[];
     for(let a=-1.18;a<=1.18;a+=.135)cols.push([a,188,44,88]);
-    for(let a=Math.PI-1.0;a<=Math.PI+1.0;a+=.16)cols.push([a,592,63,126]);
     const inst=new THREE.InstancedMesh(new THREE.CylinderGeometry(.85,1.05,1,8),
       mat(0x46586e,.65,.3),cols.length);
     const mtx=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),pv=new THREE.Vector3();
@@ -16404,7 +16436,6 @@ function buildStadium(){
   }
   railAt(-1.3,1.3,96.4,7.6);
   railAt(-1.16,1.16,150.4,46.6);
-  railAt(Math.PI-1.14,Math.PI+1.14,452.4,17.6);
   /* ===== instanced 立體觀眾(身體+頭,instance color) ===== */
   {
     const bodyGeo=new THREE.CylinderGeometry(.36,.5,1.35,7);bodyGeo.translate(0,.68,0);
@@ -16538,129 +16569,347 @@ function buildStadium(){
       halo.position.set(pt[0],pt[1],pt[2]);S3.add(halo);
     });
   }
-  /* scoreboard */
+  /* scoreboard 貼圖;板身 fit103 改依球場中外距離動態放(buildWall) */
   scoreboardTex=canvasTex(1024,384,()=>{});
-  const board=new THREE.Mesh(new THREE.BoxGeometry(160,58,7),
-    [concrete,concrete,concrete,concrete,
-     new THREE.MeshBasicMaterial({map:scoreboardTex}),concrete]);
-  board.position.set(0,196,-552);S3.add(board);
-  [-52,52].forEach(x=>{
-    const sup=new THREE.Mesh(new THREE.CylinderGeometry(2.2,3,168,9),mat(0x39465c,.65,.35));
-    sup.position.set(x,84,-556);sup.castShadow=false;S3.add(sup);
-  });
-  const boardTrim=box(166,4,8,mat(0xe31837,.55),0,227,-552);
-  boardTrim.castShadow=false;S3.add(boardTrim);
   wallGroup=new THREE.Group();S3.add(wallGroup);
   S3.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.boundingSphere===null)o.geometry.computeBoundingSphere();
     if(o.isMesh&&o.geometry&&o.geometry.boundingSphere&&o.geometry.boundingSphere.radius>34)o.castShadow=false});
 }
 function buildWall(){
   if(!wallGroup||!G)return;
-  const dims=stadiumDims(G.cfg.stadium||"Yankee Stadium");
-  const sig=[dims.lf,dims.cf,dims.rf,dims.wall].join("|");
+  const parkName=G.cfg.stadium||"Yankee Stadium";
+  const dims=stadiumDims(parkName);
+  const sig=[parkName,dims.lf,dims.cf,dims.rf,dims.wall].join("|");
   if(sig===wallSig)return;
   wallSig=sig;
   while(wallGroup.children.length){
     const ch=wallGroup.children.pop();
     wallGroup.remove(ch);
-    if(ch.geometry)ch.geometry.dispose();
+    ch.traverse(o=>{if(o.geometry)o.geometry.dispose()});
   }
-  /* 一圈連續的外野牆：沿全壘打牆曲線取樣做成單一牆面（前面廣告、黃色上緣、
-     背面深綠護墊、牆前警戒區），不再用一段段盒子拼——盒子半徑一變就階梯錯位，
-     看起來像牆後面還有牆。 */
-  const wallH=Math.max(8,dims.wall||8);
-  const ads=[["THE SHOW 26","#7a1020"],["PLAY BALL","#0d2c52"],["DIAMOND DYNASTY","#123a2a"],
-    ["WBC 2026","#0d2c52"],["ROAD TO COOPERSTOWN","#3a2c08"],["BEAR DOWN","#4a0a18"]];
-  const adTex=canvasTex(2048,128,(g,w,h)=>{
-    g.fillStyle="#0e3a2a";g.fillRect(0,0,w,h);
-    g.fillStyle="rgba(255,255,255,.06)";g.fillRect(0,0,w,10);
-    const pw=w/ads.length;
-    ads.forEach((a,i)=>{
-      g.fillStyle=a[1];g.fillRect(i*pw+26,22,pw-52,h-44);
-      g.strokeStyle="rgba(255,255,255,.35)";g.lineWidth=3;
-      g.strokeRect(i*pw+26,22,pw-52,h-44);
-      g.fillStyle="#fff";let _fs=40;g.font="italic 800 "+_fs+"px 'Barlow Condensed',sans-serif";
-      while(g.measureText(a[0]).width>pw-76&&_fs>16){_fs-=2;g.font="italic 800 "+_fs+"px 'Barlow Condensed',sans-serif"}
-      g.textAlign="center";g.textBaseline="middle";
-      g.fillText(a[0],i*pw+pw/2,h/2+2);
-    });
-  });
-  adTex.wrapS=THREE.RepeatWrapping;
-  const pts=[];
-  for(let deg=-49;deg<=49;deg+=1.75){
-    const rad=deg*Math.PI/180,dist=fenceAt(clamp(deg,-45,45));
-    pts.push({deg,x:Math.sin(rad)*dist,z:-Math.cos(rad)*dist,dist});
-  }
-  let arc=0;pts.forEach((p,i)=>{if(i)arc+=Math.hypot(p.x-pts[i-1].x,p.z-pts[i-1].z);p.u=arc/552});
-  const ribbon=(y0,y1,off,uvScale)=>{
+  const feat=dims.feat||"",seatC=dims.seat||0x1b3a6e,facadeC=dims.facade||0x9aa8b4;
+  const team=(typeof TEAMS!=="undefined")?TEAMS.find(t=>t.stadium===parkName):null;
+  const teamC=team?parseInt(team.c1.slice(1),16):0x0d2c52;
+  /* ===== 通用條帶:pts=[{x,z,y0,y1,u}] 連續面,正面朝場內 ===== */
+  const strip=(pts,material)=>{
     const pos=[],uv=[],idx=[];
     pts.forEach((p,i)=>{
-      const nx=p.x/p.dist,nz=p.z/p.dist;
-      pos.push(p.x+nx*off,y0,p.z+nz*off, p.x+nx*off,y1,p.z+nz*off);
-      uv.push(p.u*(uvScale||1),0, p.u*(uvScale||1),1);
+      pos.push(p.x,p.y0,p.z, p.x,p.y1,p.z);
+      uv.push(p.u||0,0, p.u||0,p.v==null?1:p.v);
       if(i<pts.length-1){const a=i*2;idx.push(a,a+2,a+1, a+1,a+2,a+3)}
     });
     const geo=new THREE.BufferGeometry();
     geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
     geo.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
     geo.setIndex(idx);geo.computeVertexNormals();
-    return geo;
+    const m=new THREE.Mesh(geo,material);m.receiveShadow=true;wallGroup.add(m);return m;
   };
-  const front=new THREE.Mesh(ribbon(0,wallH,0),
-    new THREE.MeshStandardMaterial({map:adTex,color:0x8792a4,roughness:.85,side:THREE.DoubleSide}));
-  front.receiveShadow=true;wallGroup.add(front);
-  /* 黃色上緣：水平蓋住牆厚，連續一條 */
-  const capPos=[],capIdx=[];
-  pts.forEach((p,i)=>{
-    const nx=p.x/p.dist,nz=p.z/p.dist;
-    capPos.push(p.x-nx*.3,wallH+.22,p.z-nz*.3, p.x+nx*1.1,wallH+.22,p.z+nz*1.1);
-    if(i<pts.length-1){const a=i*2;capIdx.push(a,a+2,a+1, a+1,a+2,a+3)}
+  const crowdTex=crowdTexture();crowdTex.wrapS=crowdTex.wrapT=THREE.RepeatWrapping;
+  const crowdMat=new THREE.MeshStandardMaterial({map:crowdTex,color:0xe2eaf4,roughness:.95,side:THREE.DoubleSide,emissive:0x8a97a8,emissiveMap:crowdTex,emissiveIntensity:.9}); /* fit103 看台調亮不像黑牆 */
+  const seatMat2=new THREE.MeshStandardMaterial({color:seatC,roughness:.9,side:THREE.DoubleSide});
+  const facadeMat=new THREE.MeshStandardMaterial({color:facadeC,roughness:.92,side:THREE.DoubleSide});
+  const roofMat2=new THREE.MeshStandardMaterial({color:0x2a3648,roughness:.85,side:THREE.DoubleSide});
+  const fasciaTex2=adTexture(parkName.toUpperCase().slice(0,26),"#0d2c52");
+  fasciaTex2.wrapS=THREE.RepeatWrapping;
+  const fasciaMat2=new THREE.MeshStandardMaterial({map:fasciaTex2,roughness:.7,side:THREE.DoubleSide});
+  const suiteTex2=canvasTex(1024,96,(g,w,h)=>{
+    g.fillStyle="#101c30";g.fillRect(0,0,w,h);
+    for(let i=0;i<20;i++){const x=i*w/20;
+      const gr=g.createLinearGradient(x,0,x+w/20,h);
+      gr.addColorStop(0,"rgba(255,196,120,.95)");gr.addColorStop(1,"rgba(40,70,120,.95)");
+      g.fillStyle=gr;g.fillRect(x+4,9,w/20-8,h-18);
+      g.fillStyle="rgba(20,26,40,.55)";g.fillRect(x+12,h-34,8,22);}
   });
-  const capGeo=new THREE.BufferGeometry();
-  capGeo.setAttribute("position",new THREE.Float32BufferAttribute(capPos,3));
-  capGeo.setIndex(capIdx);capGeo.computeVertexNormals();
-  const cap=new THREE.Mesh(capGeo,new THREE.MeshStandardMaterial(
-    {color:0xd8a83a,roughness:.55,side:THREE.DoubleSide}));
-  wallGroup.add(cap);
-  /* 警戒區：牆前一圈紅土，貼著牆走 */
-  const trPos=[],trUv=[],trIdx=[];
-  pts.forEach((p,i)=>{
-    const nx=p.x/p.dist,nz=p.z/p.dist;
-    trPos.push(p.x-nx*19,.045,p.z-nz*19, p.x-nx*.4,.045,p.z-nz*.4);
-    trUv.push(p.u*9,0, p.u*9,1);
-    if(i<pts.length-1){const a=i*2;trIdx.push(a,a+2,a+1, a+1,a+2,a+3)}
+  suiteTex2.wrapS=THREE.RepeatWrapping;
+  const suiteMat2=new THREE.MeshStandardMaterial({map:suiteTex2,roughness:.3,metalness:.3,
+    emissive:0x7a5024,emissiveIntensity:.65,side:THREE.DoubleSide});
+  /* 外野牆曲線取樣(含角落外延到 ±54° 接兩側看台) */
+  const wpts=[];
+  for(let deg=-54;deg<=54;deg+=2){
+    const rad=deg*Math.PI/180,dist=fenceAt(clamp(deg,-45,45));
+    wpts.push({deg,rad,dist,x:Math.sin(rad)*dist,z:-Math.cos(rad)*dist});
+  }
+  const offPt=(p,off,y)=>{const nx=p.x/p.dist,nz=p.z/p.dist;
+    return{x:p.x+nx*off,z:p.z+nz*off,y}};
+  const slope=(off0,y0,off1,y1,material,uScale,vRep)=>{
+    const pos=[],uv=[],idx=[];
+    wpts.forEach((p,i)=>{
+      const a=offPt(p,off0,0),b=offPt(p,off1,0);
+      pos.push(a.x,y0,a.z, b.x,y1,b.z);
+      uv.push(p.u*(uScale||14),0, p.u*(uScale||14),vRep||2.2);
+      if(i<wpts.length-1){const q=i*2;idx.push(q,q+2,q+1, q+1,q+2,q+3)}
+    });
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+    geo.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
+    geo.setIndex(idx);geo.computeVertexNormals();
+    const m=new THREE.Mesh(geo,material);m.receiveShadow=true;wallGroup.add(m);return m;
+  };
+  /* ===== 外野牆本體:牆高依角度,牆面照招牌(怪物綠/常春藤/磚牆/廣告) ===== */
+  const ads=[["THE SHOW 26","#7a1020"],["PLAY BALL","#0d2c52"],["DIAMOND DYNASTY","#123a2a"],
+    ["WBC 2026","#0d2c52"],["ROAD TO COOPERSTOWN","#3a2c08"],["BEAR DOWN","#4a0a18"]];
+  const adTex=canvasTex(2048,256,(g,w,h)=>{
+    if(feat==="monster"){
+      g.fillStyle="#14532e";g.fillRect(0,0,w,h);
+      g.strokeStyle="rgba(255,255,255,.5)";g.lineWidth=3;
+      for(let i=1;i<8;i++){g.beginPath();g.moveTo(i*w/8,0);g.lineTo(i*w/8,h);g.stroke()}
+      g.fillStyle="#0d3a20";g.fillRect(w*.08,h*.34,w*.34,h*.44);
+      g.strokeStyle="#e8e8e0";g.strokeRect(w*.08,h*.34,w*.34,h*.44);
+      g.fillStyle="#f2f2e8";g.font="800 44px 'Barlow Condensed',sans-serif";g.textAlign="center";
+      g.fillText("FENWAY PARK",w*.25,h*.52);
+      g.font="700 34px 'Barlow Condensed',sans-serif";
+      g.fillText("BOS  ·  THE SHOW 26",w*.25,h*.68);
+      g.fillStyle="#f5c542";g.font="italic 800 58px 'Barlow Condensed',sans-serif";
+      g.fillText("THE SHOW 26",w*.72,h*.55);
+    }else if(feat==="ivy"){
+      g.fillStyle="#173d24";g.fillRect(0,0,w,h);
+      for(let n=0;n<9000;n++){g.fillStyle=["#1e5c34","#2a7042","#12301c","#357a4a"][(Math.random()*4)|0];
+        g.beginPath();g.arc(Math.random()*w,Math.random()*h,3+Math.random()*6,0,7);g.fill()}
+      g.fillStyle="rgba(122,58,44,.9)";g.fillRect(0,h-26,w,26);
+    }else if(feat==="brick"||feat==="clemente"){
+      g.fillStyle="#6e3a2a";g.fillRect(0,0,w,h);
+      g.strokeStyle="rgba(40,20,14,.55)";g.lineWidth=3;
+      for(let y=0;y<h;y+=26){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();
+        for(let x=(y/26%2)*42;x<w;x+=84){g.beginPath();g.moveTo(x,y);g.lineTo(x,y+26);g.stroke()}}
+      g.fillStyle="rgba(255,255,255,.92)";g.font="italic 800 54px 'Barlow Condensed',sans-serif";
+      g.textAlign="center";g.fillText(feat==="clemente"?"21  ·  CLEMENTE":"THE SHOW 26",w/2,h/2+18);
+    }else{
+      g.fillStyle="#0e3a2a";g.fillRect(0,0,w,h);
+      const pw=w/ads.length;
+      ads.forEach((a,i)=>{
+        g.fillStyle=a[1];g.fillRect(i*pw+22,44,pw-44,h-88);
+        g.strokeStyle="rgba(255,255,255,.35)";g.lineWidth=3;
+        g.strokeRect(i*pw+22,44,pw-44,h-88);
+        g.fillStyle="#fff";let fs=46;g.font="italic 800 "+fs+"px 'Barlow Condensed',sans-serif";
+        while(g.measureText(a[0]).width>pw-70&&fs>16){fs-=2;g.font="italic 800 "+fs+"px 'Barlow Condensed',sans-serif"}
+        g.textAlign="center";g.textBaseline="middle";g.fillText(a[0],i*pw+pw/2,h/2+2);
+      });
+    }
   });
-  const trGeo=new THREE.BufferGeometry();
-  trGeo.setAttribute("position",new THREE.Float32BufferAttribute(trPos,3));
-  trGeo.setAttribute("uv",new THREE.Float32BufferAttribute(trUv,2));
-  trGeo.setIndex(trIdx);trGeo.computeVertexNormals();
+  adTex.wrapS=THREE.RepeatWrapping;
+  let arc=0;wpts.forEach((p,i)=>{if(i)arc+=Math.hypot(p.x-wpts[i-1].x,p.z-wpts[i-1].z);p.u=arc/560});
+  strip(wpts.map(p=>({x:p.x,z:p.z,y0:0,y1:wallHAt(clamp(p.deg,-45,45)),u:p.u})),
+    new THREE.MeshStandardMaterial({map:adTex,color:0xaab4c2,roughness:.85,side:THREE.DoubleSide}));
+  /* 黃色上緣連續蓋 */
+  { /* 黃色上緣水平蓋(高度隨牆) */
+    const pos=[],uv=[],idx=[];
+    wpts.forEach((p,i)=>{const a=offPt(p,-.3,0),b=offPt(p,1.2,0),y=wallHAt(clamp(p.deg,-45,45))+.22;
+      pos.push(a.x,y,a.z,b.x,y,b.z);uv.push(p.u,0,p.u,1);
+      if(i<wpts.length-1){const q=i*2;idx.push(q,q+2,q+1,q+1,q+2,q+3)}});
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+    geo.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
+    geo.setIndex(idx);geo.computeVertexNormals();
+    wallGroup.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial(
+      {color:0xd8a83a,roughness:.55,side:THREE.DoubleSide})));
+  }
+  /* 警戒區 */
   const trackTex=dirtTexture("#74452a");trackTex.wrapS=trackTex.wrapT=THREE.RepeatWrapping;
-  const track=new THREE.Mesh(trGeo,new THREE.MeshStandardMaterial(
-    {map:trackTex,roughness:.97,side:THREE.DoubleSide}));
-  track.receiveShadow=true;wallGroup.add(track);
-  /* fit101 牆上距離數字照實際牆距:邊線/alley/中外 */
+  slope(-19,.045,-.4,.045,new THREE.MeshStandardMaterial({map:trackTex,roughness:.97,side:THREE.DoubleSide}),9,1);
+  /* 牆上距離數字照實際牆距(高牆側數字放牆面中段) */
   [-45,-22,0,22,45].forEach(deg=>{
-    const rad=deg*Math.PI/180,dist=fenceAt(deg);
+    const rad=deg*Math.PI/180,dist=fenceAt(deg),wh=wallHAt(deg);
     const tex=canvasTex(256,128,(g,w,h)=>{g.clearRect(0,0,w,h);
       g.font="900 84px 'Barlow Condensed',sans-serif";g.textAlign="center";g.textBaseline="middle";
       g.lineWidth=10;g.strokeStyle="rgba(0,0,0,.55)";g.strokeText(String(Math.round(dist)),w/2,h/2);
       g.fillStyle="#ffe45e";g.fillText(String(Math.round(dist)),w/2,h/2)});
-    const m=new THREE.Mesh(new THREE.PlaneGeometry(26,13),
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(20,10),
       new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));
-    m.position.set(Math.sin(rad)*(dist-1.2),wallH*.52,-Math.cos(rad)*(dist-1.2));
+    m.position.set(Math.sin(rad)*(dist-1.2),Math.max(4,wh*.52),-Math.cos(rad)*(dist-1.2));
     m.rotation.y=-rad;wallGroup.add(m);
   });
   [-45,45].forEach(deg=>{
     const rad=deg*Math.PI/180,dist=fenceAt(deg);
     const x=Math.sin(rad)*dist,z=-Math.cos(rad)*dist;
     const pole=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,58,10),mat(0xf5c542,.5,.25));
-    pole.position.set(x,29,z);pole.castShadow=true;wallGroup.add(pole);
+    pole.position.set(x,29,z);wallGroup.add(pole);
     const mesh=new THREE.Mesh(new THREE.PlaneGeometry(7,34),
       new THREE.MeshStandardMaterial({color:0xf5c542,transparent:true,opacity:.28,side:THREE.DoubleSide}));
-    mesh.position.set(x+(deg<0?3.2:-3.2),40,z);
-    mesh.rotation.y=-rad;
-    wallGroup.add(mesh);
+    mesh.position.set(x+(deg<0?3.2:-3.2),40,z);mesh.rotation.y=-rad;wallGroup.add(mesh);
   });
+  /* ===== fit103 外野看台貼牆三層:牆後14呎起,不再50-120呎空草皮 ===== */
+  const tier=(off0,y0,off1,y1,material,uScale,vRep)=>{
+    strip(wpts.map(p=>{const a=offPt(p,off0,0);
+      return{x:a.x,z:a.z,y0,y1,u:p.u*(uScale||14),v:vRep||2.2}}),material);
+    /* 斜面:用第二條帶把頂緣往後推,strip 本身是垂直面,斜看台靠頂點偏移 */
+  };
+  const eyeMat=new THREE.MeshStandardMaterial({color:0x0d2e1c,roughness:.95,side:THREE.DoubleSide});
+  /* 下層(中外打者之眼深綠不坐人) */
+  slope(15,9,52,34,crowdMat,16,2.6);
+  strip(wpts.filter(p=>Math.abs(p.deg)<=9).map(p=>{const a=offPt(p,14.2,0);
+    return{x:a.x,z:a.z,y0:8,y1:36,u:0}}),eyeMat);
+  tier(52,34,52,38,fasciaMat2,3,1);            /* 下層頂廣告帶 */
+  tier(54,38,54,47,suiteMat2,9,1);             /* 包廂層 */
+  slope(56,47,94,72,crowdMat,16,2.6);          /* 中層 */
+  tier(94,72,94,76,fasciaMat2,3,1);
+  slope(97,76,132,99,crowdMat,16,2.4);         /* 上層 */
+  tier(132,99,132,112,facadeMat,4,1);          /* 後牆立面 */
+  slope(104,104,142,114,roofMat2,6,1);         /* 屋頂棚 */
+  if(feat==="frieze"){ /* 洋基白色門楣 */
+    tier(95,76,95,84,new THREE.MeshStandardMaterial({color:0xf2f0e8,roughness:.6,side:THREE.DoubleSide}),24,1);
+  }
+  if(feat==="pavilion"){ /* 道奇外野亭台屋頂(左/右) */
+    [-1,1].forEach(sd=>{
+      const seg=wpts.filter(p=>sd<0?p.deg<-16:p.deg>16);
+      const pos=[],uv=[],idx=[];
+      seg.forEach((p,i)=>{const a=offPt(p,20,0),b=offPt(p,58,0);
+        pos.push(a.x,40,a.z,b.x,47,b.z);uv.push(i,0,i,1);
+        if(i<seg.length-1){const q=i*2;idx.push(q,q+2,q+1,q+1,q+2,q+3)}});
+      const geo=new THREE.BufferGeometry();
+      geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+      geo.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
+      geo.setIndex(idx);geo.computeVertexNormals();
+      wallGroup.add(new THREE.Mesh(geo,new THREE.MeshStandardMaterial(
+        {color:0xd8e2ea,roughness:.7,side:THREE.DoubleSide})));
+    });
+  }
+  /* ===== fit103 兩側看台沿界外線到界外標竿,填滿角落空地 ===== */
+  [-1,1].forEach(sd=>{
+    const poleDist=sd<0?dims.lf:dims.rf;
+    const d={x:sd*.7071,z:-.7071},n={x:sd*.7071,z:.7071};
+    const pt=(s,off,y)=>({x:d.x*s+n.x*off,z:d.z*s+n.z*off,y});
+    const ss=[];for(let s=58;s<=poleDist+6;s+=14)ss.push(s);
+    const sideSlope=(off0,y0,off1,y1,material,uScale,vRep,s0)=>{
+      const pos=[],uv=[],idx=[];let uu=0;
+      ss.filter(s=>s>=(s0||58)).forEach((s,i)=>{
+        const a=pt(s,off0,0),b=pt(s,off1,0);uu=s/34;
+        pos.push(a.x,y0,a.z,b.x,y1,b.z);uv.push(uu*(uScale||1),0,uu*(uScale||1),vRep||2.2);
+        if(i>0){const q=(i-1)*2;idx.push(q,q+2,q+1,q+1,q+2,q+3)}
+      });
+      const geo=new THREE.BufferGeometry();
+      geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+      geo.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
+      geo.setIndex(idx);geo.computeVertexNormals();
+      const m=new THREE.Mesh(geo,material);m.receiveShadow=true;wallGroup.add(m);
+    };
+    const sideTier=(off,y0,y1,material,uScale,s0)=>{
+      strip(ss.filter(s=>s>=(s0||58)).map(s=>{const a=pt(s,off,0);
+        return{x:a.x,z:a.z,y0,y1,u:s/34*(uScale||1)}}),material);
+    };
+    sideTier(54,0,4.5,fasciaMat2,.35);                 /* 界外低牆廣告,全程連續 */
+    sideSlope(56,5,92,29,crowdMat,1,2.5,86);         /* 下層 */
+    sideTier(92,29,33,fasciaMat2,.35,86);
+    sideTier(94,33,42,suiteMat2,.5,86);             /* 包廂 */
+    sideSlope(96,42,130,65,crowdMat,1,2.5,100);      /* 上層 */
+    sideTier(130,65,76,facadeMat,.6,100);            /* 後牆 */
+    sideSlope(104,70,140,80,roofMat2,.6,1,100);      /* 棚頂 */
+    /* 牛棚:界外區土丘+低欄 */
+    [196,224].forEach(s=>{
+      const a=pt(s,34,0);
+      const mound=new THREE.Mesh(new THREE.CylinderGeometry(5.5,7.5,1.1,20),
+        new THREE.MeshStandardMaterial({map:dirtTexture("#7d4a2a"),roughness:.96}));
+      mound.position.set(a.x,.55,a.z);wallGroup.add(mound);
+    });
+    sideTier(46,0,2.6,eyeMat,1,178);
+    /* 角落楔形:側看台尾端接到外野看台,不留縫 */
+    const endS=poleDist+6,a1=pt(endS,56,0),a2=pt(endS,130,0);
+    const corner=wpts[sd<0?0:wpts.length-1];
+    const c1=offPt(corner,15,0),c2=offPt(corner,97,0);
+    const pos=[a1.x,5,a1.z, a2.x,65,a2.z, c1.x,9,c1.z, c2.x,76,c2.z];
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+    geo.setAttribute("uv",new THREE.Float32BufferAttribute([0,0,0,2.4,3,0,3,2.4],2));
+    geo.setIndex([0,2,1,1,2,3]);geo.computeVertexNormals();
+    wallGroup.add(new THREE.Mesh(geo,crowdMat));
+  });
+  /* ===== 記分板貼中外看台上方 + 天際線建築 ===== */
+  const boardZ=-(dims.cf+118);
+  const board=new THREE.Mesh(new THREE.BoxGeometry(168,58,7),
+    [facadeMat,facadeMat,facadeMat,facadeMat,
+     new THREE.MeshBasicMaterial({map:scoreboardTex}),facadeMat]);
+  board.position.set(0,116,boardZ);wallGroup.add(board);
+  const trim=box(174,4.5,8,mat(teamC,.55),0,147,boardZ);trim.castShadow=false;wallGroup.add(trim);
+  [-58,58].forEach(x=>{
+    const sup=new THREE.Mesh(new THREE.CylinderGeometry(2.2,3,104,9),mat(0x39465c,.65,.35));
+    sup.position.set(x,52,boardZ-3);wallGroup.add(sup);
+  });
+  const winTex=canvasTex(256,256,(g,w,h)=>{
+    g.fillStyle="#1a2434";g.fillRect(0,0,w,h);
+    for(let y=10;y<h-14;y+=22)for(let x=10;x<w-14;x+=20){
+      g.fillStyle=Math.random()<.55?"rgba(255,205,130,.9)":"rgba(120,150,190,.35)";
+      g.fillRect(x,y,11,13);}
+  });
+  winTex.wrapS=winTex.wrapT=THREE.RepeatWrapping;
+  const winMat=new THREE.MeshStandardMaterial({map:winTex,roughness:.9,
+    emissive:0x223044,emissiveIntensity:.35});
+  const skyline=(x,z,w2,h2,ry,material)=>{
+    const b=box(w2,h2,26,material||winMat,x,h2/2+38,z,ry||0);
+    b.castShadow=false;wallGroup.add(b);return b;
+  };
+  /* 通用天際線(中外兩側,看台後) */
+  [[-300,-1],[300,1],[-430,-1],[430,1]].forEach((cfg,i)=>{
+    const ang=cfg[1]*(.62+i*.14),r=dims.cf+210;
+    skyline(Math.sin(ang)*r,-Math.cos(ang)*r,86,86+((i*37)%70),-ang);
+  });
+  /* 招牌地景 */
+  if(feat==="warehouse"){ /* Camden 右外紅磚倉庫 */
+    const wh=box(240,64,34,new THREE.MeshStandardMaterial({color:0x7a4030,roughness:.95}),330,66,-330,-.7);
+    wh.castShadow=false;wallGroup.add(wh);
+  }
+  if(feat==="monster"){ /* CITGO 招牌 */
+    const sign=new THREE.Mesh(new THREE.CylinderGeometry(17,17,3,28),
+      new THREE.MeshBasicMaterial({color:0xe8f2f8}));
+    sign.rotation.x=Math.PI/2;sign.position.set(-330,150,-300);wallGroup.add(sign);
+    const tri=new THREE.Mesh(new THREE.CylinderGeometry(9,9,3.4,3),
+      new THREE.MeshBasicMaterial({color:0xd83a2e}));
+    tri.rotation.x=Math.PI/2;tri.position.set(-330,150,-298);wallGroup.add(tri);
+  }
+  if(feat==="fountains"){ /* Kauffman 中外噴泉 */
+    [-70,-35,35,70].forEach(x=>{
+      const jet=new THREE.Mesh(new THREE.ConeGeometry(7,44,10),
+        new THREE.MeshBasicMaterial({color:0x9fd4f2,transparent:true,opacity:.55}));
+      jet.position.set(x,44,-(dims.cf+30));wallGroup.add(jet);
+      const pool=new THREE.Mesh(new THREE.CylinderGeometry(17,17,2.4,20),
+        new THREE.MeshStandardMaterial({color:0x2a7ab8,roughness:.25}));
+      pool.position.set(x,21,-(dims.cf+30));wallGroup.add(pool);
+    });
+  }
+  if(feat==="rockpile"){ /* Angel 中外岩石+瀑布+大A */
+    for(let i=0;i<9;i++){
+      const rock=new THREE.Mesh(new THREE.ConeGeometry(15+((i*13)%16),34+((i*19)%30),7),
+        mat(0x8a8078,.95));
+      rock.position.set(-64+i*16,40,-(dims.cf+38)-((i*7)%14));wallGroup.add(rock);
+    }
+    const fall=new THREE.Mesh(new THREE.PlaneGeometry(20,42),
+      new THREE.MeshBasicMaterial({color:0xa8dcf5,transparent:true,opacity:.7,side:THREE.DoubleSide}));
+    fall.position.set(0,42,-(dims.cf+26));wallGroup.add(fall);
+  }
+  if(feat==="brick"){ /* Oracle 右外海灣 */
+    const bay=new THREE.Mesh(new THREE.PlaneGeometry(340,190),
+      new THREE.MeshStandardMaterial({color:0x14405e,roughness:.2,metalness:.3}));
+    bay.rotation.x=-Math.PI/2;bay.position.set(430,.4,-330);wallGroup.add(bay);
+  }
+  if(feat==="clemente"){ /* PNC 黃色橋 */
+    const bridge=box(420,7,10,mat(0xf2c832,.6),210,104,-470,-.35);
+    bridge.castShadow=false;wallGroup.add(bridge);
+    [-90,90].forEach(off=>{
+      const tower=box(9,86,9,mat(0xf2c832,.6),210+off*.94,66,-470+off*.34);
+      tower.castShadow=false;wallGroup.add(tower);
+    });
+  }
+  if(feat==="pool"){ /* Chase 右外游泳池 */
+    const pool=box(74,3,40,new THREE.MeshStandardMaterial({color:0x2ab8d8,roughness:.2}),300,30,-318,-.72);
+    pool.castShadow=false;wallGroup.add(pool);
+  }
+  if(feat==="metal"){ /* Petco 左外角金屬供應大樓 */
+    skyline(-330,-300,64,128,.72,new THREE.MeshStandardMaterial({color:0xb08a5e,roughness:.95}));
+  }
+  if(feat==="arch"){ /* Busch 聖路易拱門 */
+    const arch=new THREE.Mesh(new THREE.TorusGeometry(96,3.4,8,40,Math.PI),
+      mat(0xd8dde2,.35,.6));
+    arch.position.set(0,96,-(dims.cf+250));wallGroup.add(arch);
+  }
+  if(feat==="dome"||feat==="retract"){ /* 屋頂環+桁架感 */
+    const roof=new THREE.Mesh(new THREE.CylinderGeometry(520,560,26,48,1,true),
+      new THREE.MeshStandardMaterial({color:0x8fa4b8,roughness:.8,side:THREE.DoubleSide,
+        transparent:true,opacity:.92}));
+    roof.position.set(0,178,-60);wallGroup.add(roof);
+    const capTop=new THREE.Mesh(new THREE.CircleGeometry(524,48),
+      new THREE.MeshStandardMaterial({color:0x6e8296,roughness:.9,side:THREE.DoubleSide,
+        transparent:true,opacity:.55}));
+    capTop.rotation.x=Math.PI/2;capTop.position.set(0,192,-60);wallGroup.add(capTop);
+  }
+  wallGroup.traverse(o=>{if(o.isMesh)o.castShadow=false});
 }
 function updateScoreboard(){
   if(!scoreboardTex||!G)return;
@@ -20021,7 +20270,7 @@ function drawScene(now){
    show an update pill when a newer build has been downloaded in background.
    Future releases: bump the ts26-build meta above AND BUILD below. */
 (function(){
-  var BUILD='fit101';
+  var BUILD='fit103';
   window.__TS26_BUILD__=BUILD;
   if(!('serviceWorker' in navigator))return;
   var h=location.hostname;
