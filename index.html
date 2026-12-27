@@ -111,11 +111,24 @@ html,body{background:#040a17;margin:0;padding:0;color-scheme:dark}
 .luxWrap.lg .vsCard .stars{color:#ffd94d;text-shadow:0 0 8px rgba(245,197,66,.9)}
 #vsCards{padding:0 72px}
 .cardGrid{overflow:visible}
+/* fit108 左下面板安全內縮不被裁(動態島/圓角),教練選單期間藏球種列不重疊 */
+#hitPanel{left:max(10px,env(safe-area-inset-left,0px))!important;bottom:max(10px,env(safe-area-inset-bottom,0px))!important}
+body.mvMenu #pitchPanel,body.mvMenu #zoneOverlay{visibility:hidden!important}
+/* fit108 賽後一頁不懸浮不滑,數據新頁兩欄 */
+#resultSheet{overflow:hidden!important}
+#resultSheet .resBtns{position:static!important;background:none!important}
+#resultSheet .resStatsPage{overflow:hidden;flex:1;min-height:0}
+#resultSheet .statsCols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#resultSheet .resStatsPage table{width:100%;font-size:10.5px;border-collapse:collapse}
+#resultSheet .resStatsPage td,#resultSheet .resStatsPage th{padding:1px 3px;white-space:nowrap;line-height:1.25}
+#resultSheet .resStatsPage td:first-child{max-width:118px;overflow:hidden;text-overflow:ellipsis}
+#resultSheet .resStatsPage .teamHead{font-size:12.5px;margin:4px 0 2px}
+#resultSheet h2{font-size:26px}
 </style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="ts26-build" content="fit107">
+<meta name="ts26-build" content="fit108">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Show 26">
@@ -500,6 +513,13 @@ body.pcWide .frStat{font-size:12.5px}body.pcWide .frStat b{font-size:13px}
 .vsCard .ribbon{background:linear-gradient(90deg,#1d4ed8,#f5c542 55%,#e11d48)!important;box-shadow:0 3px 10px rgba(0,0,0,.45)!important}
 .vsCard .art img{object-position:50% 16%!important}
 #stage.absMode #commBar{display:none!important}#absResult{max-width:46%!important;transform:scale(.92);transform-origin:bottom left}#absBoard{top:6px!important;transform:translateX(-50%) scale(.88)!important;transform-origin:top center}
+</style>
+<style id="fit108">
+/* fit108 ABS宣布卡完整不裁:拿掉fit107 max-width46%+scale造成斜字左裁/亂換行,固定兩行 */
+#absResultWrap{left:14px!important;width:min(360px,44%)!important}
+#absResultCard{padding:8px 16px 9px 18px!important;overflow:visible}
+#absResult{max-width:none!important;transform:none!important;font-size:clamp(19px,4.4vmin,25px)!important;line-height:1.18!important;white-space:normal;overflow-wrap:anywhere}
+#absCount{white-space:normal;line-height:1.35}
 </style>
 </head>
 <body>
@@ -3707,7 +3727,7 @@ body #stage.modeBat.batL #hitPanel,body #stage.modeBat.batR #hitPanel,body #stag
     <div class="txt">
       <div class="kicker">ALL RISE · 2026 SEASON</div>
       <h2>Your Road<br>Starts <span>Here</span></h2>
-      <p>從高中、大學世界大賽一路打進名人堂；在 Diamond Dynasty 組出你的 WBC 夢幻隊。26 代全新 ABS 挑戰、Bear Down 投球與 Big Zone 打擊，全部在手機上玩。</p>
+      <p>抽卡組出你自己的隊伍，打比賽賺幣再抽更強的卡。26 代全新 ABS 挑戰、Bear Down 投球與 Big Zone 打擊，全部在手機上玩。</p>
       <div class="chiprow">
         <span class="chip red">NEW · ABS 挑戰</span><span class="chip">NEW · Bear Down Pitching</span>
         <span class="chip">NEW · Big Zone Hitting</span><span class="chip gold">NEW · Red Diamond 卡</span>
@@ -3717,8 +3737,7 @@ body #stage.modeBat.batL #hitPanel,body #stage.modeBat.batR #hitPanel,body #stag
   </div>
 
   <div id="modeGrid">
-    <button class="mode red" data-go="dd"><span class="new">WBC 回歸</span><span class="ic">DD</span><h3>Diamond Dynasty</h3><div class="zh">鑽石王朝</div><p>開包、組夢幻隊、打 Ranked 與 WBC，收集 Red Diamond 卡。</p></button>
-    <button class="mode cyan" data-go="rtts"><span class="new">ROAD TO COOPERSTOWN</span><span class="ic">RTTS</span><h3>Road to the Show</h3><div class="zh">生涯模式</div><p>高中 → 19 所大學 → College World Series → 選秀 → 大聯盟 → 名人堂。</p></button>
+    <button class="mode red" data-go="dd"><span class="new">抽卡組隊</span><span class="ic">卡</span><h3>Card Team</h3><div class="zh">抽卡組自己隊伍</div><p>開包抽卡、排打線與投手群，組出你的隊伍打階梯賽與征服地圖。</p></button>
     <button class="mode" data-go="franchise"><span class="new">TRADE HUB</span><span class="ic">GM</span><h3>Franchise</h3><div class="zh">經營模式</div><p>當總管帶隊打 162 場：交易中心、輪值、打線，打造你的王朝。</p></button>
     <button class="mode gold" data-go="story"><span class="new">SEASON 4</span><span class="ic">NL</span><h3>Storylines</h3><div class="zh">黑人聯盟第四季</div><p>重演 Negro Leagues 傳奇時刻：Campanella、Gibson、Paige。</p></button>
     <button class="mode green" data-go="playnow"><span class="ic">▶</span><h3>Play Now</h3><div class="zh">快速比賽</div><p>30 隊任選、30 座球場＋東京巨蛋，馬上開打一場表演賽。</p></button>
@@ -3744,7 +3763,7 @@ body #stage.modeBat.batL #hitPanel,body #stage.modeBat.batR #hitPanel,body #stag
         <li><b>Bear Down Pitching</b>：關鍵時刻啟動專注，球速與控球同時拉滿。</li>
         <li><b>Big Zone Hitting</b>：更大的 PCI 打擊圈，新手也能把球轟出牆。</li>
         <li><b>Road to Cooperstown</b>：生涯傳奇值一路累積，目標首年入選名人堂。</li>
-        <li><b>WBC 進駐 Diamond Dynasty</b>：東京巨蛋、Hiram Bithorn 球場與 WBC 球員卡。</li>
+        <li><b>抽卡組隊</b>：開包抽卡組自己隊伍，明星卡有翅膀特效。</li>
         <li><b>Red Diamond 稀有度</b>：99 總評的新頂級卡，Judge、Ohtani、Witt Jr. 領銜。</li>
         <li><b>Franchise Trade HUB</b>：全新交易邏輯，對手會還價、會看你的籌碼。</li>
       </ul>
@@ -3809,23 +3828,16 @@ body #stage.modeBat.batL #hitPanel,body #stage.modeBat.batR #hitPanel,body #stag
 
 <!-- ===== DIAMOND DYNASTY ===== -->
 <section class="panel" id="panel-dd">
-  <div class="crumb"><button class="backbtn" data-go="home">‹ 返回</button><div><h2>Diamond <span>Dynasty</span></h2><div class="sub">鑽石王朝 · 組你的夢幻隊 · WBC 2026</div></div></div>
+  <div class="crumb"><button class="backbtn" data-go="home">‹ 返回</button><div><h2>Card <span>Team</span></h2><div class="sub">抽卡組自己隊伍 · 開包 → 組隊 → 打比賽賺幣再抽</div></div></div>
   <div class="tabs" id="ddTabs">
-    <button data-tab="squad" class="on">我的隊伍</button><button data-tab="packs">開包 Packs</button>
+    <button data-tab="squad" class="on">我的隊伍</button><button data-tab="packs">抽卡開包</button>
     <button data-tab="collection">收藏 Collection</button><button data-tab="play">比賽 Play</button>
-    <button data-tab="programs">Programs</button>
   </div>
   <div id="dd-squad"></div>
   <div id="dd-packs" class="hidden"></div>
   <div id="dd-collection" class="hidden"></div>
   <div id="dd-play" class="hidden"></div>
   <div id="dd-programs" class="hidden"></div>
-</section>
-
-<!-- ===== RTTS ===== -->
-<section class="panel" id="panel-rtts">
-  <div class="crumb"><button class="backbtn" data-go="home">‹ 返回</button><div><h2>Road to <span>the Show</span></h2><div class="sub">生涯模式 · Road to Cooperstown</div></div></div>
-  <div id="rttsBody"></div>
 </section>
 
 <!-- ===== FRANCHISE ===== -->
@@ -4426,7 +4438,7 @@ WSH:{lu:[["James Wood","LF",29,"L",84,[80,78,97,84,80,79]],["Andrés Chaparro","
  rot:[["Cade Cavalli",24,"R",88],["Jake Irvin",27,"R",78],["Connelly Early",19,"L",86],["Andrew Alvarez",54,"L",86],["Nick Pivetta",16,"R",86]],
  pen:[["Clayton Beeter",39,"R",82,"CL 終結者"],["Orlando Ribalta",64,"R",84,"SU 佈局"],["Brad Lord",41,"R",84,"SU 佈局"],["Erik Tolman",73,"L",84,"MRP 中繼"],["Jake Bird",59,"R",79,"MRP 中繼"],["Yovanny Cruz",48,"R",80,"MRP 中繼"],["Will Dion",47,"L",85,"LRP 長中繼"]]},
 CHC:{lu:[["Michael Busch","1B",29,"L",77,[76,65,86,56,76,72]],["Alex Bregman","3B",3,"R",85,[80,73,80,56,85,81]],["Miguel Amaya","C",9,"R",73,[75,63,74,52,71,65]],["Pete Crow-Armstrong","CF",4,"L",88,[83,86,82,95,85,86]],["Nico Hoerner","2B",2,"R",73,[80,60,65,84,67,67]],["Joey Bart","DH",25,"R",71,[79,64,55,52,67,70]],["Kevin Alcántara","LF",13,"R",71,[76,61,68,52,65,68]],["Dansby Swanson","SS",7,"R",74,[70,66,79,85,75,67]],["Matt Shaw","RF",6,"R",74,[75,67,78,71,68,69]]],
- bn:[["Pedro Ramírez","2B",20,"S",74,[80,66,69,84,67,68]],["BJ Murray Jr.","3B",18,"S",69,[47,40,45,52,70,64]],["James Triantos","2B",5,"R",70,[54,40,81,52,69,65]],["Teruaki Sato","3B",null,"L",72,null]],
+ bn:[["Pedro Ramírez","2B",20,"S",74,[80,66,69,84,67,68]],["BJ Murray Jr.","3B",18,"S",69,[47,40,45,52,70,64]],["James Triantos","2B",5,"R",70,[54,40,81,52,69,65]],["Teruaki Sato","3B",null,"L",72,null],["Ian Happ","LF",8,"S",76,[74,68,78,62,76,72]]],
  rot:[["Trevor Rogers",28,"L",83],["Edward Cabrera",30,"R",76],["Javier Assad",72,"R",85],["Ben Brown",32,"R",91],["Ryan Zeferjahn",56,"R",85]],
  pen:[["Jacob Webb",71,"R",85,"CL 終結者"],["Ryan Rolison",33,"L",85,"SU 佈局"],["Eric Orze",19,"R",80,"SU 佈局"],["Daniel Palencia",48,"R",84,"MRP 中繼"],["Phil Maton",88,"R",80,"MRP 中繼"],["Tyler Ferguson",64,"R",83,"MRP 中繼"],["Ryan Yarbrough",45,"L",84,"LRP 長中繼"]]},
 CIN:{lu:[["JJ Bleday","DH",22,"L",76,[71,68,87,62,73,71]],["Matt McLain","2B",9,"R",70,[65,58,76,90,68,70]],["Elly De La Cruz","SS",44,"S",87,[84,88,81,95,87,86]],["Sal Stewart","1B",27,"R",80,[80,73,74,72,73,79]],["Dane Myers","CF",17,"R",74,[79,63,80,80,75,69]],["Spencer Steer","LF",7,"R",75,[75,68,74,59,69,72]],["Tyler Stephenson","C",37,"R",75,[76,66,79,52,74,73]],["Noelvi Marte","RF",4,"R",67,[66,57,61,85,67,65]],["Ke'Bryan Hayes","3B",3,"R",66,[57,46,62,56,67,62]]],
@@ -4456,7 +4468,7 @@ COL:{lu:[["Jake McCarthy","LF",31,"L",80,[85,75,61,95,78,77]],["Hunter Goodman",
 LAD:{lu:[["Shohei Ohtani","DH",17,"L",92,[82,95,87,69,85,87]],["Kyle Tucker","RF",23,"L",88,[74,90,85,70,89,88]],["Mookie Betts","SS",50,"R",89,[90,72,73,56,82,86]],["Freddie Freeman","1B",5,"L",88,[91,69,77,62,85,84]],["Will Smith","C",16,"R",76,[79,69,84,52,72,69]],["Max Muncy","3B",13,"L",81,[78,76,82,57,81,74]],["Teoscar Hernández","LF",37,"R",77,[81,87,72,62,78,75]],["Andy Pages","CF",44,"R",80,[82,74,72,74,73,75]],["Tommy Edman","2B",25,"S",74,[77,64,66,72,75,71]]],
  bn:[["Royce Lewis","1B",27,"R",73,[73,64,69,82,66,68]],["Alex Freeland","2B",76,"S",71,[74,57,83,66,64,63]],["Dalton Rushing","C",68,"L",76,[77,73,74,52,71,74]],["Hunter Feduccia","C",46,"L",71,[74,59,73,52,66,66]],["Alex Call","LF",12,"R",71,[74,55,83,57,68,70]]],
  rot:[["Yoshinobu Yamamoto",18,"R",90],["Roki Sasaki",11,"R",81],["Justin Wrobleski",70,"L",85],["Emmet Sheehan",80,"R",81],["Clay Holmes",28,"R",90]],
- pen:[["Tanner Scott",66,"L",87,"CL 終結者"],["Will Klein",61,"R",84,"SU 佈局"],["Jack Dreyer",86,"L",85,"SU 佈局"],["Kyle Hurt",63,"R",83,"MRP 中繼"],["Brock Stewart",41,"R",85,"MRP 中繼"],["Edwin Díaz",3,"R",78,"MRP 中繼"],["Edgardo Henriquez",60,"R",86,"LRP 長中繼"]]},
+ pen:[["Edwin Díaz",39,"R",88,"CL 終結者"],["Tanner Scott",66,"L",87,"SU 佈局"],["Will Klein",61,"R",84,"SU 佈局"],["Jack Dreyer",86,"L",85,"SU 佈局"],["Kyle Hurt",63,"R",83,"MRP 中繼"],["Brock Stewart",41,"R",85,"MRP 中繼"],["Edgardo Henriquez",60,"R",86,"LRP 長中繼"]]},
 SD:{lu:[["Fernando Tatis Jr.","RF",23,"R",87,[85,89,74,95,85,86]],["Xander Bogaerts","SS",2,"R",74,[74,60,86,86,72,67]],["Manny Machado","3B",13,"R",86,[71,88,81,59,80,86]],["Jackson Merrill","CF",3,"L",77,[78,71,65,91,73,74]],["Seiya Suzuki","LF",27,"R",84,[81,87,86,56,82,84]],["Ty France","1B",25,"R",82,[86,78,69,54,79,75]],["Will Wagner","DH",7,"L",71,[79,53,99,52,72,65]],["Freddy Fermin","C",54,"R",68,[69,56,70,56,64,66]],["Jake Cronenworth","2B",9,"L",70,[73,57,74,72,65,65]]],
  bn:[["Jarren Duran","LF",16,"L",71,[69,62,67,85,72,66]],["Gavin Sheets","1B",30,"L",74,[70,66,82,61,71,70]],["Luis Campusano","C",12,"R",76,[80,70,84,52,77,76]],["Samad Taylor","LF",0,"R",75,[90,67,78,95,68,72]],["Sung-Mun Song","2B",24,"L",67,[66,48,84,95,66,61]]],
  rot:[["Michael King",34,"R",87],["Randy Vásquez",98,"R",84],["Shane Bieber",36,"R",82],["Wandy Peralta",58,"L",85],["Bradgley Rodriguez",72,"R",90]],
@@ -4584,11 +4596,11 @@ function wallHAt(dir){
 const PITCH_TYPES={
  /* fit82 位移照Savant2026平均(bx單位8.5吋):SNK/CH run約12-14吋、
     SWP glove約14吋、CB glove約8吋+落、SL glove約6吋、4SFB run約6吋 */
- "4SFB":{zh:"四縫線",velo:[93,99],bx:-.65,by:-.55}, "SNK":{zh:"伸卡球",velo:[92,97],bx:-1.25,by:.75},
- "CUT":{zh:"卡特球",velo:[88,93],bx:.35,by:.10}, "SL":{zh:"滑球",velo:[83,89],bx:.80,by:.55},
- "SWP":{zh:"橫掃滑球",velo:[80,86],bx:1.75,by:.30}, "CB":{zh:"曲球",velo:[76,83],bx:.90,by:1.35},
- "CH":{zh:"變速球",velo:[82,88],bx:-1.20,by:.85}, "SPL":{zh:"指叉球",velo:[84,90],bx:-.70,by:1.25},
- "2SFB":{zh:"二縫線",velo:[92,97],bx:-1.30,by:.60}};
+ "4SFB":{zh:"四縫線",velo:[93,99],bx:-.65,by:-.55}, "SNK":{zh:"伸卡球",velo:[92,97],bx:-1.45,by:.85},
+ "CUT":{zh:"卡特球",velo:[88,93],bx:.45,by:.15}, "SL":{zh:"滑球",velo:[83,89],bx:1.05,by:.65},
+ "SWP":{zh:"橫掃滑球",velo:[80,86],bx:1.90,by:.35}, "CB":{zh:"曲球",velo:[76,83],bx:1.00,by:1.55},
+ "CH":{zh:"變速球",velo:[82,88],bx:-1.40,by:.95}, "SPL":{zh:"指叉球",velo:[84,90],bx:-.80,by:1.50},
+ "2SFB":{zh:"二縫線",velo:[92,97],bx:-1.45,by:.70}};
 /* fit82 左右打克制(platoon):真實量級左打同側OPS少約80點、右打
    同側少約40-50點(Retrosheet 2000-25/2025-26)。回傳-1..+1:
    同側負(左左-1、右右-.55)、反側正、左右開弓永遠反側小正。
@@ -4636,16 +4648,11 @@ const THROWS_OF={"Gerrit Cole":"R","Yoshinobu Yamamoto":"R","Tarik Skubal":"L","
 "Jose Quintana":"L","Eduardo Rodriguez":"L","Ranger Suárez":"L","Cristopher Sánchez":"L"};
 function throwsOf(name,fallback){return THROWS_OF[name]||fallback||(hash(name)%4===0?"L":"R")}
 function trimArsenal(list){
-  /* 每人只留主要 3-5 種：主速球→主變化→變速/指叉→卡特→第二速球→第二變化，依序取捨 */
+  /* fit108 全球種照Savant:不再砍到5種。山本6種(4SFB/SNK/CUT/SL/CB76.9/SPL)、
+     Fried/Skenes等7種全留,球種列.many壓縮顯示。只去重複。 */
   const seen=new Set(),uniq=[];
-  for(const e of list){if(!seen.has(e[0])){seen.add(e[0]);uniq.push(e)}}
-  if(uniq.length<=5)return uniq;
-  const pick=[];const take=keys=>{if(pick.length>=5)return;for(const k of keys){const e=uniq.find(x=>x[0]===k&&!pick.includes(x));
-    if(e){pick.push(e);return}}};
-  take(["4SFB","SNK","2SFB"]);take(["SL","SWP","CB"]);take(["SPL","CH"]);take(["CUT"]);
-  take(["SNK","2SFB","4SFB"]);take(["SWP","CB","SL"]);take(["CH","SPL"]);
-  for(const e of uniq){if(pick.length>=5)break;if(!pick.includes(e))pick.push(e)}
-  return uniq.filter(e=>pick.includes(e)); /* pick已上限5且招牌SPL/CH優先,不再slice砍掉排後面的指叉 */
+  for(const e of list){if(PITCH_TYPES[e[0]]&&!seen.has(e[0])){seen.add(e[0]);uniq.push(e)}}
+  return uniq;
 }
 /* fit73 球速真實化:均速=ARSENAL Savant 2026各球種平均(360人+補齊);極速=下表2026真實最快球
    (Misiorowski 105.5/Henriquez 104.5/Joyce 104.5/Miller 104.0/Martinez 103.8/Guerrero 103.6/
@@ -4688,9 +4695,12 @@ function sampleVelo(sel,pitcher,bear){
   return Math.round(clamp(v,lo,_realMax?Math.max(hi,Math.min(max,v)):hi));}
 function pitchCapFor(name,ovr,role){ /* fit87 先發體力每人不同80-105球 */
   const r=String(role||"SP");
-  if(r.startsWith("CL")||r.startsWith("SU"))return 18+(hash(name)%9);
-  if(r.startsWith("LRP"))return 42+(hash(name)%22);
-  if(r.startsWith("MRP")||r==="RP")return 26+(hash(name)%15);
+  /* fit108 牛棚體力重新調配(原CL/SU 18-26球太少):終結者能跨局、佈局2局、
+     中繼2-3局、長中繼3-4局;先發不變 */
+  if(r.startsWith("CL"))return 32+(hash(name)%9);
+  if(r.startsWith("SU"))return 36+(hash(name)%11);
+  if(r.startsWith("LRP"))return 68+(hash(name)%21);
+  if(r.startsWith("MRP")||r==="RP")return 48+(hash(name)%17);
   return clamp(80+(hash(name)%26)+Math.round(((ovr||82)-82)*.7),80,105);}
 function staminaRate(role,name,ovr){
   if(name)return 100/pitchCapFor(name,ovr,role); /* fit87 體力照角色:先發約100球,CL/SU約1局,MRP約1.5-2局,LRP長中繼2-3局 */
@@ -4700,8 +4710,8 @@ function staminaRate(role,name,ovr){
   if(r.startsWith("MRP")||r==="RP")return 2.9;
   return 1.0;}
 function staminaLabel(role){const r=String(role||"SP");
-  return r.startsWith("CL")||r.startsWith("SU")?"1局型":r.startsWith("LRP")?"長中繼2-3局":
-    r.startsWith("MRP")||r==="RP"?"中繼1-2局":"先發約100球"}
+  return r.startsWith("CL")?"終結者約2局":r.startsWith("SU")?"佈局約2局":r.startsWith("LRP")?"長中繼3-4局":
+    r.startsWith("MRP")||r==="RP"?"中繼2-3局":"先發約100球"}
 function bfOf(p){return Math.max((p&&p.bf)||0,(p&&p.pitchCount>=12)?3:0)} /* fit87 投12球以上必已面對3打者,bf遺失(存檔)不擋換投 */
 function makePitcher(name,ovr,throws,num,role){
   const realRaw=arsenalOf(name),real=realRaw?trimArsenal(realRaw):null;
@@ -5999,12 +6009,12 @@ function impactFeel(q,ev){
 /* ================= NAV ================= */
 let currentPanel="home";
 function showPanel(name){
+  if(name==="rtts")name="dd"; /* fit108 RTTS取消,舊入口導向抽卡組隊 */
   currentPanel=name;
   $$(".panel").forEach(p=>p.classList.toggle("on",p.id==="panel-"+name));
   if(name==="home")homeStep("main");
   if(name==="playnow")pnStep(1);
   if(name==="dd")renderDD();
-  if(name==="rtts")renderRTTS();
   if(name==="franchise")renderFranchise();
   if(name==="story")renderStory();
   if(name==="more")renderMore();
@@ -6515,15 +6525,15 @@ function renderDDPlay(){
   const conqDone=Object.keys(S.conquest).length+(S.conquest.NYY?0:1); /* NYY = home territory */
   const br=S.brDraft,brState=!br?"":br.done?"上一輪選秀已打完。":br.picks.length?"選秀進行中：第 "+(br.picks.length+1)+" / 9 棒。":"";
   $("#dd-play").innerHTML='<div class="ddPlayGrid">'+
-   '<div class="card"><h3>Ranked 階梯賽</h3><p class="small mut" style="line-height:1.6">目前階級：<b style="color:var(--gold)">'+RANK_TIERS[clamp(S.ranked,0,4)]+'</b> · 勝場 '+S.rankedWins+'（贏 3 場升階，難度跟著漲）</p>'+
-   '<button class="btn primary" style="width:100%" onclick="ddRanked()">打 Ranked（6 局）</button></div>'+
+   '<div class="card"><h3>階梯賽</h3><p class="small mut" style="line-height:1.6">目前階級：<b style="color:var(--gold)">'+RANK_TIERS[clamp(S.ranked,0,4)]+'</b> · 勝場 '+S.rankedWins+'（贏 3 場升階，難度跟著漲）</p>'+
+   '<button class="btn primary" style="width:100%" onclick="ddRanked()">打階梯賽（6 局）</button></div>'+
    '<div class="card"><h3>WBC Mini-Seasons</h3><p class="small mut" style="line-height:1.6">世界棒球經典賽小賽季：目前 '+S.wbc.wins+' 勝 '+S.wbc.losses+' 敗，下一戰對 <b style="color:var(--gold)">'+wbcOpp.name+'</b>（'+(S.wbc.round%2?"Hiram Bithorn":"Tokyo Dome 東京巨蛋")+'）</p>'+
    '<button class="btn primary" style="width:100%" onclick="ddWbc()">打 WBC 下一戰（6 局）</button></div>'+
-   '<div class="card"><h3>Battle Royale 大逃殺選秀</h3><p class="small mut" style="line-height:1.6">每棒次 3 選 1，選秀組出臨時隊伍打 3 局快打，贏球拿獎勵。</p>'+
+   '<div class="card"><h3>選秀快打</h3><p class="small mut" style="line-height:1.6">每棒次 3 選 1，選秀組出臨時隊伍打 3 局快打，贏球拿獎勵。</p>'+
    '<p class="small" style="color:var(--gold);font-weight:800">'+brState+'</p>'+
    (br&&!br.done&&br.picks.length?'<button class="btn primary" style="width:100%;margin-bottom:8px" onclick="brNext()">繼續選秀（第 '+(br.picks.length+1)+' / 9 棒）</button>':'')+
    '<button class="btn blue" style="width:100%" onclick="brStart()">'+(br&&br.picks.length?"重新開始選秀":"開始選秀")+'</button><div id="brBody" style="margin-top:12px"></div></div>'+
-   '<div class="card"><h3>Conquest 征服地圖</h3><p class="small mut" style="line-height:1.6">攻佔 30 隊領地：已征服 '+conqDone+' / 30。點一支球隊開打，贏了領地歸你。</p>'+
+   '<div class="card"><h3>征服地圖</h3><p class="small mut" style="line-height:1.6">攻佔 30 隊領地：已征服 '+conqDone+' / 30。點一支球隊開打，贏了領地歸你。</p>'+
    '<div class="conqGrid">'+TEAMS.map(t=>t.abbr==="NYY"
      ?'<button class="btn" disabled style="background:#14522e;border-color:var(--green)" title="你的主場領地">NYY ✓</button>'
      :'<button class="btn" style="'+(S.conquest[t.abbr]?'background:#14522e;border-color:var(--green)':'')+'" onclick="conquestPlay(\''+t.abbr+'\')">'+t.abbr+(S.conquest[t.abbr]?" ✓":"")+'</button>').join("")+'</div></div>'+
@@ -6538,7 +6548,7 @@ function ddLineupObjs(){return S.ddLineup.map(id=>{const c=CARD_POOL[id];return{
 function ddPlayCpu(){
   const cpu=pick(TEAMS.filter(t=>t.abbr!=="NYY")); /* audit21: no mirror match */
   startGame({mode:"dd",me:"NYY",cpu:cpu.abbr,home:true,innings:9,diff:S.settings.diff,stadium:"Tokyo Dome 東京巨蛋（WBC）",
-    title:"Diamond Dynasty",meLineup:ddLineupObjs(),meLabel:"MY SQUAD",cpuLabel:"OPP SQUAD",
+    title:"抽卡組隊",meLineup:ddLineupObjs(),meLabel:"MY SQUAD",cpuLabel:"OPP SQUAD",
     mePitcher:{name:CARD_POOL[S.ddPitcher].name,ovr:CARD_POOL[S.ddPitcher].ovr}});
 }
 function ddRanked(){
@@ -8564,8 +8574,8 @@ function resolveTeam(ref,obj,label,lineup,pitcherInfo){
   if(obj&&base.name&&!base.displayName)base.displayName=base.name; /* fit57 國家隊數據頁顯示全名 */
   if(label){/* fit57: DD 不叫 NYY——MY SQUAD 顯示 DD/鑽石王朝,對手 OPP */
     const _myAbbr=(typeof S!=="undefined"&&typeof ddAbbrClean==="function")?ddAbbrClean(S.ddAbbr):"DD";
-    const _lm={"MY SQUAD":[_myAbbr,"鑽石王朝 "+_myAbbr],"BR SQUAD":["BR","鑽石王朝 BR SQUAD"],
-      "OPP SQUAD":["OPP","對手鑽石王朝 OPP SQUAD"]}[label]; /* fit101 DD計分板簡寫用自取最多3字 */
+    const _lm={"MY SQUAD":[_myAbbr,"我的隊伍 "+_myAbbr],"BR SQUAD":["BR","選秀隊伍"],
+      "OPP SQUAD":["OPP","對手隊伍"]}[label]; /* fit101 DD計分板簡寫用自取最多3字 */
     if(_lm){base.abbr=_lm[0];base.displayName=_lm[1];base.name=_lm[1]}
     else{base.abbr=label.length<=4?label:base.abbr;base.displayName=label}}
   if(lineup&&lineup.length){base.lineup=lineup.slice(0,9);
@@ -9027,16 +9037,23 @@ function frAutoTick(now){
   }
 }
 function frAutoBullpenCheck(){
-  /* 自動半局我方投手沒力自動換牛棚(直接換+橫幅,不走熱身流程) */
+  /* fit108 自動半局牛棚熱身也模擬:體力<50先叫下一位熱身,換上照熱身度結算 */
   const p=G.meTeam.pitcherObj;
-  if(!p||bfOf(p)<3)return;
+  if(!p)return;
+  if(p.stamina<52){const _c=bullpenCandidates()[0];
+    if(_c){const _w=bpState(_c.name);if(_w.mode==="idle"&&_w.pct<99){_w.mode="warm";_w.warming=true;_w.last=performance.now()}}}
+  if(bfOf(p)<3)return;
   if(G.inning>=5&&(G.hits[battingSide()]||0)===0)return; /* fit87 完全比賽/無安打不換 */
   if(!(p.stamina<12||p.pitchCount>=pitchCapFor(p.name,p.ovr,p.role)-6))return;
   const cand=(typeof bullpenCandidates==="function")?bullpenCandidates()[0]:null;
   if(!cand)return;
   if(!G.usedPitchers)G.usedPitchers=[];
   G.usedPitchers.push(p.name);
-  G.meTeam.pitcherObj=makePitcher(cand.name,cand.ovr,cand.throws,cand.num);
+  {const _np=makePitcher(cand.name,cand.ovr,cand.throws,cand.num);
+   const _pct=bpState(cand.name).pct;_np.warmPct=Math.round(_pct);
+   if(_pct<100){_np.stamina=Math.round(55+_pct*.45);
+     if(_pct<80)_np.pitches.forEach(x=>x.ctrl=clamp(Math.round(x.ctrl-(80-_pct)*.22),40,99));}
+   delete G.bullpenWarm[cand.name];G.meTeam.pitcherObj=_np;}
   G.meTeam.pitcher={name:cand.name,num:cand.num,ovr:cand.ovr,throws:cand.throws};
   G.selPitch=-1;G.pitchStep="select";G.suggest=null;G.aim={x:0,y:0};
   if(typeof actorSig!=="undefined")actorSig="";
@@ -9660,7 +9677,7 @@ function makePitch(sel,tx,ty,pitcher,bear){
      ABS 挑戰時就照這條原路徑重播，不是另外算一顆假的 */
   window._pitchKeyTmp=sel.key;const samples=[];
   for(let i=0;i<=24;i++){
-    const e=i/24,pos=pitchPathPos(fx,fy,bx,pt.by,e*(0.9+0.1*e));
+    const e=i/24,pos=pitchPathPos(fx,fy,bx,pt.by,e*(0.9+0.1*e),sel.key); /* fit108 取樣同球種 */
     samples.push([pos.x,pos.y,pos.z]);
   }
   return{key:sel.key,zh:sel.zh,velo,tx,ty,fx,fy,bx,by:pt.by,samples,
@@ -10615,7 +10632,9 @@ function updateAbsOverlay(){
     const txt=a.overturned?("CALL OVERTURNED 改判！原判"+_orig+" → 改判"+_new)
       :("CALL CONFIRMED 維持原判 · 原判"+_orig+" → 維持"+_new);
     if(res.textContent!==txt){
-      res.textContent=txt;
+      /* fit108 宣布卡固定兩行不亂換行不裁字 */
+      res.innerHTML=a.overturned?("CALL OVERTURNED 改判！<br>原判"+_orig+" → 改判"+_new)
+        :("CALL CONFIRMED 維持原判<br>原判"+_orig+" → 維持"+_new);
       res.className=a.overturned?"":"confirmed";
       $("#absResultCard").classList.add("on");
       const _cons=a.newStrikes>=3?"打者三振出局":a.newBalls>=4?"打者保送上一壘":"打者繼續打席";
@@ -10912,6 +10931,7 @@ function endHalf(){
     _rb.classList.remove("hidden");
     setTimeout(()=>_rb.classList.add("hidden"),G.inningBreak.dur);}
   startBatterTrans(null,null,false,1600);
+  if(G._bpPendingSwap&&!userBatting()&&!G.over)askPendingSwap(); /* fit108 換局詢問預備更換 */
   G.phase="between";G.phaseAt=(typeof frAutoNow==="function"&&frAutoNow())?
     (G.transPauseUntil=G.inningBreak.t0+G.inningBreak.dur,G.inningBreak.t0+G.inningBreak.dur+250)
     :transPauseAt(G.inningBreak.t0+G.inningBreak.dur);G.pendingPlay=()=>nextPitch(1200); /* fit69 換局過場後停頓1.2秒看左下 */
@@ -10983,36 +11003,49 @@ function showResult(result,note,extraHTML){
   const title=G.cfg.derby?"DERBY 結束":G.cfg.cotw?"挑戰結束":
     result.momentWin!=null?(result.momentWin?"MOMENT COMPLETE":"MOMENT FAILED"):
     result.win?"YOU WIN 贏球！":"YOU LOSE 輸球";
-  $("#resultSheet").innerHTML=
+  const statsHTMLFull=extraHTML||statsHTML();
+  /* fit108 賽後一頁不懸浮不滑:第一頁比分+逐局+按鈕;按「數據」跳新頁(兩隊分欄一頁看完),不捲動 */
+  const page1=
    '<h2>'+title.split(" ")[0]+' <span>'+title.split(" ").slice(1).join(" ")+'</span></h2>'+
-   (note?'<div class="small" style="color:var(--gold);font-weight:800;margin-top:6px">'+note+'</div>':'')+
-   '<div class="cond" style="font-size:40px;font-weight:800;margin:14px 0 4px">'+
+   (note?'<div class="small" style="color:var(--gold);font-weight:800;margin-top:4px">'+note+'</div>':'')+
+   '<div class="cond" style="font-size:38px;font-weight:800;margin:8px 0 2px">'+
    G.away.abbr+' '+G.score.away+' — '+G.score.home+' '+G.home.abbr+'</div>'+
-   '<div class="small mut" style="margin-bottom:12px">'+(G.cfg.title||"")+' · '+G.cfg.stadium+'</div>'+
-   '<div class="resScroll">'+(extraHTML||(boxScoreHTML()+statsHTML().slice(boxScoreHTML().length)))+'</div>'+
-   '<div class="small" style="line-height:1.8;margin-top:12px">你的打擊：'+G.myStats.h+' 安打 / '+G.myStats.ab+' 打數'+
+   '<div class="small mut" style="margin-bottom:8px">'+(G.cfg.title||"")+' · '+G.cfg.stadium+'</div>'+
+   boxScoreHTML()+
+   '<div class="small" style="line-height:1.7;margin-top:10px">你的打擊：'+G.myStats.h+' 安打 / '+G.myStats.ab+' 打數'+
    (G.myStats.hr?' · '+G.myStats.hr+' 全壘打':'')+(G.myStats.rbi?' · '+G.myStats.rbi+' 打點':'')+
    (G.cpuK?' · 投出 '+G.cpuK+' 次三振':'')+'</div>'+
-   '<div class="resBtns" style="display:grid;gap:9px;margin-top:12px">'+
-   '<button class="btn primary" id="resContinue">回主選單 · 繼續</button>'+
-   (G.cfg.onEnd?'':'<button class="btn" id="resRematch">再來一場 Rematch</button>')+
-   '</div>';
+   '<div class="resBtns" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-top:auto;padding-top:12px">'+
+   '<button class="btn" id="resStats">數據 Stats</button>'+
+   (G.cfg.onEnd?'':'<button class="btn" id="resRematch">再來一場</button>')+
+   '<button class="btn primary" id="resContinue">回主選單</button></div>';
+  const page2=
+   '<h2>數據 <span>Box Score</span></h2>'+
+   '<div class="resStatsPage">'+statsHTMLFull+'</div>'+
+   '<div class="resBtns" style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:auto;padding-top:10px">'+
+   '<button class="btn" id="resBack">← 返回結算</button>'+
+   '<button class="btn primary" id="resContinue2">回主選單</button></div>';
+  const sheet=$("#resultSheet");
+  const bind=()=>{
+    const goHome=()=>{ $("#resultOverlay").classList.remove("on");
+      const cfg=G.cfg,onEnd=cfg.onEnd,ret=cfg.returnPanel;
+      closeGame();
+      if(onEnd&&!cfg._settled){cfg._settled=true;onEnd(result);
+        if(ret)showPanel(ret);else if(currentPanel)showPanel(currentPanel);
+      }else if(!onEnd)showPanel("home");
+      scheduleSave();};
+    const c1=$("#resContinue"),c2=$("#resContinue2");
+    if(c1)c1.addEventListener("click",goHome);
+    if(c2)c2.addEventListener("click",goHome);
+    const st=$("#resStats");if(st)st.addEventListener("click",()=>{sheet.innerHTML=page2;bind();sfx.click()});
+    const bk=$("#resBack");if(bk)bk.addEventListener("click",()=>{sheet.innerHTML=page1;bind();sfx.click()});
+    const rm=$("#resRematch");
+    if(rm)rm.addEventListener("click",()=>{
+      $("#resultOverlay").classList.remove("on");
+      const cfg=G.cfg;delete cfg._setupDone;startGame(cfg);});
+  };
+  sheet.innerHTML=page1;bind();
   $("#resultOverlay").classList.add("on");
-  $("#resContinue").addEventListener("click",()=>{
-    $("#resultOverlay").classList.remove("on");
-    const cfg=G.cfg,onEnd=cfg.onEnd,ret=cfg.returnPanel;
-    closeGame();
-    if(onEnd&&!cfg._settled){cfg._settled=true;onEnd(result);
-      /* audit21: 回原面板並重繪（Ranked/WBC/BR/Conquest/DQ/Story/Moments 不 stale） */
-      if(ret)showPanel(ret);else if(currentPanel)showPanel(currentPanel);
-    }else if(!onEnd)showPanel("home");
-    scheduleSave();
-  });
-  const rm=$("#resRematch");
-  if(rm)rm.addEventListener("click",()=>{
-    $("#resultOverlay").classList.remove("on");
-    const cfg=G.cfg;delete cfg._setupDone;startGame(cfg);
-  });
 }
 function closeGame(){
   document.body.classList.remove("retroMode");
@@ -11096,6 +11129,7 @@ function renderBullpen(){
     return '<div class="bpRow'+(pl.name===G._bpSel?" sel":"")+'" data-bpsel="'+pl.name+'"><div style="min-width:0"><div class="nm">'+pl.name+
       ' <span style="color:var(--gold)">'+cardOVR(pl.ovr)+'</span></div><div class="mt">'+pl.role+" · 體力"+staminaLabel(pl.role)+" · "+pl.throws+"投 · "+rep+'</div></div>'+
       '<div><div class="bpBar"><i class="'+(ready?"ready":"")+'" style="width:'+pct+'%"></i></div>'+
+      (G._bpPendingSwap===pl.name?'<div class="bpPct" style="color:var(--gold)">預備更換 · 換局詢問</div>':'')+
       '<div class="bpPct'+(ready?" stReady":"")+'">'+bpStatusText(w)+'</div></div></div>';
   }).join(""):'<div class="small mut">這一頁沒人了（換下來的投手本場不能再上）</div>');
   const _ms=$("#bpMenuStatus");
@@ -11341,8 +11375,11 @@ function mvBlendFace(a,b,t){let d=b-a;while(d>Math.PI)d-=Math.PI*2;while(d<-Math
 /* 動畫狀態(純函數,供syncActors/鏡頭/球共用同一時間軸):
    回傳教練/投手(P演員)/退場投手/捕手位置姿勢、球位置、鏡頭、內野聚集量 */
 function moundAnimState(now){
-  const A=G&&G.moundAnim;if(!A)return null;
-  const t=Math.max(0,now-A.t0),s=A.sideSign;
+  const A=G&&G.moundAnim;
+  /* fit108 教練上丘選單疊在丘上畫面:選單開著不切回投球畫面,教練/捕手留在丘上講話 */
+  const _menuHold=!A&&G&&G._mvOnMound&&document.querySelector("#moundVisitOverlay.on");
+  if(!A&&!_menuHold)return null;
+  const t=A?Math.max(0,now-A.t0):3000,s=A?A.sideSign:mvSideSign();
   const dug={x:s*92,z:30},pen={x:s*126,z:-44},home={x:0,z:6.2};
   const mound={x:0,z:-60.5},coachSpot={x:s*3.6,z:-55.4},catchSpot={x:-s*3.8,z:-55.8};
   const out={seg:"",gather:0,coach:null,pitcher:null,exiting:null,catcher:null,
@@ -11447,7 +11484,7 @@ function moundAnimState(now){
     out.gather=1-mvSmooth((tt-600)/1800);
     out.cam=tt<3900?enterCam:warmCam;
   }
-  if(A.kind==="visit")visitSeg(t,4300);
+  if(_menuHold||A.kind==="visit")visitSeg(t,4300); /* fit108 選單期間停在講話段 */
   else if(A.kind==="return")returnSeg(t);
   else if(A.kind==="change")changeSeg(t);
   else if(A.kind==="cpuVisit"){if(t<5200)visitSeg(t,4300);else returnSeg(t-5200)}
@@ -11539,6 +11576,10 @@ function skipMoundAnim(){
 function showMoundVisitMenu(){
   if(!G)return;
   G._mvOnMound=true;G._mvResolved=false;
+  /* fit108 教練上丘拖時間:熱身中/拉球中的牛棚投手熱身度+25% */
+  {let _boosted=[];for(const _n in (G.bullpenWarm||{})){const _w=G.bullpenWarm[_n];
+     if(_w&&(_w.mode==="warm"||_w.mode==="toss")&&_w.pct<100){_w.pct=Math.min(100,_w.pct+25);_boosted.push(_n)}}
+   if(_boosted.length)toast("教練上丘買時間："+_boosted.map(n=>n.split(" ").slice(-1)[0]).join("、")+" 熱身度 +25%");}
   const cnt=moundVisitCountThisInning(true);
   const forced=cnt>=1||G.moundVisits.user<=0;
   $("#moundVisitInfo").innerHTML="<b>"+G.meTeam.pitcherObj.name+"</b> · 體力 "+Math.round(G.meTeam.pitcherObj.stamina)+"% · 剩 "+G.moundVisits.user+" 次"+
@@ -11553,7 +11594,7 @@ function showMoundVisitMenu(){
       else moundVisitSwap();}},250);
   const cb=$("#moundContinueBtn");
   cb.disabled=forced;cb.textContent=forced?"必須換投":"繼續投（扣 1 次）";
-  $("#moundVisitOverlay").classList.add("on");
+  $("#moundVisitOverlay").classList.add("on");document.body.classList.add("mvMenu");
 }
 function startMoundVisit(){
   if(!G||G.over||userBatting()||G.phase!=="pitchAim"||G.absAnim||G.moundAnim)return;
@@ -11571,7 +11612,7 @@ function finishMoundVisitContinue(){
   const key="u:"+G.meTeam.pitcherObj.name+":"+G.inning;
   G.moundByKey[key]=(G.moundByKey[key]||0)+1;
   G.moundVisits.user=Math.max(0,G.moundVisits.user-1);
-  $("#moundVisitOverlay").classList.remove("on");
+  $("#moundVisitOverlay").classList.remove("on");document.body.classList.remove("mvMenu");
   const A=startMoundAnim("return",{side:"user",fromMound:true,done:"resume"});
   moundRecover(A);
   showBanner("教練暫停結束","投手繼續投 · 剩 "+G.moundVisits.user+" 次","cyan",1500);
@@ -11583,7 +11624,7 @@ function moundVisitSwap(){
   ensureMoundState();
   const key="u:"+G.meTeam.pitcherObj.name+":"+G.inning;
   G.moundByKey[key]=(G.moundByKey[key]||0)+1; /* 上丘紀錄,換投不扣visit次數 */
-  $("#moundVisitOverlay").classList.remove("on");
+  $("#moundVisitOverlay").classList.remove("on");document.body.classList.remove("mvMenu");
   G._mvFromMound=true; /* 教練/捕手還在丘上,換完接換投動畫;沒換關牛棚則走回 */
   openBullpen(false);
 }
@@ -11694,6 +11735,27 @@ function cpuMoundVisitCheck(){
   }
 }
 
+function askPendingSwap(){
+  const name=G._bpPendingSwap;if(!name)return;
+  let ov=document.getElementById("bpAskOverlay");
+  if(!ov){ov=document.createElement("div");ov.id="bpAskOverlay";
+    ov.style.cssText="position:absolute;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(4,8,16,.55)";
+    ov.innerHTML='<div style="background:linear-gradient(165deg,#16233a,#0d1626);border:1px solid #d8b45a;border-radius:14px;padding:18px 22px;text-align:center;max-width:82%">'+
+      '<div style="font-size:13px;letter-spacing:2px;color:#d8b45a;font-weight:800">PITCHING CHANGE · 換局</div>'+
+      '<div id="bpAskText" style="font-size:19px;font-weight:800;color:#fff;margin:8px 0 14px"></div>'+
+      '<div style="display:flex;gap:10px;justify-content:center">'+
+      '<button id="bpAskYes" style="font-size:16px;font-weight:800;padding:10px 22px;border-radius:10px;border:0;background:#d8b45a;color:#14100a">換上他</button>'+
+      '<button id="bpAskNo" style="font-size:16px;font-weight:800;padding:10px 22px;border-radius:10px;border:1px solid #5a6c8a;background:transparent;color:#dfe8f5">先不要</button></div></div>';
+    (document.getElementById("stage")||document.body).appendChild(ov);
+    ov.querySelector("#bpAskYes").addEventListener("click",()=>{
+      const n=G._bpPendingSwap;ov.style.display="none";G._bpPendingSwap=null;
+      if(n)swapPitcher(n,{noAnim:true,betweenInnings:true}); /* 直接換上,不用熱身動畫 */
+      syncHUD();updateControls();});
+    ov.querySelector("#bpAskNo").addEventListener("click",()=>{
+      ov.style.display="none";G._bpPendingSwap=null;toast("取消預備更換，維持原投手");});}
+  ov.querySelector("#bpAskText").textContent="預備更換：要換上 "+name+" 嗎？";
+  ov.style.display="flex";
+}
 function openBullpen(fromPause){
   if(!G||G.over)return;
   freezePitchClock(); /* fit74 進牛棚 clock 凍結,回來重計 */
@@ -11725,10 +11787,11 @@ function closeBullpen(){
 function grantEmergencyWarm60(){ /* fit100 驅逐/受傷:牛棚不預設熱身,換上來的那個投手上場時熱身60% */
   if(!G)return;G._emergencyWarm60=true;
   toast("緊急換投：上場投手熱身 60% 狀態");}
-function swapPitcher(name){
+function swapPitcher(name,opts){
   const pl=bullpenCandidates().find(x=>x.name===name);if(!pl)return false;
   const _cur=G.meTeam.pitcherObj;
-  if(_cur&&bfOf(_cur)<3&&G.outs<3&&!G._mvForceSwap&&!G._ejectPending){toast("三打者最低要求："+_cur.name+" 還要面對 "+(3-bfOf(_cur))+" 名打者才能換");return false}
+  if(_cur&&bfOf(_cur)<3&&G.outs<3&&!G._mvForceSwap&&!G._ejectPending&&!(opts&&opts.betweenInnings)){toast("三打者最低要求："+_cur.name+" 還要面對 "+(3-bfOf(_cur))+" 名打者才能換");return false}
+  if(opts&&opts.betweenInnings)bpState(name).pct=100; /* fit108 換局上場:牛棚已熱+局間熱身,不播熱身動畫直接就緒 */
   const w=bpState(name);if(G._ejectPending||G._injuryPending)w.pct=60; /* fit100 驅逐/受傷:換上來那個上場時熱身60% */
   const pct=w.pct,ready=pct>=99;
   const old=G.meTeam.pitcherObj;
@@ -11737,16 +11800,17 @@ function swapPitcher(name){
   const np=makePitcher(pl.name,pl.ovr,pl.throws,pl.num,pl.role);
   if(w.tossFatigue)np.stamina=Math.max(30,np.stamina-8); /* fit66 拉球耗體力 */
   if(ready&&(w.readyWait||0)>2)np.stamina=Math.max(35,np.stamina-Math.min(24,(w.readyWait-2)*6)); /* fit88 熱太久掉體力,不提示 */
-  if(!ready){ /* 沒熱好硬換的代價:體力與控球依熱身程度打折 */
-    np.stamina=Math.round(45+pct*.55)-(w.tossFatigue?8:0);
-    np.pitches.forEach(x=>x.ctrl=clamp(Math.round(x.ctrl-(100-pct)*.18),40,99));
+  if(!ready){ /* fit108 熱身>=80%控球不打折;未滿80才依缺口扣控球,體力照熱身度 */
+    np.stamina=Math.round(55+pct*.45)-(w.tossFatigue?8:0);
+    if(pct<80)np.pitches.forEach(x=>x.ctrl=clamp(Math.round(x.ctrl-(80-pct)*.22),40,99));
   }
+  np.warmPct=Math.round(pct);
   G.meTeam.pitcherObj=np;
   G.meTeam.pitcher={name:pl.name,num:pl.num,ovr:pl.ovr,throws:pl.throws};
   delete G.bullpenWarm[name];
   G.selPitch=-1;G.pitchStep="select";G.suggest=null;G.aim={x:0,y:0};G.bearOn=false;
   if(typeof actorSig!=="undefined")actorSig="";
-  toast("換投手："+pl.name+(ready?"（熱身完成）":"（未熱好硬換，控球打折）"));
+  toast("換投手："+pl.name+(ready?"（熱身完成）":pct>=80?"（熱身"+Math.round(pct)+"%，控球不打折）":"（熱身"+Math.round(pct)+"%，控球打折）"));
   showBanner("PITCHING CHANGE","換投手 "+pl.name,"gold",1800);
   sfx.cheer(false);vibrate(20);
   buildPitchBtns();syncHUD();updateControls();
@@ -11756,6 +11820,7 @@ function swapPitcher(name){
   const _fromMound=!!G._mvFromMound;G._mvFromMound=false;G._mvOnMound=false;
   const _ejected=!!G._ejectPending;G._ejectPending=false;G.ejectAnim=null;
   {const cb=$("#bpCloseBtn");if(cb)cb.style.display=""}
+  if(opts&&opts.noAnim){G._bpPendingSwap=null;syncHUD();updateControls();return true} /* fit108 換局換投不用熱身動畫 */
   startMoundAnim("change",{side:"user",coach:_fromMound,fromMound:_fromMound,noExiting:_ejected,
     done:"resume",oldName:old.name,oldOvr:old.ovr,oldNum:old.num,oldThrows:old.throws});
   return true;
@@ -11770,7 +11835,7 @@ function bpOpenMenu(name){
     '<button data-bpact="warm" '+((ready||w.mode==="warm")?"disabled":"")+'>熱身</button>'+
     '<button data-bpact="toss" '+((ready||w.mode==="toss"||pct>=85)?"disabled":"")+'>拉球</button>'+
     '<button data-bpact="sit" '+((w.mode==="sit"||(w.mode==="idle"&&pct<=0))?"disabled":"")+'>坐下</button>'+
-    '<button data-bpact="swap">'+(ready?"換上場":"直接換上場")+'</button>'+
+    '<button data-bpact="swap">'+(typeof userBatting==="function"&&userBatting()?(G._bpPendingSwap===pl.name?"取消預備更換":"預備更換（換局詢問）"):(ready?"換上場":"直接換上場"))+'</button>'+
     '<button data-bpact="cancel">取消</button></div>';
   m.classList.add("on");
 }
@@ -11782,7 +11847,13 @@ $("#bpActionMenu").addEventListener("click",e=>{
   const b=e.target.closest("[data-bpact]");if(!b||b.disabled)return;
   const name=G._bpSel,w=bpState(name),act=b.dataset.bpact;sfx.click();
   if(act==="cancel"){$("#bpActionMenu").classList.remove("on");return}
-  if(act==="swap"){if(swapPitcher(name)){$("#bpActionMenu").classList.remove("on");closeBullpen()}return}
+  if(act==="swap"){
+    if(typeof userBatting==="function"&&userBatting()){ /* fit108 打擊時不能直接換投:改預備更換,換局時詢問 */
+      if(G._bpPendingSwap===name){G._bpPendingSwap=null;toast("取消預備更換")}
+      else{G._bpPendingSwap=name;const _w=bpState(name);_w.mode="warm";_w.warming=true;_w.last=performance.now();
+        toast("預備更換："+name+" 開始熱身，換局時會問你要不要換上")}
+      renderBullpen();bpOpenMenu(name);return}
+    if(swapPitcher(name)){$("#bpActionMenu").classList.remove("on");closeBullpen()}return}
   if(act==="warm"){w.mode="warm";w.warming=true;w.last=performance.now();toast(name+" 開始熱身")}
   if(act==="toss"){w.mode="toss";w.warming=true;w.last=performance.now();toast(name+" 開始拉球（快熱、上限85%）")}
   if(act==="sit"){w.mode="sit";w.warming=false;w.last=performance.now();toast(name+" 坐下休息，熱身進度緩慢消退")}
@@ -11841,7 +11912,7 @@ function gameSnapshot(){
   return{v:1,ts:Date.now(),cfg,userHome:G.userHome,inning:G.inning,half:G.half,outs:G.outs,
     balls:G.balls,strikes:G.strikes,bases:G.bases,score:G.score,hits:G.hits,errors:G.errors,
     idx:G.idx,box:G.box,challenges:G.challenges,cpuChallenges:G.cpuChallenges,mgrChallenges:G.mgrChallenges,cpuMgrChallenges:G.cpuMgrChallenges,bearLeft:G.bearLeft,
-    usedPitchers:G.usedPitchers,bullpenWarm:warm,myStats:G.myStats,cpuK:G.cpuK,events:G.events,
+    usedPitchers:G.usedPitchers,bullpenWarm:warm,bpPendingSwap:G._bpPendingSwap||null,myStats:G.myStats,cpuK:G.cpuK,events:G.events,
     paDone:G.paDone,bfDone:G.bfDone,batLine:G.batLine,pitchLine:G.pitchLine,diff:G.diff,
     teams:{me:teamSnap(G.meTeam),cpu:teamSnap(G.cpuTeam)}};
 }
@@ -11875,7 +11946,7 @@ function resumeSavedGame(){
   G.inning=d.inning;G.half=d.half;G.outs=d.outs;G.balls=d.balls;G.strikes=d.strikes;
   G.bases=d.bases;G.score=d.score;G.hits=d.hits;G.errors=d.errors;G.idx=d.idx;G.box=d.box;
   G.challenges=d.challenges;G.cpuChallenges=d.cpuChallenges;G.mgrChallenges=d.mgrChallenges??1;G.cpuMgrChallenges=d.cpuMgrChallenges??1;G.bearLeft=d.bearLeft;
-  G.usedPitchers=d.usedPitchers||[];G.bullpenWarm=d.bullpenWarm||{};
+  G.usedPitchers=d.usedPitchers||[];G.bullpenWarm=d.bullpenWarm||{};G._bpPendingSwap=d.bpPendingSwap||null;
   G.myStats=d.myStats;G.cpuK=d.cpuK;G.events=d.events;G.paDone=d.paDone;G.bfDone=d.bfDone;
   G.batLine=d.batLine||{away:{},home:{}};G.pitchLine=d.pitchLine||{away:{},home:{}};if(d.diff!=null)G.diff=d.diff;
   [["meTeam",d.teams.me],["cpuTeam",d.teams.cpu]].forEach(([key,ts])=>{
@@ -11935,6 +12006,19 @@ function simPickReliever(fside){
   if(pen[0])return pen[0];
   return (t.rotation||[]).find(pl=>!used.has(pl.name))||null; /* 牛棚用完才動輪值 */
 }
+function simWarmTick(fside,pitches){
+  /* fit108 模擬牛棚熱身也模擬:先發接近上限/危機時,下一位後援提前在牛棚熱身,
+     每打席約+10%,換上時照熱身度結算(>=80控球不打折) */
+  if(!G.simWarm)G.simWarm={};
+  const t=G[fside],p=t.pitcherObj;if(!p)return;
+  const cap=pitchCapFor(p.name,p.ovr,p.role);
+  const need=p.pitchCount>=cap-38||p.stamina<42||(pitchLineOf(fside,p.name).er||0)>=4;
+  if(!need&&!G.simWarm[fside])return;
+  const next=simPickReliever(fside);if(!next)return;
+  const cur=G.simWarm[fside];
+  if(!cur||cur.name!==next.name)G.simWarm[fside]={name:next.name,pct:cur&&cur.name===next.name?cur.pct:15};
+  G.simWarm[fside].pct=Math.min(100,G.simWarm[fside].pct+(pitches||4)*2.4);
+}
 function simMaybeChangePitcher(fside){
   const t=G[fside],p=t.pitcherObj;if(!p)return false;
   if(bfOf(p)<3&&G.outs<3)return false; /* 三打者最低要求 */
@@ -11949,6 +12033,12 @@ function simMaybeChangePitcher(fside){
   if(isMe){if(!G.usedPitchers)G.usedPitchers=[];G.usedPitchers.push(p.name)}
   else{if(!G.usedCpuPitchers)G.usedCpuPitchers=[];G.usedCpuPitchers.push(p.name)}
   const np=makePitcher(next.name,next.ovr,throwsOf(next.name,next.throws),next.num,next.role||"MRP");
+  const _sw=G.simWarm&&G.simWarm[fside];
+  const _pct=_sw&&_sw.name===next.name?_sw.pct:35; /* 沒提前熱=緊急上場35% */
+  np.warmPct=Math.round(_pct);
+  if(_pct<100){np.stamina=Math.round(55+_pct*.45);
+    if(_pct<80)np.pitches.forEach(x=>x.ctrl=clamp(Math.round(x.ctrl-(80-_pct)*.22),40,99));}
+  if(G.simWarm)delete G.simWarm[fside];
   np.bf=0;t.pitcherObj=np;
   t.pitcher={name:next.name,num:next.num,ovr:next.ovr,throws:next.throws};
   pitchLineOf(fside,next.name);
@@ -11970,6 +12060,7 @@ function simPlateAppearance(){
   else if(r<.525){outcome="1B";pitches=ri(2,5)}
   else{outcome="OUT";pitches=ri(2,5)}
   pitcher.pitchCount+=pitches;pl.pitches+=pitches;pitcher.bf=(pitcher.bf||0)+1;
+  simWarmTick(fside,pitches); /* fit108 模擬牛棚熱身進度 */
   pitcher.stamina=Math.max(0,pitcher.stamina-pitches*rnd(.7,1.3)*staminaRate(pitcher.role,pitcher.name,pitcher.ovr));
   line.pa++;
   let runs=0;const B=G.bases;
@@ -12032,7 +12123,7 @@ function statsHTML(){
     });
     return h+'</table>';
   };
-  return boxScoreHTML()+batTable("away")+pitTable("away")+batTable("home")+pitTable("home");
+  return boxScoreHTML()+'<div class="statsCols"><div>'+batTable("away")+pitTable("away")+'</div><div>'+batTable("home")+pitTable("home")+'</div></div>';
 }
 /* 模擬到結束並退出:逐半局模擬剩餘比賽後結算 */
 function simulateToEnd(){
@@ -13095,6 +13186,7 @@ function sendRunnerTo(r,base){
     r.progress=r.startBase+.14;r.curSpeed=Math.max(r.curSpeed||15,21.5);
   }
   r.target=clamp(base,floorBase,4);
+  if(base<=r.startBase)r.stealGo=false; /* fit108 玩家按回壘才停盜壘推進 */
   r.manual=true;r.overrideUntil=nowG()+999999;
   sfx.click();vibrate(14);
   toast(r.player.name.split(" ").slice(-1)[0]+" → "+BASE_ZH[r.target]);
@@ -13109,6 +13201,7 @@ function freezeRunners(){
   G.field.runners.forEach(r=>{
     if(r.state==="out"||r.state==="scored")return;
     r.target=r.isBatter?Math.max(1,Math.round(r.progress)):Math.round(r.progress);
+    r.stealGo=false; /* fit108 凍結=玩家下令停 */
     r.manual=true;r.overrideUntil=nowG()+999999;
   });
   sfx.click();vibrate(12);updateDiamondMap();
@@ -13163,6 +13256,7 @@ function returnAllRunners(){
   G.field.runners.forEach(r=>{
     if(r.state==="out"||r.state==="scored")return;
     r.target=r.isBatter?Math.max(1,Math.floor(r.progress)):(r.leftEarly?r.startBase:Math.floor(r.progress)); /* fit79 回壘=回原壘重踩 */
+    r.stealGo=false; /* fit108 全體回壘清除盜壘推進 */
     r.manual=true;r.overrideUntil=nowG()+999999;
   });
   sfx.click();vibrate(14);renderRunnerChips();updateDiamondMap();
@@ -13329,7 +13423,8 @@ function userThrowToBase(base,power,acc){
     (Math.abs(r.progress-base)<.5||r.target===base||(r.leftEarly&&r.startBase===base)));
   /* fit100 壘上有人就要能傳:任一壘包都可傳(牽制/傳前面壘壓跑者/傳後面抓繞壘) */
   const _runnersOn=sim.runners.some(r=>r.state!=="out"&&r.state!=="scored"&&!(r.isBatter&&r.progress>=.97&&sim.runners.length===1));
-  if(!_adv&&!_between&&!_occupied&&!_runnersOn)return;
+  /* fit108 中繼完必可丟一個壘包:跑者都停壘/只剩打者在一壘時舊版靜默擋掉=按了卡死 */
+  if(!_adv&&!_between&&!_occupied&&!_runnersOn&&!sim._relayJustDone)return;
   /* fit100 跑者都停了:只能再傳一次,傳完收尾,不無限互傳 */
   const _moving=sim.runners.some(r=>r.state==="run"&&Math.abs(r.target-r.progress)>.08);
   if(!_moving&&sim._stopThrowUsed&&!sim._relayJustDone){syncFieldControls();return} /* fit101 不告訴不能傳 */
@@ -13406,7 +13501,7 @@ function startFieldPlay(c){
       _prog=_sa.from+(_sa.to-_sa.from)*_t;_tgt=i+2;_st="run";}
     runners.push({player:r,isBatter:false,startBase:i+1,progress:_prog,target:_tgt,
       speed:runnerSpeedFt(playerAttrs(r).spd),curSpeed:_st==="run"?runnerSpeedFt(playerAttrs(r).spd):19,
-      state:_st,overrideUntil:0,forced:false,manual:false,hitAndRun:!!_sa});
+      state:_st,overrideUntil:0,forced:false,manual:false,hitAndRun:!!_sa,stealGo:!!_sa,committed:!!_sa}); /* fit108 按盜壘一律跑(強迫取分/打帶跑),除非界外死球/玩家按回壘 */
   });
   /* forced advances */
   const has=b=>runners.some(r=>r.startBase===b);
@@ -13438,7 +13533,9 @@ function startFieldPlay(c){
   };
   /* 守備反應時間：使用者守備時球剛進場先慢動作一小段，看清楚再動 */
   sim.reactUntil=userFielding()&&!sim.derby?nowG()+(c.la<7?480:380):0;
-  G.field=sim;G.phase="field";G.stealArmed=false;G.stealList=[];G.stealAnims=null;G.stealAnim=null;G.pickoffMode=false; /* fit102 進場清盜壘狀態 */
+  G.field=sim;G.phase="field";
+  if(c.bunt&&runners.some(r=>r.stealGo&&r.startBase===3))showCallout("SQUEEZE 強迫取分","gold"); /* fit108 盜壘+觸擊三壘衝本壘 */
+  G.stealArmed=false;G.stealList=[];G.stealAnims=null;G.stealAnim=null;G.pickoffMode=false; /* fit102 進場清盜壘狀態 */
   clearChallenge();
   assignPrimary(sim,true);
   decideRunners(sim,true);
@@ -13857,6 +13954,10 @@ function decideRunners(sim,initial){
   sim.runners.forEach(r=>{
     if(r.state==="out"||r.state==="scored"||r.manual)return;
     if(now<r.overrideUntil)return;
+    /* fit108 按盜壘一律跑:不因傳球往目標壘/觸擊停壘邏輯退回;
+       例外只有界外高飛(上方foulFly分支)/接殺tag up(上方catchOut)/玩家按回壘(manual已return) */
+    if(r.stealGo&&!r.isBatter){r.committed=true;
+      r.target=Math.max(r.target,Math.min(4,r.startBase+1));r.state="run";return}
     /* audit18:球已傳往目標壘、跑者還沒承諾衝壘(離壘>.3=27呎)就退回原壘，
        不要傻衝被觸殺；一壘安打繞壘被傳二壘就是退回一壘安全。 */
     if(sim.ball.state==="throw"&&sim.ball.throwTarget&&
@@ -13878,7 +13979,7 @@ function decideRunners(sim,initial){
       /* audit24 犧牲短打:球點進場跑者就推進一個壘並承諾,不因打者出局退回原壘。
          三壘跑者強迫擠分才回來,一般犧牲不自殺衝本壘。 */
       r.committed=true;
-      r.target=r.startBase===3?(r.forced?4:3):r.startBase+1;
+      r.target=r.startBase===3?((r.forced||r.stealGo)?4:3):r.startBase+1; /* fit108 squeeze衝本壘不回三壘 */
       return;
     }
     if(r.isBatter){
@@ -13933,13 +14034,15 @@ function launchThrow(sim,from,target,power,acc){
   const b=sim.ball;
   let tx,tz,receiverKey=null,playType=null;
   if(target.base){
-    assignCovers(sim);
+    sim.holderKey=from.key;assignCovers(sim);sim.holderKey=null; /* fit108 傳球者不被指派補自己傳的壘(雙殺二壘冒人) */
+    from.coverBase=0;
     let cover=sim.fielders.find(f=>f.coverBase===target.base&&f.key!==from.key);
     if(!cover){ /* 保底：最近的非傳球者立刻補位，傳球目標永遠有人 */
       cover=sim.fielders.filter(f=>f.key!==from.key)
         .sort((a,b)=>Math.hypot(a.x-BASE_XZ[target.base].x,a.z-BASE_XZ[target.base].z)-
                      Math.hypot(b.x-BASE_XZ[target.base].x,b.z-BASE_XZ[target.base].z))[0];
-      if(cover)cover.coverBase=target.base;
+      if(cover){sim.fielders.forEach(f=>{if(f!==cover&&f.coverBase===target.base)f.coverBase=0});
+        cover.coverBase=target.base;}
     }
     const spot=coverSpot(sim,target.base);
     tx=spot.x;tz=spot.z;playType=spot.type;
@@ -13967,9 +14070,9 @@ function launchThrow(sim,from,target,power,acc){
   /* fit88 直傳看臂力:臂力強一跳直達,弱的距離超過carry就彈跳多次+容易傳歪,
      中繼按鈕是取捨(穩但多一段時間)。 */
   const _arm=playerAttrs(from.player).arm??70;power=isFinite(power)?power:.72;acc=isFinite(acc)?acc:.9; /* fit88 防NaN卡死 */
-  const _carry=118+_arm*1.95; /* ARM99≈311呎直達,80≈274,60≈235,45≈206 */
+  const _carry=105+_arm*1.85; /* fit108 ARM99≈288呎直達,80≈253,60≈216,45≈188:外野傳本壘多半一跳(真實),強臂才直達 */
   let _hops=0;
-  if(target.base&&_of&&dist>_carry)_hops=dist>_carry+72?3:dist>_carry+36?2:1;
+  if(target.base&&_of&&dist>_carry)_hops=dist>_carry+110?3:dist>_carry+55?2:1;
   const errP=target.fielder?clamp(.0005+(1-acc)*.002,0,.002)
     :clamp(Math.pow(1-acc,2)*.06+(dist>230?.004:0)-(from.player.ovr-80)*.0002
       +(_hops?Math.min(.05,(dist-_carry)/dist*.09):0),0,.08);
@@ -14160,7 +14263,7 @@ function c_labelCatch(sim){
   if(c.la>=16)return"LINE OUT 平飛球出局";
   return"OUT 出局";
 }
-function ballFielded(sim,fielder){
+function ballFielded(sim,fielder){sim._stopThrowUsed=false; /* fit108 接到球:跑者沒動也可傳一次壘 */
   const b=sim.ball;
   /* error chance */
   const _bsp=Math.hypot(b.vx,b.vz);const errP=clamp(.0025+(80-fielder.player.ovr)*.0003+(_bsp>100?.009:_bsp>88?.004:0)+(fielder.diveUntil>nowG()?.007:0),.0008,.018); /* fit79 MLB守備率約.985:例行0.25%,強勁球/撲接才上升 */
@@ -14466,9 +14569,17 @@ function stepFieldPlay(dt){
     const t=clamp(b.throwT/b.throwDur,0,1);
     b.x=b.fromX+(b.toX-b.fromX)*t;
     b.z=b.fromZ+(b.toZ-b.fromZ)*t;
-    {const _arc=clamp(Math.hypot(b.toX-b.fromX,b.toZ-b.fromZ)*.05,1,9);
-     b.y=b.fromY+(b.toY-b.fromY)*t+(b.hops?Math.abs(Math.sin(t*Math.PI*(b.hops+1)))*_arc/(b.hops+1)*1.25
-       :Math.sin(t*Math.PI)*_arc);} /* fit88 彈跳:球落地再彈,次數照臂力 */
+    {const _dist=Math.hypot(b.toX-b.fromX,b.toZ-b.fromZ);
+     if(!b.hops){const _arc=clamp(_dist*.035,.6,7);
+       b.y=b.fromY+(b.toY-b.fromY)*t+Math.sin(t*Math.PI)*_arc;}
+     else{/* fit108 彈地照真實:球真的落到地面(.34)再彈起,彈高逐跳遞減,
+       一跳落在近目標80%處(外野一跳傳本壘),不是半空中等高彈跳 */
+       const _bp=b.hops===1?[.8]:b.hops===2?[.62,.86]:[.5,.72,.88];
+       const _pts=[0,..._bp,1],_ys=[b.fromY,..._bp.map(()=>.34),b.toY];
+       const _pk=[2.2,3.4,2.4,1.7];
+       let _seg=0;while(_seg<_pts.length-2&&t>_pts[_seg+1])_seg++;
+       const _u=clamp((t-_pts[_seg])/Math.max(.01,_pts[_seg+1]-_pts[_seg]),0,1);
+       b.y=_ys[_seg]+(_ys[_seg+1]-_ys[_seg])*_u+4*(_pk[_seg]||1.7)*_u*(1-_u);}}
     if(t>=1||!(b.throwDur>0)||b.throwT>b.throwDur+2.5)throwArrived(sim); /* fit88 throwDur異常也結算不卡死 */
     }
   }else if(b.state==="held"){
@@ -14796,7 +14907,12 @@ function stepFieldPlay(dt){
   const _noRunners=!sim.runners.some(r=>r.state!=="out"&&r.state!=="scored"&&!(r.isBatter&&r.progress>=.97));
   if(_noRunners&&(b.state==="held"||b.state==="throw")&&!sim.hr&&sim.deadBall!=="GRD"&&
      !(sim.catchOut&&sim.runners.some(r=>!r.isBatter&&r.leftEarly&&r.state!=="out")))end=true;
-  if(userFielding()&&!sim.derby&&b.state==="held"&&!sim.deadPlay&&now-sim.holderSince<3200&&sim.runners.some(r=>r.state!=="out"&&r.state!=="scored"))end=false; /* fit77 持球菱形跳出後給足決定時間,接殺/滾地/傳球後都一樣 */
+  if(userFielding()&&!sim.derby&&b.state==="held"&&!sim.deadPlay&&sim.runners.some(r=>r.state!=="out"&&r.state!=="scored")){
+    /* fit77 給足決定時間;fit108 中繼後/外野持球可中繼時給6.5秒,不自動回傳投手把壘包鈕收走 */
+    const _h108=sim.fielders.find(f=>f.key===sim.holderKey);
+    const _relayWin=sim._relayJustDone||(_h108&&["LF","CF","RF"].includes(_h108.key)&&!sim.relayDone&&Math.hypot(_h108.x,_h108.z)>140);
+    if(now-sim.holderSince<(_relayWin?6500:3200))end=false;
+  }
   /* fit64:不管哪一隊,守備動畫全部跑完才結算——接球/傳球/觸殺封殺/回傳投手
      都播完才換下一球,不可中途切走。跑者停壘且球在野手手上時,先把球
      回傳投手(使用者守備沒按傳也自動回傳投手,不影響判決),接穩才結算。 */
@@ -15320,6 +15436,7 @@ function startPickoff(base){
   startPitchClock(false);
   toast("牽制（本打席退板/牽制 "+G.disengage+" 次）· 投球計時重置");
   G.phase="pickoff";
+  G._pickRecv=base===1?"1B":base===2?"SS":"3B"; /* fit108 牽制有人接球:該壘野手到壘包接 */
   G.ballAnim={from:{x:0,y:5.5,z:-60.5},to:{x:BASE_XZ[base].x,y:3.5,z:BASE_XZ[base].z},t0:nowG(),dur:750};
   const roll=Math.random();
   G.phaseAt=nowG()+950;
@@ -15343,8 +15460,10 @@ function startPickoff(base){
       showBanner("SAFE 回壘安全",runner.name,"cyan",950);
     }
     syncHUD();
-    G.phase="between";G.phaseAt=nowG()+1000;
-    G.pendingPlay=()=>{
+    /* fit108 接球者回傳投手再下一球 */
+    G.ballAnim={from:{x:BASE_XZ[base].x,y:4,z:BASE_XZ[base].z},to:{x:0,y:4.7,z:-59.5},t0:nowG()+150,dur:650};
+    G.phase="between";G.phaseAt=nowG()+1250;
+    G.pendingPlay=()=>{G.ballAnim=null;G._pickRecv=null;
       if(G.outs>=3)return endHalf();
       nextPitch(900);
     };
@@ -18781,16 +18900,28 @@ function releaseX(){
   /* 出手點在投球手那一側：右投 -x、左投 +x，頭前上方 */
   try{return curPitcher().throws==="L"?1.05:-1.05}catch(_){return -1.05}
 }
-function pitchPathPos(fx,fy,bx,by,e){
-  /* 晚變化軌跡：出手先朝變化前目標(tx=fx-bx, ty=fy+by)飛，位移在後段才吃滿(e^2.5)，
-     終點=(fx,fy) 與判定/ABS/小框一致；bx 單位半寬(8.5吋)、by 單位半高(約10吋)。 */
+const TRAJ_PROFILE={
+ /* fit108 照Savant movement量級(吋,相對出手-本壘直線的弓形偏移,視覺放大1.35倍):
+    lat=橫移(glove側+), vert=垂直(上+下-), p=晚變化指數(越大越晚才彎)。
+    滑球橫移為主晚變化;橫掃更大;曲球大落差;指叉晚墜;伸卡/變速arm側跑+下沉;
+    卡特小橫移;四縫直線(使用者定版:上下直直走不是拋物線)。 */
+ "4SFB":{lat:0,vert:0,p:2.5},"SNK":{lat:9,vert:4,p:2.7},"2SFB":{lat:9,vert:3,p:2.6},
+ "CUT":{lat:4.5,vert:1,p:2.9},"SL":{lat:11,vert:3,p:3.3},"SWP":{lat:17,vert:2,p:3.1},
+ "CB":{lat:9,vert:14,p:2.3},"CH":{lat:9,vert:7,p:2.7},"SPL":{lat:4,vert:12,p:3.1}};
+function trajShape(key,e){const pr=TRAJ_PROFILE[key]||{lat:6,vert:4,p:2.7};
+  const _p=pr.p,_es=Math.pow(1/_p,1/(_p-1)),_mx=_es-Math.pow(_es,_p);
+  return{pr,shape:_mx>0?(clamp(e,0,1)-Math.pow(clamp(e,0,1),_p))/_mx:0}}
+function pitchPathPos(fx,fy,bx,by,e,key){
   const zg=zoneGeom(),endX=fx*zg.hw,endY=zg.cy+fy*zg.hh;
   const st=lastReleasePos||{x:releaseX(),y:6.35,z:-57.7};
-  const _pk=(typeof G!=="undefined"&&G&&G.pitch&&G.pitch.key)||window._pitchKeyTmp||"";
-  const _cf=_pk==="4SFB"?0:(_pk==="SNK"||_pk==="2SFB")?.35:_pk==="CUT"?.25:1; /* fit107 直球一直線不弧 */
-  const bxFt=bx*zg.hw*1.9*_cf,byFt=by*zg.hh*1.7*_cf,late=Math.pow(e,2.7);
-  return{x:st.x*(1-e)+(endX-bxFt)*e+bxFt*late,
-         y:st.y+(endY+byFt-st.y)*e-byFt*late+Math.sin(e*Math.PI)*.35*_cf,
+  /* fit108 球種顯式傳入(舊版讀上一球G.pitch.key,直球跟著指叉彎=蝴蝶球感) */
+  const _pk=key||(typeof G!=="undefined"&&G&&G.pitch&&G.pitch.key)||window._pitchKeyTmp||"";
+  const {pr,shape}=trajShape(_pk,e);
+  /* 晚變化:前段在變化反側(滑球先往arm側、落差球先在上方),後段才彎回落點;
+     弓形在反側,終點仍=(fx,fy)判定一致。vert=上方弓形量(落差越大弓越高) */
+  const latFt=-(bx<0?-1:1)*pr.lat/12*1.35,vertFt=pr.vert/12*1.35;
+  return{x:st.x+(endX-st.x)*e+latFt*shape,
+         y:st.y+(endY-st.y)*e+vertFt*shape,
          z:st.z+(0.4-st.z)*e};
 }
 /* 投球動作中球在投球手裡的位置（合球→後拉藏球→過頭出手） */
@@ -18820,15 +18951,11 @@ function pitchBallPos(now){
   const p=G.pitch;
   const t=clamp((now-p.t0)/p.dur,0,1);
   const e=t*(0.9+0.1*t); /* 近乎等速進壘：球速看得懂，揮棒時機才判得準 */
-  const pos=pitchPathPos(p.fx,p.fy,p.bx,p.by,e);
-  /* fit101 九宮格一致:主畫面框貼身縮放(_zoneVisMul)時,實際球心也要同倍率
-     映射進框,否則球在框內位置=fx/visMul,跟左下fx永遠對不上。
-     近本壘段(e>.55)漸進吃滿縮放,出手端不跳;終點精確落在框內fx/fy。 */
+  /* fit101 九宮格一致終點同倍率;fit108 先把終點放大再插值,
+     舊版後段漸進縮放球心把直球直線掰成拋物線(上下亂飄) */
   const vm=(typeof G!=="undefined"&&G&&G._zoneVisMul)||1;
-  if(vm!==1&&!G.absAnim){
-    const zg=zoneGeom(),k=clamp((e-.55)/.45,0,1),ks=k*k*(3-2*k),f=1+(vm-1)*ks;
-    pos.x*=f;pos.y=zg.cy+(pos.y-zg.cy)*f;
-  }
+  const _vm=(vm!==1&&!G.absAnim)?vm:1;
+  const pos=pitchPathPos(p.fx*_vm,p.fy*_vm,p.bx,p.by,e,p.key);
   pos.t=t;return pos;
 }
 /* fit67 捕手回傳:每球結束捕手站起回傳投手,約1秒播完才下一球準備。
@@ -18900,9 +19027,9 @@ function setPitchCurve(fx,fy,bx,by,upto,color,opacity,pitchKey,endScale){
   const n=110,lim=Math.max(2,Math.round(n*clamp(upto,0,1)));
   for(let i=0;i<n;i++){
     const e=Math.min(i,lim-1)/(n-1);
-    const pos=pitchPathPos(fx,fy,bx,by,e*(0.9+0.1*e));
-    if(endScale&&endScale>1){const zg2=zoneGeom(),f=1+(endScale-1)*Math.pow(e,2.2);
-      pos.x*=f;pos.y=zg2.cy+(pos.y-zg2.cy)*f} /* fit65 預覽軌跡終點對齊放大後的好球帶框 */
+    /* fit108 線照軌跡畫:同pitchPathPos+顯式球種,終點先放大再插值不掰彎直線 */
+    const _es=(endScale&&endScale>1)?endScale:1;
+    const pos=pitchPathPos(fx*_es,fy*_es,bx,by,e*(0.9+0.1*e),pitchKey);
     arr[i*3]=pos.x;arr[i*3+1]=pos.y;arr[i*3+2]=pos.z;
     /* 漸層:出手端淡、近本壘亮粗感,位移彎曲段最亮,看得出往哪彎 */
     const glow=.18+Math.pow(e,1.6)*1.15;
@@ -19172,7 +19299,7 @@ function syncActors(now,dt){
     }
   });
   /* fit75 教練上丘:覆寫投手/捕手位置姿勢,教練+退場投手登場,內野聚集 */
-  const _mv=(G.moundAnim&&!inField&&typeof moundAnimState==="function")?moundAnimState(now):null;
+  const _mv=(!inField&&typeof moundAnimState==="function")?moundAnimState(now):null; /* fit108 選單開著教練留丘上 */
   if(_mv){
     const _pA=actors.fielders.P,_cA=actors.fielders.C;
     _pA.throwSide=curPitcher().throws==="L"?1:-1;
@@ -19209,6 +19336,11 @@ function syncActors(now,dt){
   }else{
     if(actors.coach)actors.coach.group.visible=false;
     if(actors.exiting)actors.exiting.group.visible=false;
+  }
+  if(G._pickRecv&&(G.phase==="pickoff"||G.ballAnim)&&actors.fielders[G._pickRecv]){
+    const _bp=BASE_XZ[G.pickoffBase||1];
+    placeActor(actors.fielders[G._pickRecv],_bp.x,_bp.z,Math.atan2(0-_bp.x,-60.5-_bp.z),
+      G.phase==="pickoff"?"tag":"ready",0,now,dt,true); /* fit108 牽制接球者踩壘接球 */
   }
   /* fit88 驅逐動畫:投手低頭走回休息區(主審手勢在下方 umpire 分支) */
   if(G.ejectAnim&&now<G.ejectAnim.t0+G.ejectAnim.dur&&!inField){
@@ -19467,7 +19599,7 @@ function syncActors(now,dt){
           const ft=clamp(ee,0,1)*(pc.samples.length-1),si=Math.min(pc.samples.length-2,Math.floor(ft)),sf=ft-si;
           const A=pc.samples[si],B=pc.samples[si+1];
           pos={x:A[0]+(B[0]-A[0])*sf,y:A[1]+(B[1]-A[1])*sf,z:A[2]+(B[2]-A[2])*sf};
-        }else pos=pitchPathPos(pc.fx,pc.fy,pc.bx,pc.by,ee);
+        }else pos=pitchPathPos(pc.fx,pc.fy,pc.bx,pc.by,ee,pc.key);
         bp.x=pos.x;bp.y=pos.y;bp.z=pos.z;bp.visible=true;
         bp.trail=abs.stage==="replay";
         setPitchCurve(pc.fx,pc.fy,pc.bx,pc.by,ee,0xffe45e,.95,pc.key);
@@ -19715,16 +19847,16 @@ function zoneOverlayGeom(){
       /* fit82 先正常顯示:框高40%置中;freeze/announce近球時主螢幕
          本身放大(框長到62%高)並把接觸點移到畫面中央看黏線間隙,
          不用旁邊inset。非近球維持正常大小 */
-      zh=H*.62;zw=zh*17/((zg.top-zg.bottom)*12);cx=W*.5;cy=H*.54; /* fit107 ABS框置中完整入鏡 */
+      zh=H*.76;zw=zh*17/((zg.top-zg.bottom)*12);cx=W*.5;cy=H*.53; /* fit108 ABS框放大完整入鏡 */
       const _pc=G.absAnim.pc,_close=(_st.stage==="freeze"||_st.stage==="announce");
       if(_close){
         /* fit85 停格放到最大:整個畫面只剩球跟邊框(框高92%畫面),接觸點置中,
            不再看到投手丘全景;非近球也一樣放大,間隙一清二楚 */
         const _zt=_st.stage==="freeze"?clamp(_st.t*1.6,0,1):1,_ze=_zt*_zt*(3-2*_zt);
-        const _zh2=H*.68, /* fit98 順九宮格放大整格入鏡不裁球真比例 */_sc=1+(_zh2/zh-1)*_ze;zh*=_sc;zw*=_sc; /* fit88 近球停格主螢幕放大到92%看黏線/間隙 */
+        const _zh2=H*.86, /* fit108 停格框再放大整格入鏡不裁球真比例 */_sc=1+(_zh2/zh-1)*_ze;zh*=_sc;zw*=_sc; /* fit88 近球停格主螢幕放大到92%看黏線/間隙 */
         const _mp=plateCoord(_pc.fx,_pc.fy,false);
         cx=W*.5-clamp((_mp.left/100-.5)*zw*_ze,-W*.03,W*.03); /* fit107 接觸點微移不推框出鏡 */
-        cy=H*.56-clamp((_mp.top/100-.5)*zh*_ze,-H*.03,H*.03);
+        cy=H*.53-clamp((_mp.top/100-.5)*zh*_ze,-H*.03,H*.03);
         cx=clamp(cx,zw/2+10,W-zw/2-10);cy=clamp(cy,zh/2+10,H-zh/2-10); /* fit98 九宮格不裁 */ /* 接觸點置中不被夾限推走 */
       }
       return{W,H,zg,zw,zh,cx,cy};
@@ -19768,10 +19900,10 @@ function absTrajFxFy(pc,e){
   /* fit82 同一顆球同一軌跡慢動作,但映射照轉播圖卡:出手點在框上方
      中央附近、沿變化方向彎進落點,終點精確=(pc.fx,pc.fy)。
      舊版用3D深度投影,出手點fy衝到2.5變成框邊垂直黃線 */
-  const late=Math.pow(clamp(e,0,1),2.7);
   const relFx=clamp((pc.fx-(pc.bx||0))*.35,-.7,.7),relFy=1.38;
-  const _cf=pc.key==="4SFB"?0:(pc.key==="SNK"||pc.key==="2SFB")?.35:pc.key==="CUT"?.25:1;return{fx:relFx+(pc.fx-relFx)*e-(pc.bx||0)*.55*_cf*(e-late),
-         fy:relFy+(pc.fy-relFy)*e+(pc.by||0)*.45*_cf*(e-late)};
+  const {pr,shape}=trajShape(pc.key,e); /* fit108 ABS線=同一profile晚變化,直球直線 */
+  return{fx:relFx+(pc.fx-relFx)*e-((pc.bx||0)<0?-1:1)*pr.lat/8.5*.45*shape,
+         fy:relFy+(pc.fy-relFy)*e+pr.vert/20*.8*shape};
 }
 function updateZoneOverlay(now){
   const ov=$("#zoneOverlay");if(!ov||typeof G==="undefined"||!G)return;
@@ -19899,9 +20031,9 @@ function updateZoneOverlay(now){
     const pts=[];
     for(let i=0;i<=16;i++){
       const ee=i/16;
-      const _cf=sel.key==="4SFB"?0:(sel.key==="SNK"||sel.key==="2SFB")?.35:sel.key==="CUT"?.25:1; /* fit107 直球一直線,伸卡/卡特微彎 */
-      const fx=fxAim*ee-bxb*_cf*(ee-Math.pow(ee,2.6));
-      const fy=.92+(fyAim-.92)*ee+pt.by*_cf*(ee-Math.pow(ee,2.6));
+      const _ts=trajShape(sel.key,ee); /* fit108 瞄準線=飛行軌跡同一profile */
+      const fx=fxAim*ee-(bxb<0?-1:1)*_ts.pr.lat/8.5*.38*_ts.shape;
+      const fy=.92+(fyAim-.92)*ee+_ts.pr.vert/22*_ts.shape;
       pts.push(X(fx).toFixed(1)+","+Y(fy).toFixed(1));
     }
     trailPts=pts.join(" ");
@@ -19962,8 +20094,8 @@ function desiredCamera(now){
     }
     return{cat:"god",pos:[0,86,132],look:[0,0,-78],fov:42};
   }
-  if(G.moundAnim&&typeof moundAnimState==="function"){
-    const _ms=moundAnimState(now);if(_ms&&_ms.cam)return _ms.cam; /* fit75 教練上丘鏡頭 */
+  if(typeof moundAnimState==="function"){
+    const _ms=moundAnimState(now);if(_ms&&_ms.cam)return _ms.cam; /* fit75/108 教練上丘鏡頭,選單疊同畫面不切 */
   }
   if(G.ejectAnim&&now<G.ejectAnim.t0+G.ejectAnim.dur){
     const _s=(typeof mvSideSign==="function")?mvSideSign():1;
@@ -20043,7 +20175,7 @@ function desiredCamera(now){
   if(G.phase==="balk"){
     return{cat:"balk",pos:[40,17,54],look:[-2,3,-34],fov:42}; /* fit88 主審+投手+跑者推進同框 */
   }
-  if(G.phase==="steal"||G.phase==="pickoff"||G.phase==="catcherThrow"){
+  if(G.phase==="steal"||G.phase==="pickoff"||G.phase==="catcherThrow"||(G._pickRecv&&G.ballAnim)){ /* fit108 回傳投手期間鏡頭留壘包不鑽地 */
     /* fit87 捕手傳球鏡頭拉到盜壘壘包:清楚不用太大,跑者+接球+觸殺同框 */
     const _sa=(G.stealAnims&&G.stealAnims[0])||G.stealAnim;
     const _lead=_sa?_sa.base:(typeof throwMeter!=="undefined"&&throwMeter.lead)||1;
@@ -20398,7 +20530,7 @@ function drawScene(now){
    show an update pill when a newer build has been downloaded in background.
    Future releases: bump the ts26-build meta above AND BUILD below. */
 (function(){
-  var BUILD='fit107';
+  var BUILD='fit108';
   window.__TS26_BUILD__=BUILD;
   if(!('serviceWorker' in navigator))return;
   var h=location.hostname;
