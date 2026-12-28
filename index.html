@@ -128,7 +128,7 @@ body.mvMenu #pitchPanel,body.mvMenu #zoneOverlay{visibility:hidden!important}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="ts26-build" content="fit110">
+<meta name="ts26-build" content="fit111">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Show 26">
@@ -13681,6 +13681,10 @@ function interceptFor(sim,f,path){
           return{x:sm.x,z:sm.z,mode:"catch",t:sm.t,lateBy:arriveAt(sm.x,sm.z)-sm.t};
       }
     }
+    /* fit111 淺外野:外野手站得比落點深就往前衝落點,不退到落點後方看起來不動;
+       深遠間隙球才退後方等反彈 */
+    if(isOF&&Math.hypot(land.x,land.z)<Math.hypot(f.homeX,f.homeZ)-18)
+      return{x:land.x,z:land.z,mode:"field",t:land.t,lateBy:arrLand-land.t};
     return behindTarget(arrLand-land.t);
   }
   /* 滾地/已反彈/低球:沿球路找最早能先到的攔截點(球前方),不追目前位置 */
@@ -13782,18 +13786,28 @@ function assignPrimary(sim,force){
   const path=ballPath(sim),landing=path.landing;
   const plan=infieldPlanFor(sim,path);
   let best=null,bestScore=1e9,bestPoint=landing;
+  const _landRad=Math.hypot(landing.x,landing.z);
+  const _pathDepth=Math.max(_landRad,...path.samples.map(sm=>Math.hypot(sm.x,sm.z)));
+  const _ofBall=_landRad>=188||(sim.contact.la>=7&&(sim.contact.distFt||0)>=200);
   sim.fielders.forEach(f=>{
     const ic=interceptFor(sim,f,path);
     f.intercept=ic;
     if(f.key==="C"&&Math.hypot(landing.x,landing.z)>75)return;
     /* 能真的接/攔到的人優先;退後方等反彈的人加罰,避免選到只會等的 */
-    let score=(ic.mode==="catch"||ic.mode==="field")?ic.t:ic.t+.4+Math.max(0,ic.lateBy)*.5;
+    let score=(ic.mode==="catch"||ic.mode==="field")?ic.t+Math.max(0,ic.lateBy)*.55:ic.t+.4+Math.max(0,ic.lateBy)*.5; /* fit111 同落點比誰先到,不讓先排序的LF搶CF的球 */
     if(f.key==="P")score+=.22;
     if(f.key==="C")score+=.12;
     /* audit24 硬滾地穿過投手丘:投手不追過去搶中線內野手的球,回去備援 */
     if(f.key==="P"&&sim.contact.la<16&&Math.hypot(landing.x,landing.z)>78)score+=.5;
     if(f.key==="P"&&(sim.contact.ev||0)>=95&&sim.contact.la<16)score+=.85; /* fit100 強襲中線優先讓SS/2B處理,投手不搶 */
-    if(f.key===sim.primaryKey)score-=.18; /* 遲滯:已在追的人不被隨便換掉 */
+    /* fit111 外野球角色分工:落點進外野就由外野手追,內野手去中繼/補壘,
+       不再因站位偏移算出游擊手比較近就讓他一路追到外野、外野手站著看。
+       內野手只保留真的能在內野範圍攔截/接殺淺飛球的機會。 */
+    const _isOF=["LF","CF","RF"].includes(f.key),_icRad=Math.hypot(ic.x,ic.z);
+    if(_ofBall&&_isOF)score-=.45;
+    if(_ofBall&&!_isOF&&!(ic.mode==="catch"&&_icRad<172))score+=2.4;
+    if(!_ofBall&&_pathDepth>210&&!_isOF&&_icRad>=172)score+=1.6; /* 滾穿內野後交外野手 */
+    if(f.key===sim.primaryKey&&!(_ofBall&&!_isOF))score-=.18; /* 遲滯:已在追的人不被隨便換掉 */
     if(score<bestScore){bestScore=score;best=f;bestPoint=ic}
   });
   if(plan&&sim.ball.state!=="held"&&sim.ball.state!=="throw"){
@@ -13819,15 +13833,12 @@ function assignPrimary(sim,force){
     if(!userFielding())sim.selectedKey=best.key;
   }
   /* 備援:離備援點最近的非 primary/非選定野手(外野球優先外野手備援) */
-  {const landRad=Math.hypot(landing.x,landing.z);
+  {const landRad=Math.max(Math.hypot(landing.x,landing.z),_pathDepth>210?_pathDepth:0);
    const cands=sim.fielders.filter(f=>f.key!==sim.primaryKey&&f.key!==sim.selectedKey&&f.key!=="C");
    cands.forEach(f=>{f.backupPt=backupTargetFor(sim,f,path)});
-   cands.sort((a,c)=>{
-     const da=Math.hypot(a.x-a.backupPt.x,a.z-a.backupPt.z)+
-       (landRad>195&&!["LF","CF","RF"].includes(a.key)&&a.backupPt.mode==="backup"?70:0);
-     const dc=Math.hypot(c.x-c.backupPt.x,c.z-c.backupPt.z)+
-       (landRad>195&&!["LF","CF","RF"].includes(c.key)&&c.backupPt.mode==="backup"?70:0);
-     return da-dc});
+   const _bkScore=f=>Math.hypot(f.x-f.backupPt.x,f.z-f.backupPt.z)+
+     (landRad>195?(["LF","CF","RF"].includes(f.key)?-95:55):0); /* fit111 第二外野手備援,中線內野另走relay */
+   cands.sort((a,c)=>_bkScore(a)-_bkScore(c));
    sim.backupKey=cands.length?cands[0].key:null}
   assignCovers(sim);
 }
@@ -13881,7 +13892,9 @@ function assignCovers(sim){
       if(used.has(f.key))return;
       const nat=natural[base].indexOf(f.key);
       const d=Math.hypot(f.x-spot.x,f.z-spot.z);
-      const score=d+(nat<0?55:nat*9)+(["LF","CF","RF"].includes(f.key)?26:0)-(f._prevCover===base?22:0); /* 遲滯:已補位的人不被換掉,避免全隊亂衝換位 */
+      const _ofBall2=sim.landing&&Math.hypot(sim.landing.x,sim.landing.z)>188;
+      const score=d+(nat<0?55:nat*9)+(["LF","CF","RF"].includes(f.key)?(_ofBall2?150:26):0)+
+        (_ofBall2&&f.key===sim.backupKey?90:0)-(f._prevCover===base?22:0); /* fit111 外野球不拉外野手/備援回來補壘 */
       if(score<bestScore){bestScore=score;best=f}
     });
     if(best){best.coverBase=base;used.add(best.key)}
@@ -14682,8 +14695,10 @@ function stepFieldPlay(dt){
         f.key===sim.backupKey){
       const ic=interceptFor(sim,f,ballPath(sim));tx=ic.x;tz=ic.z;spd=f.speed*.95;
     }else if(_path&&Math.hypot(land.x,land.z)>210&&
-        (["LF","CF","RF","2B","SS"].includes(f.key)||f.key==="P")){
-      /* 深遠球全隊補位:外野退落點後方接應、中線內野 relay、投手備援本壘後 */
+        ((["2B","SS"].includes(f.key)&&!f.coverBase)||f.key==="P"||
+         (["LF","CF","RF"].includes(f.key)&&f.key===sim.backupKey))){
+      /* fit111 深遠球分工:primary外野追球、第二外野備援、一名中線內野relay、
+         另一名補二壘、投手備援本壘後;第三外野只往球側移位,不全隊衝同一點 */
       if(f.key==="P"){tx=0;tz=-16;spd=f.speed*1.05}
       else{const bp=backupTargetFor(sim,f,_path);tx=bp.x;tz=bp.z;spd=f.speed}
     }else if(f.coverBase){
@@ -14692,7 +14707,7 @@ function stepFieldPlay(dt){
       /* audit24 外野手只在球往外野飛時跟著移位;內野球只往前 creep 幾呎備援,
          舊版短打時左外野從248呎漂到184呎,整隊看起來在亂跑 */
       const landRad=Math.hypot(land.x,land.z);
-      if(landRad>165){tx=f.homeX+(land.x-f.homeX)*.35;tz=f.homeZ+(land.z-f.homeZ)*.35}
+      if(landRad>165){tx=f.homeX+(land.x-f.homeX)*.18;tz=f.homeZ+(land.z-f.homeZ)*.18;spd=f.speed*.55} /* fit111 第三外野只往球側移位,不全速衝備援點 */
       else{tx=f.homeX*.94;tz=f.homeZ+16;spd=f.speed*.55}
     }
     if(f.key==="C"&&!(f.key===sim.primaryKey&&Math.hypot(land.x,land.z)<75)&&f.coverBase!==4){
