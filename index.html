@@ -128,7 +128,7 @@ body.mvMenu #pitchPanel,body.mvMenu #zoneOverlay{visibility:hidden!important}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="ts26-build" content="fit111">
+<meta name="ts26-build" content="fit112">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Show 26">
@@ -4021,6 +4021,7 @@ body #stage.modeBat.batL #hitPanel,body #stage.modeBat.batR #hitPanel,body #stag
     <div id="callout" class="hidden"></div>
     <div id="matchup"><div class="who" id="muWho">—</div><div class="sub" id="muSub">—</div></div>
     <button id="pauseBtn" aria-label="暫停">❚❚</button>
+    <button id="derbyExitBtn" class="hidden">退出大賽</button>
     <div id="derbyHud" class="hidden">
       <div class="dh"><b id="dhTime">90</b><span>TIME</span></div>
       <div class="dh"><b id="dhHr">0</b><span>HOME RUNS</span></div>
@@ -6445,7 +6446,7 @@ function renderSquad(){
   }
   $("#dd-squad").innerHTML=
    '<div class="card ddHead">'+
-   '<div><div class="tiny mut" style="font-weight:800;letter-spacing:.2em">TEAM OVR</div><div class="ovrBig">'+cardOVR(ovr)+'</div></div>'+
+   '<div><div class="tiny mut" style="font-weight:800;letter-spacing:.2em">TEAM OVR</div><div class="ovrBig">'+ovr+'</div></div>'+
    '<div style="flex:1;min-width:180px"><div class="cond" style="font-size:23px;font-weight:700">MY SQUAD 我的夢幻隊</div>'+
    '<div class="small mut" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">計分板簡寫 '+
    '<input id="ddAbbrInput" maxlength="3" value="'+ddAbbrClean(S.ddAbbr)+'" aria-label="DD隊名簡寫最多三個字" '+
@@ -8509,7 +8510,7 @@ function startMoment(m,onWin,opts){
 const PS_ROUNDS=["分區系列賽","冠軍賽","世界大賽"];
 function renderMore(){
   const stars=CARD_POOL.filter(c=>c.ovr>=87&&!isPitcherCard(c));
-  $("#derbyPlayer").innerHTML=stars.map(c=>'<option value="'+esc(c.name)+'|'+c.ovr+'">'+esc(c.name)+' ('+cardOVR(c.ovr)+')</option>').join("");
+  $("#derbyPlayer").innerHTML=stars.map(c=>'<option value="'+esc(c.name)+'|'+c.ovr+'">'+esc(c.name)+' ('+cardOVR(c.ovr)+' - '+esc(c.series||'Live Series')+')</option>').join("");
   stadiumOptions($("#derbyStadium"),true);$("#derbyStadium").value="Yankee Stadium";
   $("#psTeam").innerHTML=TEAMS.map(t=>'<option value="'+t.abbr+'"'+(t.abbr===S.postseason.team?" selected":"")+'>'+t.name+'</option>').join("");
   const ps=S.postseason,psDone=ps.champion||ps.losses>=3;
@@ -9326,6 +9327,8 @@ function updateControls(){
   $("#scorebug").style.display=(G.cfg.derby||G.cfg.cotw)?"none":"";
   $("#matchup").style.display=(G.cfg.derby||G.cfg.cotw)?"none":"";
   $("#pauseBtn").style.top=(G.cfg.derby||G.cfg.cotw)?"52px":"";
+  {const _dx=$("#derbyExitBtn");if(_dx){_dx.classList.toggle("hidden",!(G.cfg.derby||G.cfg.cotw)||G.over);
+    _dx.textContent=G.cfg.cotw?"退出挑戰":"退出大賽";}} /* fit112 大賽隨時可退出,不用鑽暫停選單 */
   syncStageClasses();updatePcHints();
   /* 投球不要搖桿：瞄準直接拖；搖桿圖示只剩守備移動野手（手機） */
   const stickUse=!G.over&&!isPCMode()&&G.phase==="field"&&!batting;
@@ -9559,7 +9562,9 @@ function nextPitch(delay){
   G.lastSwing=G.prevLastSwing||null;G.catcherThrowAt=0;G.callAt=0; /* fit64 上一球 PCI 保留到出手 */
   /* 左下框保留上一球落點到新判決的挑戰窗口才藏起來，不在這裡重置 */
   G.revealAt=0;
-  const newBatter=G.balls===0&&G.strikes===0&&G.pitchHistory.length===0;
+  const _bpMode=!!(G.cfg.derby||G.cfg.cotw);
+  const newBatter=G.balls===0&&G.strikes===0&&G.pitchHistory.length===0&&(!_bpMode||!G._bpStarted);
+  if(_bpMode)G._bpStarted=true; /* fit112 大賽同一打者:不每球重跑進場/對決卡 */
   if(newBatter){G.prevPitchDot=null;G.prevLastSwing=null;G.lastSwing=null;
     if(typeof renderPitchDots==="function")renderPitchDots();
     if(typeof renderHitPanel==="function")renderHitPanel()} /* fit87 新打席九宮格重置 */
@@ -9584,7 +9589,11 @@ function nextPitch(delay){
     G.phase="batWait";
     /* CPU 投手節奏放慢：看暗號/合球/準備約 5.5-8 秒才啟動動作，
        pitch clock（15/18秒）內合理，不一顆接一顆趕 */
-    G.phaseAt=Math.min(Math.max(nowG()+Math.max(delay!=null?delay:0,3700)+rnd(900,2100), /* fit79 CPU投手節奏縮短,不拖 */
+    if(_bpMode){ /* fit112 餵球節奏:約1.2秒一球,計時不燒在等投手看暗號 */
+      G.phaseAt=nowG()+Math.max(delay!=null?delay:0,650)+rnd(350,650);
+      if(G.batterTrans&&nowG()<G.batterTrans.t0+G.batterTrans.dur)
+        G.phaseAt=Math.max(G.phaseAt,G.batterTrans.t0+G.batterTrans.dur+500);
+    }else G.phaseAt=Math.min(Math.max(nowG()+Math.max(delay!=null?delay:0,3700)+rnd(900,2100), /* fit79 CPU投手節奏縮短,不拖 */
       G.batterTrans?G.batterTrans.t0+G.batterTrans.dur+2600:0),
       G.pitchClock.deadline-3500);
     if(typeof frAutoNow==="function"&&frAutoNow()){
@@ -9648,7 +9657,9 @@ function cpuChoosePitch(){
     return w});
   let sum=weights.reduce((a,b)=>a+b,0),r=Math.random()*sum,idx=0;
   for(let i=0;i<weights.length;i++){r-=weights[i];if(r<=0){idx=i;break}}
-  const sel=p.pitches[idx];
+  let sel=p.pitches[idx];
+  if(G.cfg.derby||G.cfg.cotw){ /* fit112 餵球員只餵直球好打球,不丟指叉/滑球吊人 */
+    sel=p.pitches.find(x=>x.key==="4SFB")||p.pitches.find(x=>/SNK|2SFB/.test(x.key))||sel;}
   /* 目標是「最後進壘點」fx/fy,換算回瞄準點(扣位移),落點照意圖不被變化帶偏 */
   const side=batterSideSign(b); /* + = 內角側 */
   let fx,fy;
@@ -9685,7 +9696,11 @@ function cpuChoosePitch(){
   if(Math.random()<.006&&!(G.cfg.derby||G.cfg.cotw)){tx=batterSideSign(curBatter())*rnd(1.95,2.3);ty=rnd(-.6,.8);
     G._cpuIntentHBP=!!G._hbpByUser;G._cpuIntentHead=false} /* fit100 CPU報復情境(你先砸他)才算故意,一般失控不算 */
   else{G._cpuIntentHBP=false;G._cpuIntentHead=false}
-  if(G.cfg.derby||G.cfg.cotw){tx=rnd(-.35,.35);ty=rnd(-.2,.45)}
+  if(G.cfg.derby||G.cfg.cotw){ /* fit112 以最終進壘點為準扣位移:以前tx置中再加變化量,
+       指叉/曲球最終落到fx±1.6,fy-1.7,PCI置中也揮不到 */
+    const _fx=rnd(-.32,.32),_fy=rnd(-.05,.5);
+    tx=_fx-pitchBreak(sel.key,p);ty=_fy+PITCH_TYPES[sel.key].by;
+    G._cpuIntentHBP=false;G._cpuIntentHead=false;}
   const _pitch=makePitch(sel,tx,ty,p);
   if(!G.cfg.derby&&!G.cfg.cotw){G._cpuSeq=G._cpuSeq||[];G._cpuSeq.push({key:sel.key,fx:_pitch.fx,fy:_pitch.fy,tx,ty,velo:_pitch.velo})}
   return _pitch;
@@ -11908,6 +11923,13 @@ $("#pauseBtn").addEventListener("click",()=>{
   const simBtn=$("#simHalfBtn");
   const simIllegal=G.cfg.cotw||G.cfg.derby||G.cfg.battingOnly||G.cfg.pitchingOnly;
   simBtn.classList.toggle("hidden",!!simIllegal);simBtn.disabled=!!simIllegal;
+  {const _bp=!!(G.cfg.derby||G.cfg.cotw); /* fit112 大賽暫停只留用得到的:繼續/設定/退出 */
+   $("#pauseOverlay").classList.toggle("derbyPause",_bp);
+   ["#pauseBullpenBtn","#pauseMoundBtn","#pauseLineupBtn","#pauseSubBtn","#pauseStatsBtn","#pauseHudEditBtn","#simEndBtn"]
+     .forEach(sel=>{const e=$(sel);if(e)e.classList.toggle("hidden",_bp)});
+   $("#saveExitBtn").textContent=_bp?(G.cfg.cotw?"退出挑戰（回主選單）":"退出大賽（回主選單）"):"💾 儲存並退出（下次可繼續）";
+   if(_bp)$("#pauseInfo").innerHTML=(G.cfg.derby?"Home Run Derby 全壘打大賽":"Challenge of the Week")+
+     "<br>全壘打 "+(G.derby?G.derby.hr:0)+" 支 · 剩 "+Math.max(0,Math.ceil((G.derby?G.derby.timeLeft:0)/1000))+" 秒<br>球場："+G.cfg.stadium;}
   $("#pauseSettingsOverlay").classList.remove("on");
   [...$("#pauseDiffSeg").children].forEach(b=>b.classList.toggle("on",+b.dataset.diff===G.diff));
   $("#pauseOverlay").classList.add("on");
@@ -11991,9 +12013,19 @@ function resumeSavedGame(){
 }
 $("#continueGameBtn").addEventListener("click",()=>{sfx.click();resumeSavedGame()});
 /* 儲存並退出:存進度回主選單,主選單「繼續比賽」接續 */
+function exitDerbyMode(){ /* fit112 大賽/挑戰直接退出:不存檔、不跳儲存失敗 */
+  if(!G)return;
+  const panel=G.cfg.returnPanel||"more",label=G.cfg.cotw?"挑戰":"大賽";
+  G.over=true;G.phase="over";G.pendingPlay=null;G.pendingSwing=null;
+  $("#pauseOverlay").classList.remove("on");
+  closeGame();showPanel(panel);renderMore();
+  toast("已退出"+label);
+}
+$("#derbyExitBtn").addEventListener("click",()=>{sfx.click();exitDerbyMode()});
 $("#saveExitBtn").addEventListener("click",()=>{
   $("#pauseOverlay").classList.remove("on");
   if(!G){closeGame();showPanel("home");return}
+  if(G.cfg.derby||G.cfg.cotw){exitDerbyMode();return}
   const ok=saveGameProgress();
   closeGame();showPanel("home");
   toast(ok?"已儲存比賽進度,主選單可繼續":"儲存失敗(瀏覽器不給存),進度未保留");
@@ -12193,7 +12225,7 @@ $("#simEndBtn").addEventListener("click",()=>{
   $("#pauseOverlay").classList.remove("on");
   if(!G)return;
   if(G.paused){G.pauseAccum+=performance.now()-G.pauseStart;G.paused=false}
-  if(G.cfg.derby||G.cfg.cotw){toast("這個模式不能模擬到結束");return}
+  if(G.cfg.derby||G.cfg.cotw){$("#pauseOverlay").classList.add("on");toast("這個模式不能模擬到結束,按退出大賽離開");return}
   simulateToEnd();
 });
 $("#pauseSettingsBtn").addEventListener("click",()=>{
@@ -12527,7 +12559,7 @@ foulBall=function(t,d,r){
     startFoulAnim(t);
     showBanner("FOUL","界外球","cyan",800);
     if(G.cfg.cotw){G.cotw.pitches++;G.phase="between";G.phaseAt=nowG()+850;G.pendingPlay=()=>cotwNext()}
-    else{G.phase="between";G.phaseAt=nowG()+850;G.pendingPlay=()=>{if(G.derby.timeLeft>0)nextPitch(450);else finishDerby()}}
+    else{G.derby.swings++;G.phase="between";G.phaseAt=nowG()+850;G.pendingPlay=()=>{if(G.derby.timeLeft>0)nextPitch(450);else finishDerby()}} /* fit112 界外也算揮棒 */
     return;
   }
   _foulOrig(t,d,r);
@@ -14903,7 +14935,7 @@ function stepFieldPlay(dt){
     if(now-sim.quietAt>750&&_noAdvance)end=true;
   }else sim.quietAt=0;
   const elapsed=now-sim.t0;
-  if(sim.derby){end=(b.state==="dead"||elapsed>5200)&&elapsed>1100}
+  if(sim.derby){end=(b.state==="dead"||elapsed>3400||(sim.ballLanded&&elapsed>1900))&&elapsed>1100} /* fit112 大賽擊球結算加快,不燒計時 */
   else if(sim.hr){end=(!runnersMoving&&sim.hrDoneAt&&now-sim.hrDoneAt>1400)||elapsed>18000} /* audit23:繞壘播完+本壘迎接1.4秒才結算,不卡下一打席 */
   else if(sim.deadBall==="GRD"){end=!runnersMoving&&elapsed>1600}
   else if(b.state==="held"){
@@ -19922,7 +19954,7 @@ function updateZoneOverlay(now){
   /* fit75 換局過場只在播的那5.2秒藏框,播完框+PCI必須回來
      (以前!G.inningBreak看物件存在與否,過場後物件沒清=框永遠消失) */
   const _brkOn=!!(G.inningBreak&&now<G.inningBreak.t0+G.inningBreak.dur);
-  const show=!G.cfg.derby&&!_brkOn&&!G.moundAnim&&
+  const show=!_brkOn&&!G.moundAnim&& /* fit112 derby也要好球帶+PCI,以前整框藏掉根本瞄不到 */
     !(typeof frAutoNow==="function"&&frAutoNow()&&!abs)&&
     (!!abs|| /* fit74 ABS全程(含拍頭盔段)框都在,不再整段消失 */
      (!(typeof camTrans!=="undefined"&&camTrans)&&atPlate)); /* fit64 ABS框不被鏡頭過場藏掉 */
@@ -20540,7 +20572,7 @@ function drawScene(now){
    show an update pill when a newer build has been downloaded in background.
    Future releases: bump the ts26-build meta above AND BUILD below. */
 (function(){
-  var BUILD='fit110';
+  var BUILD='fit112';
   window.__TS26_BUILD__=BUILD;
   if(!('serviceWorker' in navigator))return;
   var h=location.hostname;
@@ -20611,5 +20643,16 @@ function drawScene(now){
   else window.addEventListener('load',function(){setTimeout(register,1200);});
 })();
 </script>
+<style id="fit112">/* fit112 audit: left panel fits, mode badge not covering title */
+#hitPanel .hpZone{width:42px!important;height:44px!important}
+#hitPanel .hpName{font-size:10px!important;padding:2px 5px 1px!important}
+#hitPanel .hpFeed .k{font-size:7.5px!important}
+.mode{justify-content:flex-end!important;padding-top:36px!important}
+.mode p{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+@media (max-height:500px){.mode{padding-top:28px!important}.mode p{-webkit-line-clamp:1}}
+/* fit112 derby: exit always reachable, irrelevant pause items hidden in derby/cotw */
+#derbyExitBtn{position:absolute;top:52px;right:10px;z-index:8;background:rgba(120,10,28,.92);color:#fff;border:1px solid #ff8fa3;border-radius:999px;padding:7px 14px;font-weight:900;font-size:13px}
+#pauseOverlay.derbyPause .pauseGrid .btn{min-height:44px}
+</style>
 </body>
 </html>
