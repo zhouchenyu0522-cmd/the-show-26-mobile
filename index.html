@@ -128,7 +128,7 @@ body.mvMenu #pitchPanel,body.mvMenu #zoneOverlay{visibility:hidden!important}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="ts26-build" content="fit114">
+<meta name="ts26-build" content="fit115">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Show 26">
@@ -2089,7 +2089,7 @@ input[type=range]{height:30px}
 .pager .sp{flex:1}
 .pager .btn{min-height:38px;padding:7px 16px}
 /* DD 各分頁一頁 */
-#panel-dd>div[id^="dd-"]{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+#panel-dd>div[id^="dd-"]{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column} /* fit115 比賽/收藏面板可捲,第二列按鈕不再被裁點不到 */
 #panel-dd>div[id^="dd-"].hidden{display:none!important}
 .ddHead{flex:none;display:flex;gap:14px;align-items:center;padding:9px 14px;margin-bottom:8px}
 .ddHead .ovrBig{font-size:40px;font-weight:800;line-height:.9;color:var(--diamond);font-family:var(--cond)}
@@ -4273,7 +4273,7 @@ body #stage.modeBat.batL #hitPanel,body #stage.modeBat.batR #hitPanel,body #stag
     <div class="small howPage" data-howpage="pc" style="line-height:1.8;color:#d9e6f5">
       <b style="color:var(--gold);font-size:16px">⌨️ 電腦鍵鼠</b><br>
       <b>打擊</b>：滑鼠移動 PCI、<b>左鍵</b>一般揮棒、<b>右鍵</b>強打、<b>Space</b> 短打、<b>C</b> 挑戰、<b>T</b> 打者暫停、<b>R</b> 盜壘。<br>
-      <b>投球</b>：<b>1-5</b> 選球種、滑鼠移動瞄準、按住<b>左鍵</b>在大圓裡拉弧線劃到青色圈放開、<b>Q/E</b> 牽制一/三壘。<br>
+      <b>投球</b>：<b>1-6</b> 選球種、滑鼠移動瞄準、按住<b>左鍵</b>在大圓裡拉弧線劃到青色圈放開、<b>Q/E</b> 牽制一/三壘。<br>
       <b>守備</b>：<b>WASD</b> 移動野手、<b>Tab</b> 切換、<b>1/2/3/4</b> 傳一/二/三/本壘、<b>Shift</b> 撲接、<b>Space</b> 跳躍。<br>
       <b>跑壘</b>：<b>W</b> 二壘 <b>A</b> 三壘 <b>D</b> 一壘 <b>S</b> 本壘下令推進、<b>Shift+WASD</b> 返回、<b>Space</b> 停壘、<b>R</b> 盜壘。<br>
       <b>Esc/P</b> 暫停。設定裡可手動切換手機/電腦操作。
@@ -5524,9 +5524,11 @@ function playUmp(kind,intensity){try{if(!S.sound)return;window._umpLastAt=Date.n
   const _kindBoost=kind==="strike3"?.55:kind==="out"?.35:kind==="safe"?.3:0;
   const _energy=clamp(.28+_lev*.55+_kindBoost+(inten-1)*.5,0,1);
   const _vary=(Math.random()*2-1);
-  const gain=Math.min(1.65,1.5*inten*(0.86+_energy*.42+_vary*.07)); /* fit109 增益封頂防爆音 */
+  /* fit115 ball取樣本身響度最高(mean-15.5dB,其餘-18~-21),舊增益1.36-1.65峰值衝過
+     0dBFS被壓縮器重壓=改判壞球那聲爆扁怪。封頂1.12,ball再x0.8對齊其他喊聲響度 */
+  const gain=Math.min(1.12,1.5*inten*(0.86+_energy*.42+_vary*.07))*(kind==="ball"?.8:1);
   const rate=clamp(0.965+_energy*.075+_vary*.018,0.94,1.07);
-  const _trim=kind==="ball"?Math.random()*.035:Math.random()*.02; /* 起音修剪:有時乾脆有時拖 */
+  const _trim=kind==="ball"?0:Math.random()*.02; /* fit115 ball起音慢swell,修剪會切掉B起音突入 */ /* 起音修剪:有時乾脆有時拖 */
   window.__umpVar={kind,energy:+_energy.toFixed(2),rate:+rate.toFixed(3),gain:+gain.toFixed(2),trim:+_trim.toFixed(3)};
   window.__umpLog=window.__umpLog||[];window.__umpLog.push({kind,gain:+gain.toFixed(2),rate:+rate.toFixed(3),bus:"ump80",ac:AC?AC.state:"none",at:Date.now()});
   const fallback=()=>{let a=_umpAudio[kind];
@@ -5542,7 +5544,7 @@ function playUmp(kind,intensity){try{if(!S.sound)return;window._umpLastAt=Date.n
       gn.gain.setValueAtTime(gain,t0+.34);
       gn.gain.exponentialRampToValueAtTime(Math.max(.001,gain*.35),t0+.62);
       const eq=AC.createBiquadFilter();eq.type="peaking";eq.frequency.value=2600;eq.Q.value=.8;
-      eq.gain.value=-1+_energy*4.5;
+      eq.gain.value=kind==="ball"?Math.min(0,-1+_energy*4.5):-1+_energy*4.5; /* fit115 ball不抬presence */
       src.connect(eq);eq.connect(gn);gn.connect(bus);
       src.start(t0,Math.min(_trim,Math.max(0,buf.duration-.25)))};
     if(_umpBuf[kind]){playBuf(_umpBuf[kind]);return}
@@ -6674,7 +6676,7 @@ const RANK_TIERS=["Spring Training","Regular Season","All-Star","Pennant Race","
 function renderDDPlay(){
   const wbcOpp=WBC_TEAMS[S.wbc.round%WBC_TEAMS.length];
   const conqDone=Object.keys(S.conquest).length+(S.conquest.NYY?0:1); /* NYY = home territory */
-  const br=S.brDraft,brState=!br?"":br.done?"上一輪選秀已打完。":br.picks.length?"選秀進行中：第 "+(br.picks.length+1)+" / 9 棒。":"";
+  const br=S.brDraft,brState=!br?"":br.done?"上一輪選秀已打完。":br.picks.length?"選秀進行中：第 "+Math.min(9,br.picks.length+1)+" / 9 棒。":"";
   $("#dd-play").innerHTML='<div class="ddPlayGrid">'+
    '<div class="card"><h3>階梯賽</h3><p class="small mut" style="line-height:1.6">目前階級：<b style="color:var(--gold)">'+RANK_TIERS[clamp(S.ranked,0,4)]+'</b> · 勝場 '+S.rankedWins+'（贏 3 場升階，難度跟著漲）</p>'+
    '<button class="btn primary" style="width:100%" onclick="ddRanked()">打階梯賽（6 局）</button></div>'+
@@ -6682,7 +6684,7 @@ function renderDDPlay(){
    '<button class="btn primary" style="width:100%" onclick="ddWbc()">打 WBC 下一戰（6 局）</button></div>'+
    '<div class="card"><h3>選秀快打</h3><p class="small mut" style="line-height:1.6">每棒次 3 選 1，選秀組出臨時隊伍打 3 局快打，贏球拿獎勵。</p>'+
    '<p class="small" style="color:var(--gold);font-weight:800">'+brState+'</p>'+
-   (br&&!br.done&&br.picks.length?'<button class="btn primary" style="width:100%;margin-bottom:8px" onclick="brNext()">繼續選秀（第 '+(br.picks.length+1)+' / 9 棒）</button>':'')+
+   (br&&!br.done&&br.picks.length&&br.picks.length<9?'<button class="btn primary" style="width:100%;margin-bottom:8px" onclick="brNext()">繼續選秀（第 '+(br.picks.length+1)+' / 9 棒）</button>':'')+
    '<button class="btn blue" style="width:100%" onclick="brStart()">'+(br&&br.picks.length?"重新開始選秀":"開始選秀")+'</button><div id="brBody" style="margin-top:12px"></div></div>'+
    '<div class="card"><h3>征服地圖</h3><p class="small mut" style="line-height:1.6">攻佔 30 隊領地：已征服 '+conqDone+' / 30。點一支球隊開打，贏了領地歸你。</p>'+
    '<div class="conqGrid">'+TEAMS.map(t=>t.abbr==="NYY"
@@ -9304,7 +9306,7 @@ function updatePcHints(){
   else if(G.phase==="field"&&userBatting())h="跑壘 <b>1</b>一壘 <b>2</b>二壘 <b>3</b>三壘 <b>4</b>本壘 · <b>Shift+1234</b> 返回 · <b>Space</b> 停壘 · <b>H</b>提示";
   else if(G.phase==="field")h="守備 <b>WASD</b> 移動 · <b>Tab</b> 切換野手 · <b>1/2/3/4</b> 傳一/二/三/本壘 · <b>Shift</b> 撲接 · <b>Space</b> 跳躍";
   else if(userBatting())h="打擊 按住<b>右鍵</b>拖動 PCI · <b>左鍵</b>揮棒 · <b>1</b>強打 <b>2</b>正常 <b>3</b>接觸（目前 "+({power:"強打",normal:"正常",contact:"接觸"}[G.pcSwingType||"normal"])+"）· <b>Space</b>觸擊 · <b>C</b>挑戰 · <b>T</b>暫停 · <b>R</b>盜壘";
-  else if(G.phase==="pitchAim"||G.phase==="pinpoint")h="投球 <b>1-5</b>選球種 · 滑鼠移動瞄準 · <b>左鍵</b>投球 · <b>Q/E</b>牽制 · <b>M</b>教練暫停 · <b>B</b>牛棚";
+  else if(G.phase==="pitchAim"||G.phase==="pinpoint")h="投球 <b>1-6</b>選球種 · 滑鼠移動瞄準 · <b>左鍵</b>投球 · <b>Q/E</b>牽制 · <b>M</b>教練暫停 · <b>B</b>牛棚";
   else h="<b>Esc/P</b> 暫停 · 打擊:按住<b>右鍵</b>拖 PCI、<b>左鍵</b>揮棒";
   if(el.innerHTML!==h){el.innerHTML=h;if(h&&!pitchMotionActive())showPcHints()} /* fit72 進階段顯示3秒淡出 */
   el.style.opacity=(h&&performance.now()<_pcHintUntil&&!pitchMotionActive())?"1":"0";
@@ -9544,6 +9546,7 @@ function computeSuggest(){
 function buildPitchBtns(){
   if(!G)return;
   const p=G.meTeam.pitcherObj;
+  if(p.pitches&&p.pitches.length>6)p.pitches=p.pitches.slice(0,6); /* fit115 球種最多6,選球列最後防線 */
   const PSYM=["✕","○","△","□","R1","L1","R2","L2"];
   if(!G.suggest)G.suggest=computeSuggest();
   const apiIdx=G.suggest.idx;
@@ -10852,9 +10855,11 @@ function updateAbsOverlay(){
       const _cons=a.newStrikes>=3?"打者三振出局":a.newBalls>=4?"打者保送上一壘":"打者繼續打席";
       $("#absCount").innerHTML="新球數 <b>"+a.newBalls+"-"+a.newStrikes+"</b> · "+_cons+" · "+
         (a.byUser?"你的":"對手")+"挑戰剩 <b>"+a.leftAfter+"</b> 次";
-      if(a.overturned){sfx.diamond();sfx.cheer(false)}else{sfx.boo();crowdSwell(.06,1.2)}
-      playUmp(a.pc.absStrike?"strike":"ball",1.0); /* fit109 ABS後喊聲正常力道,1.3+高energy增益爆音變怪 */
-       if(typeof commSay==="function")commSay(a.overturned?"The call is overturned. It is a "+(a.pc.absStrike?"strike":"ball")+"!":"The call is confirmed. It remains a "+(a.pc.absStrike?"strike":"ball")+".",3,"challenge",500); /* fit93 */
+      /* fit115 宣布順序照轉播:主審先喊判決,觀眾反應跟上,播報最後講。
+         舊版鑽石音效+歡呼+主審+播報(500ms)全疊在一起,兩把AI聲線打架聽起來怪 */
+      playUmp(a.pc.absStrike?"strike":"ball",0.85);
+      setTimeout(()=>{if(a.overturned)sfx.cheer(false);else{sfx.boo();crowdSwell(.06,1.2)}},650);
+       if(typeof commSay==="function")commSay(a.overturned?"The call is overturned. It is a "+(a.pc.absStrike?"strike":"ball")+"!":"The call is confirmed. It remains a "+(a.pc.absStrike?"strike":"ball")+".",3,"challenge",1250); /* fit93 */
       vibrate(a.overturned?[30,40,60]:30);
     }
   }
@@ -12175,7 +12180,17 @@ function resumeSavedGame(){
     if(ts&&ts.pitcherObj){const po=ts.pitcherObj;
       const np=makePitcher(po.name,po.ovr,po.throws,po.num);
       np.pitchCount=po.pitchCount||0;np.stamina=po.stamina!=null?po.stamina:100;np.k=po.k||0;np.bf=po.bf||0;if(po.role)np.role=po.role;
-      if(po.pitches&&po.pitches.length)np.pitches=po.pitches;
+      /* fit115 舊存檔球種守上限:fit108時期存檔有7-8種,直接覆寫會顯示超過6種。
+         照現行ARSENAL順序取前6(招牌不砍),存檔裡的ctrl/brk/velo保留;不足3種用新生成補 */
+      if(po.pitches&&po.pitches.length){
+        const _order=np.pitches.map(x=>x.key);
+        const _seen=new Set(),_kept=[];
+        po.pitches.slice().sort((a,b)=>{
+          const ia=_order.indexOf(a.key),ib=_order.indexOf(b.key);
+          return (ia<0?99:ia)-(ib<0?99:ib)}).forEach(x=>{
+          if(x&&PITCH_TYPES[x.key]&&!_seen.has(x.key)&&_kept.length<6){_seen.add(x.key);_kept.push(x)}});
+        if(_kept.length>=3)np.pitches=_kept;
+      }
       G[key].pitcherObj=np;G[key].pitcher={name:po.name,num:po.num,ovr:po.ovr,throws:po.throws}}});
   G.pitchHistory=[];G.phase="between";G.phaseAt=nowG()+1400;
   G.inningBreak=null;G.moundAnim=null;G._mvOnMound=false;G._mvFromMound=false; /* fit75 存檔繼續不帶殘留隱藏狀態 */
@@ -13018,7 +13033,7 @@ document.addEventListener("keydown",e=>{
     return;
   }
   if(!batting&&G.phase==="pitchAim"){
-    if(["1","2","3","4","5"].includes(k)){
+    if(["1","2","3","4","5","6"].includes(k)){
       const btns=$$("#pitchBtns .pitchBtn");
       const b=btns[+k-1];if(b)b.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,pointerType:"mouse"}));
     }
@@ -14620,9 +14635,12 @@ function throwArrived(sim){
       }else if(runner.isBatter&&t.base===1&&(sim.throughInfield||sim.ballLanded&&
           Math.hypot(b.fromX,b.fromZ)>170)){
         showCallout("SAFE 安全上壘","cyan");sfx.safe();runner._decidedBase=t.base;
-      }else if(pt==="force"&&!runner.isBatter&&(sim.throughInfield||sim.offWall||sim.ballLanded)&&runner.progress>t.base-.5){
-        /* fit98 安打已成立:強迫進壘跑者照常安全進壘,傳往該壘不封殺(除非跑太慢離壘>45呎) */
-        showCallout("SAFE 安全上壘","cyan");sfx.safe();runner._decidedBase=t.base;runner.progress=Math.max(runner.progress,t.base);
+      }else if(pt==="force"&&!runner.isBatter&&!sim.contact.bunt&&(sim.throughInfield||sim.offWall)&&runner.progress>t.base-.5){
+        /* fit98 安打已成立:強迫進壘跑者照常安全進壘,傳往該壘不封殺(除非跑太慢離壘>45呎)。
+           fit115 豁免只限真的穿出內野/打牆的安打:舊版含sim.ballLanded,觸擊/內野滾地
+           球一落地就成立,球早到二壘、R1還差30-40呎也被判SAFE還瞬移上壘。
+           觸擊與內野滾地照封殺判定:球先到壘包=出局。也不瞬移,跑者自己跑進壘。 */
+        showCallout("SAFE 安全上壘","cyan");sfx.safe();runner._decidedBase=t.base;
       }else if(pt==="force"){
         /* 封殺:接球者已踩在壘包上(上方snap),球先到=出局 */
         recordOut(sim,runner,"FORCE OUT 封殺");
@@ -20754,7 +20772,7 @@ function drawScene(now){
    show an update pill when a newer build has been downloaded in background.
    Future releases: bump the ts26-build meta above AND BUILD below. */
 (function(){
-  var BUILD='fit114';
+  var BUILD='fit115';
   window.__TS26_BUILD__=BUILD;
   if(!('serviceWorker' in navigator))return;
   var h=location.hostname;
