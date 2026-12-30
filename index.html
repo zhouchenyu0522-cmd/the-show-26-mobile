@@ -128,7 +128,7 @@ body.mvMenu #pitchPanel,body.mvMenu #zoneOverlay{visibility:hidden!important}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="ts26-build" content="fit115">
+<meta name="ts26-build" content="fit116">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Show 26">
@@ -5512,7 +5512,7 @@ function umpBus(){ /* fit80 裁判聲專用匯流排直達輸出,不經主壓縮
     comp.threshold.value=-3;comp.knee.value=6;comp.ratio.value=12;comp.attack.value=.001;comp.release.value=.12;
     comp.connect(AC.destination);_umpBus=AC.createGain();_umpBus.gain.value=.95;_umpBus.connect(comp)}
   return _umpBus}
-function playUmp(kind,intensity){try{if(!S.sound)return;window._umpLastAt=Date.now();try{if(typeof _comm85Gain!=="undefined"&&_comm85Gain&&AC){const g=_comm85Gain.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(Math.min(g.value,.25),t);g.setValueAtTime(.25,t+.7);g.linearRampToValueAtTime(.95,t+1.1)}}catch(e){} /* fit98 ducking播報不蓋裁判 */
+function playUmp(kind,intensity,opts){try{if(!S.sound)return;window._umpLastAt=Date.now();try{if(typeof _comm85Gain!=="undefined"&&_comm85Gain&&AC){const g=_comm85Gain.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(Math.min(g.value,.25),t);g.setValueAtTime(.25,t+.7);g.linearRampToValueAtTime(.95,t+1.1)}}catch(e){} /* fit98 ducking播報不蓋裁判 */
   const inten=intensity||1;
   /* fit101 主審喊聲語氣變化:同一取樣每次力道/音高/速度/起音點都不同,
      照情境(球數/出局/比分/邊緣程度)決定激昂程度,不像照著念。
@@ -5526,7 +5526,8 @@ function playUmp(kind,intensity){try{if(!S.sound)return;window._umpLastAt=Date.n
   const _vary=(Math.random()*2-1);
   /* fit115 ball取樣本身響度最高(mean-15.5dB,其餘-18~-21),舊增益1.36-1.65峰值衝過
      0dBFS被壓縮器重壓=改判壞球那聲爆扁怪。封頂1.12,ball再x0.8對齊其他喊聲響度 */
-  const gain=Math.min(1.12,1.5*inten*(0.86+_energy*.42+_vary*.07))*(kind==="ball"?.8:1);
+  const _chal=!!(opts&&opts.challenge); /* fit116 挑戰宣布專用降增益,intensity本來被封頂吃掉 */
+  const gain=Math.min(1.12,1.5*inten*(0.86+_energy*.42+_vary*.07))*(kind==="ball"?.8:1)*(_chal?(kind==="ball"?.85:.70):1);
   const rate=clamp(0.965+_energy*.075+_vary*.018,0.94,1.07);
   const _trim=kind==="ball"?0:Math.random()*.02; /* fit115 ball起音慢swell,修剪會切掉B起音突入 */ /* 起音修剪:有時乾脆有時拖 */
   window.__umpVar={kind,energy:+_energy.toFixed(2),rate:+rate.toFixed(3),gain:+gain.toFixed(2),trim:+_trim.toFixed(3)};
@@ -5544,7 +5545,7 @@ function playUmp(kind,intensity){try{if(!S.sound)return;window._umpLastAt=Date.n
       gn.gain.setValueAtTime(gain,t0+.34);
       gn.gain.exponentialRampToValueAtTime(Math.max(.001,gain*.35),t0+.62);
       const eq=AC.createBiquadFilter();eq.type="peaking";eq.frequency.value=2600;eq.Q.value=.8;
-      eq.gain.value=kind==="ball"?Math.min(0,-1+_energy*4.5):-1+_energy*4.5; /* fit115 ball不抬presence */
+      eq.gain.value=_chal?Math.min(.8,-1+_energy*4.5):(kind==="ball"?Math.min(0,-1+_energy*4.5):-1+_energy*4.5); /* fit116 挑戰strike不抬presence刺耳段 */
       src.connect(eq);eq.connect(gn);gn.connect(bus);
       src.start(t0,Math.min(_trim,Math.max(0,buf.duration-.25)))};
     if(_umpBuf[kind]){playBuf(_umpBuf[kind]);return}
@@ -5867,7 +5868,7 @@ function commStop(){_commQ=[];_commBusy=false;clearTimeout(_commTimer);if(typeof
   const bar=document.getElementById("commBar");if(bar)bar.classList.add("hidden")}
 function commSay(text,prio,tag,delayMs){
   if(!text)return;
-  const item={text,prio:prio||1,tag:tag||"",at:Date.now(),seq:++_commSeq,delay:Math.min(delayMs||0,500)};
+  const item={text,prio:prio||1,tag:tag||"",at:Date.now(),seq:++_commSeq,delay:Math.min(delayMs||0,2000)};
   window.__commLog.push({text,prio:item.prio,tag:item.tag,at:item.at});
   if(!commEnabled())return;
   /* 同 tag 未播的舊句作廢(球數/打者介紹過期不播) */
@@ -10180,12 +10181,12 @@ function swing(type,forcedDt){
   const dist=Math.hypot((G.pci.x-G.pitch.fx)*8.5,(G.pci.y-G.pitch.fy)*_zgD.hh*12)/8.5; /* 吋制距離,左右/高低同權重 */
   const rad=(G.hitUI==="timing"?.85:pciRadius(type))*((S.settings.pciSize||100)/100);
   const guessHit=false;
-  const timingScore=clamp(1-Math.abs(dt)/timingWin,0,1);
+  const timingScore=Math.abs(dt)<=55?1-.03*Math.abs(dt)/55:clamp(1-(Math.abs(dt)-55)/(timingWin*.82),0,1); /* fit116 PERFECT窗內就是barrel時機,不再只給.7分 */
   /* audit22:barrel 接觸點在球心下方約2吋,舊版把「打在球下緣」當打偏扣分,
      完美仰角跟高EV永遠湊不齊 -> q 的垂直距離以球心下2吋為甜蜜點;
      原始 dist 仍管揮空/界外門檻與左下顯示 */
   const distQ=Math.hypot((G.pci.x-G.pitch.fx)*8.5,(G.pci.y-G.pitch.fy)*_zgD.hh*12+1.6)/8.5;
-  let pciScore=G.hitUI==="timing"?clamp(.75+(b.ovr-80)*.01,0,1):clamp(1-distQ/(rad*1.42),0,1);
+  let pciScore=G.hitUI==="timing"?clamp(.75+(b.ovr-80)*.01,0,1):clamp(1-Math.max(0,distQ-.16)/(rad*1.25),0,1); /* fit116 PCI置中=置中,不被甜蜜點偏移扣到.76 */
   /* fit77 自動PCI=The Show Timing:不顯示PCI、只按時機,接觸品質硬封頂
      (菁英.80/平均.71,手動完美1.0);邊緣球再-.08、變化球再-.05,
      自動只是省事,上限低於熟練手動Zone */
@@ -10201,7 +10202,10 @@ function swing(type,forcedDt){
   const _plat=platoonAdj(b,curPitcher(),G.pitch.key); /* fit82 同側吃虧/反側佔優 */
   q=clamp(q+_plat*.045+diffProfile().userQAdd,0,1); /* fit110 越簡單接觸越簡單 */
   if(_autoPci)q=Math.min(q,.86); /* fit77 自動q封頂,EV/長打上限低於手動 */
-  if(type==="power")q*=.94; if(type==="contact")q=Math.min(1,q*1.05);
+  const barrel=Math.min(timingScore,pciScore); /* fit116 時機+PCI都中才是barrel */
+  if(barrel>.8&&!_autoPci)q=Math.max(q,Math.min(.98,.84+(barrel-.8)*.75));
+  if(type==="power"&&barrel<=.8)q*=.94; /* 強打風險在沒打中時,不懲罰完美接觸 */
+  if(type==="contact")q=Math.min(1,q*1.05);
   const timingTxt=Math.abs(dt)<55?"PERFECT":dt<0?(dt<-160?"TOO EARLY":"EARLY"):(dt>160?"TOO LATE":"LATE");
   G.lastPitchInfo=G.pitch.zh+" "+G.pitch.velo+" mph";flashSbVelo(G.pitch);syncHUD(); /* fit64 球到顯示 */
   /* 時機回饋進左下角面板，不再用大字擋畫面中央 */
@@ -10215,15 +10219,19 @@ function swing(type,forcedDt){
     return swingingStrike();
   }
   /* contact! */
-  const power=playerAttrs(b).pow+(type==="power"?6:type==="contact"?-6:0); /* audit22:力量照POW不照OVR,Arraez(POW58)不該跟Judge(98)同EV */
+  const _pow0=playerAttrs(b).pow;
+  const power=_pow0+(type==="power"?6:type==="contact"?-6:0); /* audit22:力量照POW不照OVR */
   /* audit22:EV改非線性——中段接觸維持/略降(打擊率不灌水),完美接觸(q>.8)
      才衝110+,強打者斜率加大;舊線性q要.84才摸到100,100打席只1轟 */
-  const ev=Math.round(clamp(65+q*37+100*Math.pow(Math.max(0,q-.66),2)+clamp((power-75)*.32,-8,8)+_plat*2.2+rnd(-3,3),60,122));
+  const _qEv=type==="contact"?Math.min(q,.88):q; /* 接觸揮棒換接觸率,不換最高EV */
+  const _maxEv=84+_pow0*.24+(type==="power"?4:type==="contact"?-5:0);
+  let ev=Math.round(clamp(65+_qEv*37+100*Math.pow(Math.max(0,_qEv-.66),2)+clamp((power-75)*.32,-8,8)+_plat*2.2+(type==="power"&&barrel>.8?(barrel-.8)*22:0)+rnd(-2,2),60,_maxEv)); /* fit116 perfect強打置中=重砲,上限照POW */
   sfx.crack(q,ev);impactFeel(q,ev);
   if(timingTxt==="PERFECT"&&q>.78)sfx.perfect();
   const under=G.pitch.fy-G.pci.y; /* pci below ball -> fly */
-  let la=Math.round(clamp(12+under*34+(q-.55)*30+rnd(-6,6),-12,52)); /* audit22:仰角跟接觸品質連動,好接觸才飛得起來 */
+  let la=Math.round(clamp(12+under*34+(q-.55)*30+rnd(-6,6)*(1-Math.min(timingScore,pciScore)*.55),-12,52)); /* fit116 barrel仰角不亂飄 */ /* audit22:仰角跟接觸品質連動,好接觸才飛得起來 */
   if(type==="power")la+=5; if(type==="contact")la-=4;
+  if(type==="power"&&barrel>.85)la=Math.round(la+(27-la)*.65); /* barrel強打仰角拉回重砲區24-30 */
   /* 早打拉打、晚打推打，方向依左右打鏡射（左打早打去右外野） */
   const dir=clamp((dt*.16+(G.pci.x-G.pitch.fx)*16)*(-batterSideSign(b)),la>=14?-58:-46,la>=14?58:46); /* fit77 左右界外高飛進場可接殺 */
   const distFt=estimateDistance(ev,la);
@@ -10238,7 +10246,7 @@ function estimateDistance(ev,la){
   /* audit21:舊公式100mph/28°只飛311呎(真實約395),全壘打幾乎不可能;
      改照Statcast量級:90mph≈328、95≈367、100≈406、105≈445(28°) */
   const opt=1-Math.abs(la-28)/85; /* audit22:舊/52懲罰太陡,100mph/20°只飛343(真實約380) */
-  return Math.round((ev-48)*7.8*clamp(opt,.25,1.02));
+  return Math.round((ev-44)*7.05*clamp(opt,.25,1.02)); /* fit116 距離照Statcast:95mph/28°≈360,104≈420,不再470 */
 }
 function fenceAt(dir){
   const d=stadiumDims(G.cfg.stadium||"Yankee Stadium");
@@ -10782,6 +10790,7 @@ function doChallenge(byUser){
       const lastDot=G.pitchHistory[G.pitchHistory.length-1];
       if(lastDot&&(lastDot.call==="S"||lastDot.call==="B")){lastDot.call=lastDot.call==="S"?"B":"S";renderPitchDots()}
     }
+    if(G.strikes>=3)G._kCalledAt=nowG(); /* fit116 宣布已喊strike3,不再重喊 */
     syncHUD();updateControls();
     afterCalledPitch();
   };
@@ -10857,9 +10866,9 @@ function updateAbsOverlay(){
         (a.byUser?"你的":"對手")+"挑戰剩 <b>"+a.leftAfter+"</b> 次";
       /* fit115 宣布順序照轉播:主審先喊判決,觀眾反應跟上,播報最後講。
          舊版鑽石音效+歡呼+主審+播報(500ms)全疊在一起,兩把AI聲線打架聽起來怪 */
-      playUmp(a.pc.absStrike?"strike":"ball",0.85);
-      setTimeout(()=>{if(a.overturned)sfx.cheer(false);else{sfx.boo();crowdSwell(.06,1.2)}},650);
-       if(typeof commSay==="function")commSay(a.overturned?"The call is overturned. It is a "+(a.pc.absStrike?"strike":"ball")+"!":"The call is confirmed. It remains a "+(a.pc.absStrike?"strike":"ball")+".",3,"challenge",1250); /* fit93 */
+      playUmp(a.newStrikes>=3?"strike3":(a.pc.absStrike?"strike":"ball"),0.85,{challenge:true}); /* fit116 只喊一次,三振直接喊strike three */
+      setTimeout(()=>{if(a.overturned)crowdSwell(.07,1.4);else{sfx.boo();crowdSwell(.06,1.2)}},750);
+       if(typeof commSay==="function")commSay(a.overturned?"The call is overturned.":"The call is confirmed.",3,"challenge",1250); /* fit116 播報不再重複strike重音 */
       vibrate(a.overturned?[30,40,60]:30);
     }
   }
@@ -10953,7 +10962,7 @@ function applyPlay(outcome,c){
       if(runner(1))newBases[2]=runner(1);
       if(runner(2))newBases[2]=runner(2);
     }else{
-      label=grounder?"GROUND OUT 滾地球出局":c.la>32?"FLY OUT 高飛球出局":"LINE OUT 平飛球出局";
+      label=grounder?"GROUND OUT 滾地球出局":c.la>=24?"FLY OUT 高飛球出局":"LINE OUT 平飛球出局";
       /* runners: forced only on grounder to right side; tag up on deep fly */
       if(!grounder&&runner(2)&&c.distFt>300&&Math.random()<.65){scoreRunner(runner(2));label="SAC FLY 高飛犧牲打";rbi=runs}
       else if(runner(2))newBases[2]=runner(2);
@@ -14519,8 +14528,8 @@ function ballCaught(sim,fielder){
 }
 function c_labelCatch(sim){
   const c=sim.contact;
-  if(c.la>32)return"FLY OUT 高飛球出局";
-  if(c.la>=16)return"LINE OUT 平飛球出局";
+  if(c.la>=24)return"FLY OUT 高飛球出局";
+  if(c.la>=12)return"LINE OUT 平飛球出局"; /* fit116 深遠飛球不再標平飛 */
   return"OUT 出局";
 }
 function ballFielded(sim,fielder){sim._stopThrowUsed=false; /* fit108 接到球:跑者沒動也可傳一次壘 */
@@ -15439,7 +15448,7 @@ function finalizeFieldPlay(sim){
   G.bases=newBases;
   pushPitchDot("P"); /* 擊進場(與觸身 H 分開,左下結果才寫得對) */
   if(hitType&&userBatting()&&!sim.hr)crowdSwell(hitType==="1B"?.08:.15,1.8);
-  showBanner(label,c.batter.name+(c.distFt>150?" · "+c.distFt+" ft":"")+(rbi?" · "+rbi+" RBI":""),
+  showBanner(label,c.batter.name+((hitType||sim.hr)&&c.distFt>150?" · "+c.distFt+" ft":"") /* fit116 出局不印投影距離冒充接殺點 */+(rbi?" · "+rbi+" RBI":""),
     sim.hr||sim.outsAdd>=3?"gold":sim.outsAdd&&!hitType?"red":"cyan",
     sim.hr?2300:sim.outsAdd>=2?2400:2050); /* 雙殺/三殺圖卡停留久一點 */
   const outsAdd=sim.outsAdd,runs=sim.runs;
@@ -19153,16 +19162,14 @@ function releaseX(){
   try{return curPitcher().throws==="L"?1.05:-1.05}catch(_){return -1.05}
 }
 const TRAJ_PROFILE={
- /* fit108 照Savant movement量級(吋,相對出手-本壘直線的弓形偏移,視覺放大1.35倍):
-    lat=橫移(glove側+), vert=垂直(上+下-), p=晚變化指數(越大越晚才彎)。
-    滑球橫移為主晚變化;橫掃更大;曲球大落差;指叉晚墜;伸卡/變速arm側跑+下沉;
-    卡特小橫移;四縫直線(使用者定版:上下直直走不是拋物線)。 */
- "4SFB":{lat:0,vert:0,p:2.5},"SNK":{lat:9,vert:4,p:2.7},"2SFB":{lat:9,vert:3,p:2.6},
- "CUT":{lat:4.5,vert:1,p:2.9},"SL":{lat:11,vert:3,p:3.3},"SWP":{lat:17,vert:2,p:3.1},
- "CB":{lat:9,vert:14,p:2.3},"CH":{lat:9,vert:7,p:2.7},"SPL":{lat:4,vert:12,p:3.1}};
-function trajShape(key,e){const pr=TRAJ_PROFILE[key]||{lat:6,vert:4,p:2.7};
-  const _p=pr.p,_es=Math.pow(1/_p,1/(_p-1)),_mx=_es-Math.pow(_es,_p);
-  return{pr,shape:_mx>0?(clamp(e,0,1)-Math.pow(clamp(e,0,1),_p))/_mx:0}}
+ /* fit116 照Savant induced movement相對量級重做:lat有號(glove側+,arm側-),
+    不是所有球都往同一邊彎。vert=相對出手-本壘弦線的上弓量(末段下墜感),
+    量級是弓形偏移不是總位移,不再乘1.35。4SFB直線上下直走(使用者定版),
+    SNK/2SFB/CH/SPL往arm側跑+沉,SL/SWP/CB/CUT往glove側,CB/SPL晚墜最大。 */
+ "4SFB":{lat:0,vert:0,p:2.5},"SNK":{lat:-4.6,vert:6.9,p:2.6},"2SFB":{lat:-4.1,vert:6.5,p:2.6},
+ "CUT":{lat:.6,vert:7.7,p:2.9},"SL":{lat:1.2,vert:10.5,p:3.2},"SWP":{lat:4.1,vert:11.6,p:3.0},
+ "CB":{lat:2.7,vert:15.7,p:2.4},"CH":{lat:-4.2,vert:9.8,p:2.7},"SPL":{lat:-3.3,vert:10,p:3.1}};
+function trajShape(key,e){const pr=TRAJ_PROFILE[key]||{lat:2,vert:6,p:2.7};const ee=clamp(e,0,1);return{pr,shape:4*ee*(1-ee)}} /* fit116 物理弓形D/4,晚變化自然累積 */
 function pitchPathPos(fx,fy,bx,by,e,key){
   const zg=zoneGeom(),endX=fx*zg.hw,endY=zg.cy+fy*zg.hh;
   const st=lastReleasePos||{x:releaseX(),y:6.35,z:-57.7};
@@ -19171,7 +19178,8 @@ function pitchPathPos(fx,fy,bx,by,e,key){
   const {pr,shape}=trajShape(_pk,e);
   /* 晚變化:前段在變化反側(滑球先往arm側、落差球先在上方),後段才彎回落點;
      弓形在反側,終點仍=(fx,fy)判定一致。vert=上方弓形量(落差越大弓越高) */
-  const latFt=-(bx<0?-1:1)*pr.lat/12*1.35,vertFt=pr.vert/12*1.35;
+  const _hand=bx<0?-1:1; /* bx號=glove方向,左投鏡射 */
+  const latFt=-_hand*pr.lat/12,vertFt=pr.vert/12; /* fit116 前段在變化反側,末段彎回落點;arm/glove方向分開 */
   return{x:st.x+(endX-st.x)*e+latFt*shape,
          y:st.y+(endY-st.y)*e+vertFt*shape,
          z:st.z+(0.4-st.z)*e};
@@ -20144,8 +20152,8 @@ function absTrajFxFy(pc,e){
      舊版用3D深度投影,出手點fy衝到2.5變成框邊垂直黃線 */
   const relFx=clamp((pc.fx-(pc.bx||0))*.35,-.7,.7),relFy=1.38;
   const {pr,shape}=trajShape(pc.key,e); /* fit108 ABS線=同一profile晚變化,直球直線 */
-  return{fx:relFx+(pc.fx-relFx)*e-((pc.bx||0)<0?-1:1)*pr.lat/8.5*.45*shape,
-         fy:relFy+(pc.fy-relFy)*e+pr.vert/20*.8*shape};
+  return{fx:relFx+(pc.fx-relFx)*e-((pc.bx||0)<0?-1:1)*pr.lat/8.5*shape,
+         fy:relFy+(pc.fy-relFy)*e+pr.vert/20*shape}; /* fit116 ABS同signed profile */
 }
 function updateZoneOverlay(now){
   const ov=$("#zoneOverlay");if(!ov||typeof G==="undefined"||!G)return;
@@ -20274,8 +20282,8 @@ function updateZoneOverlay(now){
     for(let i=0;i<=16;i++){
       const ee=i/16;
       const _ts=trajShape(sel.key,ee); /* fit108 瞄準線=飛行軌跡同一profile */
-      const fx=fxAim*ee-(bxb<0?-1:1)*_ts.pr.lat/8.5*.38*_ts.shape;
-      const fy=.92+(fyAim-.92)*ee+_ts.pr.vert/22*_ts.shape;
+      const fx=fxAim*ee-(bxb<0?-1:1)*_ts.pr.lat/8.5*_ts.shape;
+      const fy=.92+(fyAim-.92)*ee+_ts.pr.vert/20*_ts.shape; /* fit116 預覽同飛行/ABS */
       pts.push(X(fx).toFixed(1)+","+Y(fy).toFixed(1));
     }
     trailPts=pts.join(" ");
@@ -20772,7 +20780,7 @@ function drawScene(now){
    show an update pill when a newer build has been downloaded in background.
    Future releases: bump the ts26-build meta above AND BUILD below. */
 (function(){
-  var BUILD='fit115';
+  var BUILD='fit116';
   window.__TS26_BUILD__=BUILD;
   if(!('serviceWorker' in navigator))return;
   var h=location.hostname;
