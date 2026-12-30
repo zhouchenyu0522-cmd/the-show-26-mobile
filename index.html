@@ -128,7 +128,7 @@ body.mvMenu #pitchPanel,body.mvMenu #zoneOverlay{visibility:hidden!important}
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="ts26-build" content="fit113">
+<meta name="ts26-build" content="fit114">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="The Show 26">
@@ -18360,39 +18360,46 @@ function poseTargets(actor,name,t,now){
       p.shLx+=-clamp(actor.buntAimY||0,-1,1)*.3;p.shRx+=-clamp(actor.buntAimY||0,-1,1)*.3;
       p.headYaw=-side*.3;
     }else{
-      /* 揮棒：抬腳跨步→轉腰→棒頭加速過好球帶→收棒繞背。
+      /* fit114 揮棒照參考影片感覺:先蓄力閉合(手往後、棒頭留在後面、
+         前腳抬起)→前腳踩穩→髖先爆轉、肩跟上、棒頭最後甩出過好球帶
+         →前腳伸直煞車、後腳蹬轉→收棒高繞背定格。接觸約 t=.55,
+         跟結算時機(.62)對齊,不再 t=.24 就掃完、後段拖著飄。
          t 0..1 是完整揮棒；t>1 是收棒定格後慢慢放鬆。 */
       const tt=clamp(t,0,1);
       const _mb=actor.motion?actor.motion.bat:null;
       const kickF=_mb?_mb.kick:(actor.look&&actor.look.stance?actor.look.stance.kick:1);
-      const load=(tt<.1?Math.sin(tt/.1*Math.PI):0)*kickF; /* 蓄力抬腳（Betts 點腳尖、大谷大抬腳） */
-      const e=tt<.08?0:tt<.24?.58*Math.pow((tt-.08)/.16,1.35)
-              :.58+.42*Math.pow((tt-.24)/.76,.72);        /* 掃過好球帶→跟隨 */
+      const ss=(a,b,x)=>{const u=clamp((x-a)/(b-a),0,1);return u*u*(3-2*u)};
+      const eo=u=>1-Math.pow(1-clamp(u,0,1),2.4); /* 爆發:起步快、尾段收 */
+      const load=Math.sin(ss(0,.24,tt)*Math.PI)*kickF; /* 蓄力峰值約 t=.12,踩地後釋放 */
+      const plant=ss(.1,.26,tt);                 /* 前腳跨步踩穩 */
+      const eHip=eo(ss(.18,.62,tt))*clamp(_mb?_mb.hipLead:1.12,.9,1.3);
+      const e=eo(ss(.24,.84,tt));                /* 肩/軀幹:比髖晚啟動 */
+      const whip=eo(ss(.3,.86,tt));
+      const eBat=whip-load*.07;                  /* 棒頭先留在後面,再甩出 */
       const relax=clamp(t-1,0,1);
-      /* fit60b 髖部先轉帶動肩膀(肩髖分離),棒頭滯後於手,收尾手腕翻轉繞背 */
-      const eHip=clamp(e*(_mb?_mb.hipLead:1.28),0,1); /* 髖比肩早轉完(原型差異) */
-      const eBat=Math.pow(e,1.18);            /* 棒頭 lag,接觸點時機不變(e=.58 附近差<.03) */
-      const stride=clamp((tt-.06)/.16,0,1);   /* 前腳跨步落地 */
-      p.bodyYaw=side*(load*(_mb?_mb.loadYaw:.16)-eHip*.92)*(1-relax*.4);
-      p.bodyZ=-stride*.3*(_mb?_mb.stride:1)+e*.08; /* 重心往投手移,跨步幅度依原型 */
-      p.upperYaw=side*((_mb?_mb.yaw:.8)+load*.22-e*2.05)*(1-relax*.35);
-      p.upperPitch=.16+e*.22;
-      p.bodyY=-.34+load*.16-Math.sin(Math.min(1,e)*Math.PI)*.07+relax*.08;
-      p.shLx=-1.22-e*.6;p.shLz=side*(.5-e*.75);p.elLx=-.5+e*.32;
-      p.shRx=-1.12-e*.75;p.shRz=side*(-.1+e*.5);p.elRx=-1.55+e*1.15;
-      const roll=clamp((e-.62)/.38,0,1)*(_mb?_mb.follow:1); /* 收尾幅度依原型 */
+      const roll=ss(.6,.96,tt)*(_mb?_mb.follow:1); /* 收尾繞背幅度依原型 */
       const _arc=_mb?_mb.arc:1;
-      p.batX=.22-load*.3-eBat*1.5*_arc-roll*.55+relax*.6;
-      p.batY=side*(-.38-(_mb?(_mb.batBack||0)*.55:0)+load*.3-eBat*2.5*_arc)+relax*side*.8;
-      p.batZ=-side*((_mb?_mb.batTilt:1.08)+load*.14-eBat*1.7*_arc+roll*.5);
-      p.batPX=side*(.06-e*.5);p.batPY=.08+load*.14-e*.34;p.batPZ=-.05+e*.75;
-      /* 前腳跨步落地、後腳蹬轉（左右打鏡射） */
-      const frontHip=-.28-load*.9+e*.42,frontKnee=.42+load*.75-e*.3;
-      const backHip=-.28+e*.6,backKnee=.42+e*.55;
+      p.bodyYaw=side*(load*(_mb?_mb.loadYaw:.2)-Math.min(1,eHip)*.86)*(1-relax*.35);
+      p.bodyZ=-load*.14-plant*.34*(_mb?_mb.stride:1)+e*.16; /* 重心先留後腳,踩穩後往前煞 */
+      p.upperYaw=side*((_mb?_mb.yaw:.8)+load*.32-e*1.92)*(1-relax*.3);
+      p.upperPitch=.15+load*.05+e*.17-roll*.07;
+      p.bodyY=-.36+load*.15-plant*.05-Math.sin(Math.min(1,e)*Math.PI)*.035+roll*.1+relax*.05;
+      p.shLx=-1.22-e*.62;p.shLz=side*(.5-e*.78);p.elLx=-.5+e*.34;
+      p.shRx=-1.12-e*.78;p.shRz=side*(-.1+e*.54);p.elRx=-1.55+e*1.18;
+      p.batX=.22-load*.42-eBat*1.42*_arc-roll*.5+relax*.55;
+      p.batY=side*(-.38-(_mb?(_mb.batBack||0)*.55:0)+load*.4-eBat*2.34*_arc)+relax*side*.72;
+      p.batZ=-side*((_mb?_mb.batTilt:1.08)+load*.22-eBat*1.62*_arc+roll*.55);
+      p.batPX=side*(.06+load*.09-e*.6);
+      p.batPY=.1+load*.2-e*.3+roll*.24;      /* 手先往後上方蓄,收棒回到高位 */
+      p.batPZ=-.06-load*.3+e*.88;
+      /* 前腳抬起→踩穩伸直煞車;後腳蹬地轉髖(左右打鏡射) */
+      const frontHip=-.28-load*.92+plant*.3+e*.06;
+      const frontKnee=.42+load*.78-plant*.24+e*.06;
+      const backHip=-.28+Math.min(1,eHip)*.58,backKnee=.42+Math.min(1,eHip)*.42;
       if(side<0){p.hipRx=frontHip;p.kneeRx=frontKnee;p.hipLx=backHip;p.kneeLx=backKnee}
       else{p.hipLx=frontHip;p.kneeLx=frontKnee;p.hipRx=backHip;p.kneeRx=backKnee}
-      p.headYaw=-side*(.55-e*.9);
-      p.headPitch=-.1+e*.12;
+      p.headYaw=-side*(.82-e*.58);           /* 頭留住看球,不跟肩一起甩走 */
+      p.headPitch=-.09+e*.09;
     }
   }else if(name==="coachTalk"){
     /* fit75 教練在丘上講話:一手比劃說明、一手叉腰、頭點動 */
@@ -18821,7 +18828,7 @@ function applyBatArmIK(actor,name,t){
   leadArm.elbowGuard.visible=!(actor.look&&!actor.look.elbow);
   leadArm.elbowStrap.visible=leadArm.elbowGuard.visible&&!!actor.look;
   topArm.elbowGuard.visible=false;topArm.elbowStrap.visible=false;
-  const swingE=name==="swing"?clamp((clamp(t,0,1)-.08)/.5,0,1):0;
+  const swingE=name==="swing"?clamp((clamp(t,0,1)-.22)/.45,0,1):0; /* fit114 手肘跟著甩棒時機走 */
   const leadPole=new THREE.Vector3(leadArm.side*.8,-1,-.3+swingE*.25);
   const topPole=new THREE.Vector3(topArm.side*(1.05-swingE*.55),-.45-swingE*.55,-.9+swingE*.7);
   solveArmToGrip(actor,leadArm,.2,leadPole);
@@ -20015,7 +20022,7 @@ function syncActors(now,dt){
     }
     batTrail.geometry.attributes.position.needsUpdate=true;
     batTrail.visible=bpts.length>2;
-    batTrail.material.opacity=clamp(.85-swingAge2/(swingDur2+260)*.85,0,.85);
+    batTrail.material.opacity=clamp((swingAge2/(swingDur2||460)-.24)*2.2,0,.92)*clamp(1.25-swingAge2/(swingDur2+260),0,1); /* fit114 殘影只在甩棒段出現 */
     if(batTrailPts){batTrailPts.visible=batTrail.visible;
       batTrailPts.material.opacity=batTrail.material.opacity*.9}
   }
@@ -20747,7 +20754,7 @@ function drawScene(now){
    show an update pill when a newer build has been downloaded in background.
    Future releases: bump the ts26-build meta above AND BUILD below. */
 (function(){
-  var BUILD='fit113';
+  var BUILD='fit114';
   window.__TS26_BUILD__=BUILD;
   if(!('serviceWorker' in navigator))return;
   var h=location.hostname;
